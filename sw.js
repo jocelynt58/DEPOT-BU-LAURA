@@ -2,8 +2,11 @@
  * Ubah angka versi CACHE_NAME setiap kali kamu memperbarui index.html/aset
  * agar browser pelanggan otomatis memuat versi terbaru.
  */
-const CACHE_NAME = 'depot-bu-laura-v2';
-const CORE_ASSETS = [
+const CACHE_PREFIX = 'depot-bu-laura-';
+const CACHE_VERSION = 'v3';
+const CACHE_NAME = `${CACHE_PREFIX}${CACHE_VERSION}`;
+
+const PRECACHE_ASSETS = [
   './',
   './index.html',
   './manifest.json',
@@ -16,90 +19,94 @@ const CORE_ASSETS = [
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then(async (cache) => {
-      await Promise.allSettled(
-        CORE_ASSETS.map(async (url) => {
-          try {
-            const req = new Request(url, { cache: 'reload' });
-            const res = await fetch(req);
-            if (res && res.ok && res.type === 'basic') await cache.put(url, res);
-          } catch (_) {
-            // Abaikan aset opsional yang gagal di-cache saat install
-          }
-        })
-      );
-    }).then(() => self.skipWaiting())
+    caches.open(CACHE_NAME)
+      .then(async (cache) => {
+        await Promise.allSettled(
+          PRECACHE_ASSETS.map(async (assetUrl) => {
+            const response = await fetch(new Request(assetUrl, { cache: 'reload' }));
+            if (response.ok) {
+              await cache.put(assetUrl, response);
+            }
+          })
+        );
+      })
+      .then(() => self.skipWaiting())
   );
 });
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(
-        keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))
-      ))
+      .then((keys) =>
+        Promise.all(
+          keys
+            .filter((key) => key.startsWith(CACHE_PREFIX) && key !== CACHE_NAME)
+            .map((key) => caches.delete(key))
+        )
+      )
       .then(() => self.clients.claim())
   );
 });
 
 self.addEventListener('message', (event) => {
-  if (!event.data) return;
-  if (event.data.type === 'SKIP_WAITING') {
+  if (event.data && event.data.type === 'SKIP_WAITING') {
     self.skipWaiting();
-  }
-  if (event.data.type === 'CLEAR_CACHE') {
-    event.waitUntil(
-      caches.keys().then((keys) => Promise.all(keys.map((k) => caches.delete(k))))
-    );
   }
 });
 
 self.addEventListener('fetch', (event) => {
-  const req = event.request;
-  if (req.method !== 'GET') return;
+  const { request } = event;
 
-  const url = new URL(req.url);
+  // Hanya proses request GET
+  if (request.method !== 'GET') return;
 
-  // Jangan cache request Firebase Auth / Firestore / CDN eksternal
-  if (url.origin !== self.location.origin) {
-    return;
-  }
+  const url = new URL(request.url);
 
-  // Navigasi halaman (index.html): Network-First dengan fallback cache offline
-  if (req.mode === 'navigate' || url.pathname.endsWith('.html') || url.pathname.endsWith('/')) {
-    event.respondWith(
-      fetch(req)
-        .then((res) => {
-          if (res && res.ok && res.type === 'basic') {
-            const copy = res.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put('./index.html', copy));
-          }
-          return res;
-        })
-        .catch(async () => {
-          const cached = await caches.match('./index.html') || await caches.match('./');
-          return cached || new Response(
-            '<!doctype html><html lang="id"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Depot Bu Laura (Offline)</title><body style="font-family:sans-serif;padding:24px;background:#FDF8F2;color:#1F1A17"><h1>Sedang Offline</h1><p>Halaman belum tersimpan di memori browser. Hubungkan internet sekali untuk memuat katalog Depot Bu Laura.</p></body></html>',
-            { headers: { 'Content-Type': 'text/html; charset=utf-8' } }
-          );
-        })
-    );
-    return;
-  }
+  // Lewati lintas-origin (Firebase Auth, Cloud Firestore, API eksternal)
+  if (url.origin !== self.location.origin) return;
 
-  // Aset lokal (gambar, manifest): Stale-While-Revalidate
+  // Lewati sw.js & endpoint internal Firebase Hosting agar update/auth tidak nyangkut
+  if (url.pathname.endsWith('/sw.js') || url.pathname.startsWith('/__/')) return;
+
+  const isNavigation = request.mode === 'navigate';
+  const cacheKey = isNavigation ? './index.html' : request;
+
+  // Jalankan revalidate jaringan secara paralel (dipanggil sinkron di fetch handler)
+  const networkUpdatePromise = fetch(request)
+    .then(async (networkResponse) => {
+      if (networkResponse && networkResponse.ok && networkResponse.type === 'basic') {
+        const responseClone = networkResponse.clone();
+        const cache = await caches.open(CACHE_NAME);
+        await cache.put(cacheKey, responseClone);
+      }
+      return networkResponse;
+    })
+    .catch(() => null);
+
+  event.waitUntil(networkUpdatePromise);
+
   event.respondWith(
-    caches.match(req).then((cached) => {
-      const networkFetch = fetch(req)
-        .then((res) => {
-          if (res && res.ok && res.type === 'basic') {
-            const copy = res.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
-          }
-          return res;
-        })
-        .catch(() => cached);
-      return cached || networkFetch;
+    caches.open(CACHE_NAME).then(async (cache) => {
+      const cachedResponse = await cache.match(cacheKey);
+      if (cachedResponse) {
+        return cachedResponse;
+      }
+
+      const networkResponse = await networkUpdatePromise;
+      if (networkResponse) {
+        return networkResponse;
+      }
+
+      if (isNavigation) {
+        const fallback = await cache.match('./index.html');
+        if (fallback) return fallback;
+      }
+
+      return new Response('Offline', {
+        status: 503,
+        statusText: 'Service Unavailable',
+        headers: { 'Content-Type': 'text/plain; charset=utf-8' }
+      });
     })
   );
 });
