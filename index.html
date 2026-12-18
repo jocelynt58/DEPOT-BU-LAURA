@@ -724,6 +724,13 @@
     .floating-cart.show { display: flex; }
     .fc-meta { font-size: 0.82rem; line-height: 1.25; }
     .fc-meta strong { display: block; font-size: 0.96rem; }
+    .fc-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .fc-detail-btn {
+      background: rgba(255,255,255,0.14);
+      color: #FFF;
+      border-color: rgba(255,255,255,0.28);
+    }
+    .fc-detail-btn:hover { background: rgba(255,255,255,0.24); }
 
     /* Modals & Drawers */
     .overlay {
@@ -1343,7 +1350,10 @@
       <span id="fcCount">0 item dipilih</span>
       <strong id="fcTotal">Rp0</strong>
     </div>
-    <button id="fcOpenBtn" class="btn btn-red btn-sm" type="button">Lihat Pesanan →</button>
+    <div class="fc-actions">
+      <button id="fcOpenBtn" class="btn btn-outline btn-sm fc-detail-btn" type="button">Detail</button>
+      <a id="fcWaBtn" class="btn btn-red btn-sm hidden" href="#" target="_blank" rel="noopener noreferrer">💬 Pesan WA</a>
+    </div>
   </div>
 
   <!-- Customer Review Modal -->
@@ -2284,14 +2294,14 @@
 
       document.getElementById('heroContacts').innerHTML = contacts.map((c) => {
         const wa = normalizeWa(c.wa);
-        return `<a class="contact-chip" href="https://wa.me/${escapeHtml(wa)}?text=${greet}" target="_blank" rel="noopener noreferrer">💬 ${escapeHtml(c.display)}</a>`;
+        return `<a class="contact-chip" data-wa-num="${escapeHtml(wa)}" href="https://wa.me/${escapeHtml(wa)}?text=${greet}" target="_blank" rel="noopener noreferrer">💬 ${escapeHtml(c.display)}</a>`;
       }).join('');
 
       document.getElementById('footerOrderButtons').innerHTML = contacts.map((c) => {
         const wa = normalizeWa(c.wa);
         const tel = String(c.display || wa).replace(/[^\d+]/g, '');
         return `
-          <a class="btn btn-primary btn-sm" href="https://wa.me/${escapeHtml(wa)}?text=${greet}" target="_blank" rel="noopener noreferrer">WA ${escapeHtml(c.display)}</a>
+          <a class="btn btn-primary btn-sm" data-wa-num="${escapeHtml(wa)}" href="https://wa.me/${escapeHtml(wa)}?text=${greet}" target="_blank" rel="noopener noreferrer">WA ${escapeHtml(c.display)}</a>
           <a class="btn btn-outline btn-sm" href="tel:${escapeHtml(tel)}">📞 Telp ${escapeHtml(c.label)}</a>
         `;
       }).join('');
@@ -2496,18 +2506,112 @@
       lines.push(`Halo *${s.name}*, saya mau pesan:`);
       lines.push('');
       items.forEach((it, i) => {
-        lines.push(`${i + 1}. ${it.menu.name} (${it.qty}x) = ${formatRupiah(it.subtotal)}`);
+        const unitInfo = it.qty > 1 ? ` (@${formatRupiah(it.menu.price)})` : '';
+        lines.push(`${i + 1}. ${it.qty}x ${it.menu.name}${unitInfo} = ${formatRupiah(it.subtotal)}`);
       });
       lines.push('');
-      lines.push(`*Total Perkiraan:* ${formatRupiah(total)}`);
+      lines.push(`*Total Harga:* ${formatRupiah(total)}`);
       lines.push(`*Metode:* ${state.deliveryMethod}`);
       if (name) lines.push(`*Nama:* ${name}`);
       if (state.deliveryMethod === 'Jasa Antar Makanan' && addr) lines.push(`*Alamat:* ${addr}`);
       if (time) lines.push(`*Jam:* ${time}`);
       if (note) lines.push(`*Catatan:* ${note}`);
       lines.push('');
-      lines.push('Mohon info ketersediaan & total akhirnya ya. Terima kasih 🙏');
+      lines.push('Mohon konfirmasi ketersediaan & total akhirnya ya. Terima kasih 🙏');
       return lines.join('\n');
+    }
+
+    function getSelectedOrFirstWa() {
+      const contacts = state.data.store.contacts || [];
+      const sel = document.getElementById('waTargetSelect');
+      const selected = sel ? normalizeWa(sel.value) : '';
+      if (selected) return selected;
+      return contacts[0] ? normalizeWa(contacts[0].wa) : '';
+    }
+
+    function syncAllWaLinks() {
+      const s = state.data.store;
+      const { total, count } = getCartDetails();
+      const msg = count > 0
+        ? buildOrderMessage()
+        : `Halo ${s.name}, saya mau pesan menu.`;
+      const encoded = encodeURIComponent(msg);
+      const targetWa = getSelectedOrFirstWa();
+
+      // 1. Tombol utama di Hero
+      const heroWaBtn = document.getElementById('heroWaBtn');
+      const heroWaLabel = heroWaBtn ? heroWaBtn.querySelector('span') : null;
+      if (heroWaBtn) {
+        if (targetWa) {
+          heroWaBtn.href = `https://wa.me/${targetWa}?text=${encoded}`;
+          heroWaBtn.classList.remove('hidden');
+          if (heroWaLabel) {
+            heroWaLabel.textContent = count > 0
+              ? `Pesan WA (${count} item • ${formatRupiah(total)})`
+              : 'Pesan WhatsApp';
+          }
+        } else {
+          heroWaBtn.classList.add('hidden');
+        }
+      }
+
+      // 2. Chip nomor WA di Hero & tombol WA di bawah halaman
+      document.querySelectorAll('[data-wa-num]').forEach((el) => {
+        const wa = normalizeWa(el.dataset.waNum);
+        if (wa) el.href = `https://wa.me/${wa}?text=${encoded}`;
+      });
+
+      // 3. Tombol langsung di bar bawah (#floatingCart)
+      const fcWaBtn = document.getElementById('fcWaBtn');
+      if (fcWaBtn) {
+        if (targetWa && count > 0) {
+          fcWaBtn.href = `https://wa.me/${targetWa}?text=${encoded}`;
+          fcWaBtn.classList.remove('hidden');
+        } else {
+          fcWaBtn.href = '#';
+          fcWaBtn.classList.add('hidden');
+        }
+      }
+
+      // 4. Pratinjau & tombol di dalam drawer keranjang
+      const box = document.getElementById('waPreviewBox');
+      if (box && count > 0) box.textContent = msg;
+      const sendBtn = document.getElementById('sendWaOrderBtn');
+      if (sendBtn && targetWa && count > 0) {
+        sendBtn.href = `https://wa.me/${targetWa}?text=${encoded}`;
+      }
+    }
+
+    function handleDirectWaClick(e, btnEl, restoreLabel) {
+      const { count } = getCartDetails();
+      if (count <= 0) return;
+
+      const now = Date.now();
+      if (now < state.checkoutCooldownUntil) {
+        e.preventDefault();
+        showToast('Tunggu beberapa detik sebelum mengirim ulang.');
+        return;
+      }
+
+      syncAllWaLinks();
+      const payload = buildOrderPayload();
+      state.checkoutCooldownUntil = now + 5000;
+
+      if (btnEl) {
+        btnEl.style.opacity = '0.65';
+        const labelTarget = btnEl.querySelector('span') || btnEl;
+        const origLabel = restoreLabel || labelTarget.textContent;
+        labelTarget.textContent = `Membuka WhatsApp (${payload ? payload.orderCode : ''})...`;
+        setTimeout(() => {
+          if (document.body.contains(btnEl) && Date.now() >= state.checkoutCooldownUntil) {
+            btnEl.style.opacity = '';
+            if (btnEl.id === 'heroWaBtn') syncAllWaLinks();
+            else labelTarget.textContent = origLabel;
+          }
+        }, 5100);
+      }
+
+      if (payload) recordOrderToFirestore(payload);
     }
 
     async function recordOrderToFirestore(payload) {
@@ -2549,6 +2653,7 @@
         wrap.innerHTML = `<div class="empty-state" style="padding:28px 16px;">Keranjang masih kosong.<br/>Pilih menu favoritmu terlebih dahulu.</div>`;
         formWrap.classList.add('hidden');
         foot.innerHTML = `<button class="btn btn-outline" type="button" data-close="cartOverlay">Pilih Menu</button>`;
+        syncAllWaLinks();
         return;
       }
 
@@ -2608,26 +2713,7 @@
 
       const sendBtn = document.getElementById('sendWaOrderBtn');
       if (sendBtn) {
-        sendBtn.onclick = (e) => {
-          const now = Date.now();
-          if (now < state.checkoutCooldownUntil) {
-            e.preventDefault();
-            showToast('Tunggu beberapa detik sebelum mengirim ulang.');
-            return;
-          }
-          const payload = buildOrderPayload();
-          state.checkoutCooldownUntil = now + 5000;
-          sendBtn.style.opacity = '0.65';
-          sendBtn.textContent = `Membuka WhatsApp (${payload ? payload.orderCode : ''})...`;
-          setTimeout(() => {
-            const btnNow = document.getElementById('sendWaOrderBtn');
-            if (btnNow && Date.now() >= state.checkoutCooldownUntil) {
-              btnNow.style.opacity = '';
-              btnNow.textContent = '💬 Kirim Pesanan via WhatsApp';
-            }
-          }, 5100);
-          if (payload) recordOrderToFirestore(payload);
-        };
+        sendBtn.onclick = (e) => handleDirectWaClick(e, sendBtn, '💬 Kirim Pesanan via WhatsApp');
       }
 
       document.getElementById('copyOrderBtn').onclick = () => copyText(buildOrderMessage(), 'Format pesanan disalin! Tinggal tempel ke WA/SMS.');
@@ -2639,6 +2725,8 @@
         renderMenuGrid();
         renderCartUI();
       };
+
+      syncAllWaLinks();
     }
 
     function openDetailModal(menuId) {
@@ -4156,6 +4244,13 @@
           return;
         }
 
+        const directWaEl = e.target.closest('#heroWaBtn, #fcWaBtn, [data-wa-num]');
+        if (directWaEl) {
+          const lblTarget = directWaEl.querySelector('span') || directWaEl;
+          handleDirectWaClick(e, directWaEl, lblTarget.textContent);
+          return;
+        }
+
         const tabBtn = e.target.closest('.tab-btn');
         if (tabBtn) {
           state.adminTab = tabBtn.dataset.tab;
@@ -4226,16 +4321,7 @@
     }
 
     function updateCartPreviewOnly() {
-      const box = document.getElementById('waPreviewBox');
-      if (!box) return;
-      const msg = buildOrderMessage();
-      box.textContent = msg;
-      const btn = document.getElementById('sendWaOrderBtn');
-      const sel = document.getElementById('waTargetSelect');
-      const cleanWa = sel ? normalizeWa(sel.value) : '';
-      if (btn && cleanWa) {
-        btn.href = `https://wa.me/${cleanWa}?text=${encodeURIComponent(msg)}`;
-      }
+      syncAllWaLinks();
     }
 
     function registerServiceWorker() {
