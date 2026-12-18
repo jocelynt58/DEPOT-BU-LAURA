@@ -3,18 +3,13 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // Isi dengan email pemilik (huruf kecil) yang sama persis dengan OWNER_EMAIL_ALLOWLIST di index.html
-    function ownerEmails() {
-      return [
-        'email-pemilik@gmail.com'
-      ];
-    }
-
     function isVerifiedOwner() {
       return request.auth != null
         && request.auth.token.email is string
         && request.auth.token.email_verified == true
-        && request.auth.token.email.lower() in ownerEmails();
+        && request.auth.token.email.lower() in [
+          'pratamaariya445@gmail.com'
+        ];
     }
 
     function isIsoDateString(value) {
@@ -90,21 +85,20 @@ service cloud.firestore {
         );
     }
 
-    // Katalog menu utama: publik boleh baca, hanya pemilik terverifikasi yang boleh tulis
+    // Katalog bisa dibaca publik; ubah hanya pemilik terverifikasi
     match /catalog/main {
       allow read: if true;
       allow create, update: if isVerifiedOwner() && isValidCatalog(request.resource.data);
       allow delete: if false;
     }
 
-    // Riwayat & analisa pesanan
+    // Pesanan hanya boleh dibuat pelanggan; baca/ubah/hapus hanya pemilik
     match /orders/{orderId} {
       allow create: if isValidOrderCreate(request.resource.data);
       allow read, delete: if isVerifiedOwner();
       allow update: if isVerifiedOwner() && isValidOrderStatusUpdate();
     }
 
-    // Tutup seluruh koleksi/dokumen lain secara default
     match /{document=**} {
       allow read, write: if false;
     }
