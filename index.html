@@ -1332,6 +1332,7 @@
           <div class="field">
             <label for="custNote">Catatan Tambahan</label>
             <input id="custNote" type="text" maxlength="300" placeholder="Contoh: sambal dipisah, tanpa timun" />
+            <span class="field-hint">Tulis catatan makanan saja (hindari menulis No. HP atau alamat di kolom ini).</span>
             <span class="field-hint">Nama, nomor WA &amp; alamat tidak disimpan di server — hanya terkirim lewat chat WhatsApp.</span>
           </div>
           <div class="field">
@@ -1728,7 +1729,7 @@
 
     function csvCell(value) {
       let s = String(value ?? '').replace(/\r\n/g, ' ').replace(/[\r\n]/g, ' ');
-      if (/^[=+\-@\t]/.test(s)) s = "'" + s;
+      if (/^\s*[=+\-@\t\r]/.test(s)) s = "'" + s;
       return `"${s.replace(/"/g, '""')}"`;
     }
 
@@ -2815,6 +2816,10 @@
           fsMod.limit(ORDERS_FETCH_LIMIT)
         );
         const snap = await fsMod.getDocs(q);
+        if (!isOwnerActive()) {
+          clearOrdersState();
+          return;
+        }
         state.orders = snap.docs.map(normalizeOrderDoc);
         state.ordersHitLimit = snap.size >= ORDERS_FETCH_LIMIT;
         state.ordersLastFetchedAt = new Date();
@@ -2844,6 +2849,7 @@
         renderAdminPanel();
       } catch (err) {
         showToast('Gagal mengubah status: ' + (err.message || 'Periksa Rules.'));
+        renderAdminPanel();
       }
     }
 
@@ -3196,7 +3202,7 @@
         </div>
 
         <div class="analytics-section-head">
-          <h3>Riwayat Pesanan (${filteredRows.length})</h3>
+          <h3>Riwayat Pesanan (<span id="analyticsHistoryCount">${filteredRows.length}</span>)</h3>
           <div class="filter-group">
             <input id="analyticsSearchInput" type="search" value="${escapeHtml(state.analyticsSearch)}" placeholder="Cari kode DBL-... / menu" style="padding:6px 10px;border:1px solid var(--border-strong);border-radius:999px;font-size:0.78rem;min-width:190px;" />
             <button class="btn btn-outline btn-sm" type="button" id="exportOrdersCsvBtn" ${!filteredRows.length ? 'disabled' : ''}>⬇ CSV Riwayat</button>
@@ -3272,7 +3278,12 @@
       };
       document.getElementById('analyticsSearchInput').oninput = (e) => {
         state.analyticsSearch = e.target.value;
-        document.getElementById('analyticsHistoryBody').innerHTML = buildHistoryRowsHtml(getFilteredHistoryRows());
+        const rows = getFilteredHistoryRows();
+        document.getElementById('analyticsHistoryBody').innerHTML = buildHistoryRowsHtml(rows);
+        const cntEl = document.getElementById('analyticsHistoryCount');
+        if (cntEl) cntEl.textContent = String(rows.length);
+        const csvBtn = document.getElementById('exportOrdersCsvBtn');
+        if (csvBtn) csvBtn.disabled = !rows.length;
         bindOrderRowActions();
       };
       bindOrderRowActions();
@@ -3678,7 +3689,7 @@
           .map((e) => `'${String(e || '').trim().toLowerCase().replace(/[^a-z0-9@._+\-]/g, '')}'`)
           .filter((e) => e.length > 2)
           .join(', ') || `'GANTI_DENGAN_EMAIL_PEMILIK@gmail.com'`;
-        const rulesText = `rules_version = '2';\nservice cloud.firestore {\n  match /databases/{database}/documents {\n    function isOwner() {\n      return request.auth != null\n        && request.auth.token.email_verified == true\n        && request.auth.token.email is string\n        && request.auth.token.email.lower() in [${allowListRules}];\n    }\n    function validCatalog() {\n      let d = request.resource.data;\n      return d.keys().hasOnly(['store', 'menus', 'updatedAt', 'updatedBy'])\n        && d.keys().hasAll(['store', 'menus', 'updatedAt', 'updatedBy'])\n        && d.store is map\n        && d.menus is list\n        && d.menus.size() <= 200\n        && d.updatedAt is string\n        && d.updatedBy is string\n        && d.updatedBy.lower() == request.auth.token.email.lower();\n    }\n    function validOrderCreate(orderId) {\n      let d = request.resource.data;\n      return orderId.matches('^DBL-[0-9]{6}-[A-Z0-9]{4}$')\n        && d.keys().hasOnly(['orderCode', 'items', 'subtotal', 'total', 'orderType', 'note', 'status', 'createdAt'])\n        && d.keys().hasAll(['orderCode', 'items', 'subtotal', 'total', 'orderType', 'note', 'status', 'createdAt'])\n        && d.orderCode is string\n        && d.orderCode == orderId\n        && d.items is list\n        && d.items.size() >= 1\n        && d.items.size() <= 50\n        && d.subtotal is number\n        && d.subtotal >= 0\n        && d.subtotal <= 100000000\n        && d.total is number\n        && d.total >= 0\n        && d.total <= 100000000\n        && d.total == d.subtotal\n        && d.orderType is string\n        && d.orderType in ['Jasa Antar Makanan', 'Ambil di Depot']\n        && d.note is string\n        && d.note.size() <= 300\n        && d.status == 'pending'\n        && d.createdAt == request.time;\n    }\n    function validOrderUpdate() {\n      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'updatedAt', 'updatedBy'])\n        && request.resource.data.status in ['pending', 'selesai', 'batal'];\n    }\n    match /catalog/main {\n      allow read: if true;\n      allow write: if isOwner() && validCatalog();\n    }\n    match /orders/{orderId} {\n      allow read, delete: if isOwner();\n      allow create: if validOrderCreate(orderId);\n      allow update: if isOwner() && validOrderUpdate();\n    }\n    match /{document=**} {\n      allow read, write: if false;\n    }\n  }\n}`;
+        const rulesText = `rules_version = '2';\nservice cloud.firestore {\n  match /databases/{database}/documents {\n    function isOwner() {\n      return request.auth != null\n        && request.auth.token.email_verified == true\n        && request.auth.token.email is string\n        && request.auth.token.email.lower() in [${allowListRules}];\n    }\n    function validCatalog() {\n      let d = request.resource.data;\n      return d.keys().hasOnly(['store', 'menus', 'updatedAt', 'updatedBy'])\n        && d.keys().hasAll(['store', 'menus', 'updatedAt', 'updatedBy'])\n        && d.store is map\n        && d.menus is list\n        && d.menus.size() <= 200\n        && d.updatedAt is string\n        && d.updatedBy is string\n        && d.updatedBy.lower() == request.auth.token.email.lower();\n    }\n    function validOrderCreate(orderId) {\n      let d = request.resource.data;\n      return orderId.matches('^DBL-[0-9]{6}-[A-Z0-9]{4}$')\n        && d.keys().hasOnly(['orderCode', 'items', 'subtotal', 'total', 'orderType', 'note', 'status', 'createdAt'])\n        && d.keys().hasAll(['orderCode', 'items', 'subtotal', 'total', 'orderType', 'note', 'status', 'createdAt'])\n        && d.orderCode is string\n        && d.orderCode == orderId\n        && d.items is list\n        && d.items.size() >= 1\n        && d.items.size() <= 50\n        && d.subtotal is number\n        && d.subtotal >= 0\n        && d.subtotal <= 100000000\n        && d.total is number\n        && d.total >= 0\n        && d.total <= 100000000\n        && d.total == d.subtotal\n        && d.orderType is string\n        && d.orderType in ['Jasa Antar Makanan', 'Ambil di Depot']\n        && d.note is string\n        && d.note.size() <= 300\n        && d.status == 'pending'\n        && d.createdAt == request.time;\n    }\n    function validOrderUpdate() {\n      let d = request.resource.data;\n      return d.diff(resource.data).affectedKeys().hasOnly(['status', 'updatedAt', 'updatedBy'])\n        && d.status in ['pending', 'selesai', 'batal']\n        && d.updatedAt == request.time\n        && d.updatedBy is string\n        && d.updatedBy.lower() == request.auth.token.email.lower();\n    }\n    match /catalog/main {\n      allow read: if true;\n      allow write: if isOwner() && validCatalog();\n    }\n    match /orders/{orderId} {\n      allow read, delete: if isOwner();\n      allow create: if validOrderCreate(orderId);\n      allow update: if isOwner() && validOrderUpdate();\n    }\n    match /{document=**} {\n      allow read, write: if false;\n    }\n  }\n}`;
         body.innerHTML = verifyBanner + `
           <div class="alert-box alert-info">
             <strong>Status Data Saat Ini:</strong> sumber aktif <code>${escapeHtml(state.syncSource)}</code> · ${navigator.onLine ? 'Online' : 'Offline'}.
@@ -3930,6 +3941,7 @@
       if (!isEmailAllowed(email)) return showToast('Jika email terdaftar sebagai pemilik, link reset akan dikirim.');
       try {
         if (!state.firebaseReady) await initFirebaseIfConfigured();
+        if (!state.firebaseAuth) throw new Error('Koneksi Firebase belum siap. Coba muat ulang saat online.');
         await state.firebaseMod.authMod.sendPasswordResetEmail(state.firebaseAuth, email);
         showToast('Email reset password dikirim ke ' + email);
       } catch (err) {
