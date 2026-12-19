@@ -1186,6 +1186,112 @@
       color: var(--ink-muted);
       margin-top: 3px;
     }
+
+    /* Estimasi Ongkos Kirim (Mirip GoSend) */
+    .shipping-card {
+      background: var(--bg);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+    .shipping-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+      font-size: 0.84rem;
+    }
+    .shipping-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 9px;
+      border-radius: var(--radius-pill);
+      font-size: 0.72rem;
+      font-weight: 700;
+      background: var(--surface-soft);
+      color: var(--ink-muted);
+      border: 1px solid var(--border);
+    }
+    .shipping-pill.ok { background: var(--green-soft); color: var(--green-dark); border-color: #C4D9C4; }
+    .shipping-pill.warn { background: var(--gold-soft); color: #7B4C04; border-color: #F0D285; }
+    .shipping-pill.err { background: var(--red-soft); color: var(--red-dark); border-color: #F3BCBC; }
+    .shipping-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+    .shipping-status {
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      font-size: 0.78rem;
+      line-height: 1.4;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink-muted);
+    }
+    .shipping-status.ok { background: #EEF6EE; border-color: #C4D9C4; color: #1E3B20; }
+    .shipping-status.warn { background: var(--gold-soft); border-color: #F0D285; color: #6B4705; }
+    .shipping-status.err { background: var(--red-soft); border-color: #F3BCBC; color: var(--red-dark); }
+    .price-summary-box {
+      margin-top: 10px;
+      padding: 11px 13px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      display: grid;
+      gap: 5px;
+      font-size: 0.86rem;
+    }
+    .price-summary-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 10px;
+    }
+    .price-summary-row.total {
+      margin-top: 4px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border-strong);
+      font-size: 1rem;
+      font-weight: 800;
+    }
+    .price-summary-row.total strong:last-child {
+      color: var(--red-dark);
+      font-size: 1.15rem;
+    }
+    .price-summary-note {
+      font-size: 0.72rem;
+      color: var(--ink-soft);
+      margin-top: 2px;
+      line-height: 1.35;
+    }
+    .admin-shipping-box {
+      background: var(--bg);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 13px;
+      margin: 14px 0;
+    }
+    .sim-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+    .sim-chip {
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-pill);
+      padding: 3px 9px;
+      font-size: 0.75rem;
+      color: var(--ink);
+      font-weight: 600;
+    }
   </style>
 </head>
 <body>
@@ -1439,6 +1545,29 @@
             <label for="custAddress">Alamat Pengantaran</label>
             <textarea id="custAddress" maxlength="240" style="min-height:58px;" placeholder="Nama jalan, nomor rumah, patokan di Surabaya..."></textarea>
           </div>
+          <div class="shipping-card" id="shippingSection">
+            <div class="shipping-card-head">
+              <strong>🛵 Estimasi Ongkir (Mirip GoSend)</strong>
+              <span class="shipping-pill" id="shippingModePill">Belum dihitung</span>
+            </div>
+            <div class="shipping-actions">
+              <button type="button" class="btn btn-soft btn-sm" id="btnUseGps">📍 Pakai Lokasi GPS</button>
+              <a class="btn btn-outline btn-sm" id="shippingMapsRouteLink" href="#" target="_blank" rel="noopener noreferrer">🗺 Cek Rute Maps</a>
+              <button type="button" class="btn btn-outline btn-sm hidden" id="btnClearDistance">Reset</button>
+            </div>
+            <div class="grid-2" style="gap:8px;margin-top:8px;">
+              <div class="field" style="margin:0;">
+                <label for="custDistanceKm">Jarak Manual (km)</label>
+                <input id="custDistanceKm" type="number" min="0.1" max="100" step="0.1" inputmode="decimal" placeholder="Misal: 3.5" />
+              </div>
+              <div class="field" style="margin:0;">
+                <label for="custMapLink">Koordinat / Link Maps Lengkap</label>
+                <input id="custMapLink" type="text" maxlength="500" placeholder="-7.265, 112.785 atau URL" />
+              </div>
+            </div>
+            <div id="shippingStatusBox" class="shipping-status hidden"></div>
+            <div id="shippingRateHint" class="field-hint" style="margin-top:6px;"></div>
+          </div>
           <div class="field">
             <label for="custNote">Catatan Tambahan</label>
             <input id="custNote" type="text" maxlength="300" placeholder="Contoh: sambal dipisah, tanpa timun" />
@@ -1596,7 +1725,21 @@
       }
     ],
     "testimonials": [],
-    "footerNote": "Katalog ini tersimpan otomatis di browser perangkatmu setelah kunjungan pertama sehingga tetap bisa dibuka saat offline."
+    "footerNote": "Katalog ini tersimpan otomatis di browser perangkatmu setelah kunjungan pertama sehingga tetap bisa dibuka saat offline.",
+    "shipping": {
+      "enabled": true,
+      "depotLat": -7.2655,
+      "depotLng": 112.785,
+      "pinVerified": false,
+      "baseDistanceKm": 2,
+      "baseFee": 10000,
+      "perKmFee": 2500,
+      "minFee": 10000,
+      "maxDistanceKm": 25,
+      "roadFactor": 1.3,
+      "roundingStep": 500,
+      "note": "Estimasi ongkir berdasarkan jarak jalan (±GoSend). Nominal akhir menyesuaikan tarif kurir aktual saat pemesanan dikonfirmasi admin."
+    }
   },
   "menus": [
     {
@@ -1712,7 +1855,14 @@
       analyticsStart: '',
       analyticsEnd: '',
       analyticsStatusFilter: 'all',
-      analyticsSearch: ''
+      analyticsSearch: '',
+      distanceKm: null,
+      distanceSource: '',
+      straightKm: null,
+      customerCoords: null,
+      gpsBusy: false,
+      shippingInputMsg: '',
+      shippingInputKind: ''
     };
 
     function deepClone(obj) {
@@ -1876,6 +2026,360 @@
       else if (digits.startsWith('8')) digits = '62' + digits;
       return digits;
     }
+
+    /* =====================================================================
+     * ESTIMASI ONGKOS KIRIM BERDASARKAN JARAK (OFFLINE-FIRST, MIRIP GOSEND)
+     * ===================================================================== */
+    const VALID_ROUNDING_STEPS = [1, 100, 500, 1000, 5000];
+    const DEFAULT_SHIPPING_CONFIG = {
+      enabled: true,
+      depotLat: -7.2655,
+      depotLng: 112.785,
+      pinVerified: false,
+      baseDistanceKm: 2,
+      baseFee: 10000,
+      perKmFee: 2500,
+      minFee: 10000,
+      maxDistanceKm: 25,
+      roadFactor: 1.3,
+      roundingStep: 500,
+      note: 'Estimasi ongkir berdasarkan jarak jalan (±GoSend). Nominal akhir menyesuaikan tarif kurir aktual saat pemesanan dikonfirmasi admin.'
+    };
+
+    function sanitizeShippingConfig(raw) {
+      const base = { ...DEFAULT_SHIPPING_CONFIG };
+      if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return base;
+      const numClamped = (val, fb, min, max, isInt = false) => {
+        const n = Number(val);
+        if (!Number.isFinite(n)) return fb;
+        const v = isInt ? Math.round(n) : n;
+        return Math.min(Math.max(v, min), max);
+      };
+      const lat = Number(raw.depotLat);
+      const lng = Number(raw.depotLng);
+      const validCoords = Number.isFinite(lat) && Number.isFinite(lng)
+        && Math.abs(lat) <= 90 && Math.abs(lng) <= 180
+        && !(lat === 0 && lng === 0);
+      const roundingRaw = Number(raw.roundingStep);
+      return {
+        enabled: typeof raw.enabled === 'boolean' ? raw.enabled : base.enabled,
+        depotLat: validCoords ? Number(lat.toFixed(6)) : base.depotLat,
+        depotLng: validCoords ? Number(lng.toFixed(6)) : base.depotLng,
+        pinVerified: typeof raw.pinVerified === 'boolean' ? raw.pinVerified : base.pinVerified,
+        baseDistanceKm: numClamped(raw.baseDistanceKm, base.baseDistanceKm, 0, 100, false),
+        baseFee: numClamped(raw.baseFee, base.baseFee, 0, 10000000, true),
+        perKmFee: numClamped(raw.perKmFee, base.perKmFee, 0, 1000000, true),
+        minFee: numClamped(raw.minFee, base.minFee, 0, 10000000, true),
+        maxDistanceKm: numClamped(raw.maxDistanceKm, base.maxDistanceKm, 1, 200, false),
+        roadFactor: numClamped(raw.roadFactor, base.roadFactor, 1, 2.5, false),
+        roundingStep: VALID_ROUNDING_STEPS.includes(roundingRaw) ? roundingRaw : base.roundingStep,
+        note: typeof raw.note === 'string' ? safeText(raw.note.trim(), 260) : base.note
+      };
+    }
+
+    function getShippingConfig() {
+      return sanitizeShippingConfig(state.data && state.data.store ? state.data.store.shipping : null);
+    }
+
+    function haversineKm(lat1, lng1, lat2, lng2) {
+      const R = 6371;
+      const toRad = (deg) => (deg * Math.PI) / 180;
+      const dLat = toRad(lat2 - lat1);
+      const dLng = toRad(lng2 - lng1);
+      const a = Math.sin(dLat / 2) ** 2
+        + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLng / 2) ** 2;
+      return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(Math.max(0, 1 - a)));
+    }
+
+    function parseCoordsFromInput(raw) {
+      const text = String(raw || '').trim();
+      if (!text) return null;
+      if (/^https?:\/\/(maps\.app\.goo\.gl|goo\.gl\/maps)/i.test(text)) {
+        return { error: 'shortlink' };
+      }
+      let decoded = text;
+      try { decoded = decodeURIComponent(text); } catch (_) {}
+
+      const patterns = [
+        /!3d(-?\d{1,3}\.\d+)!4d(-?\d{1,3}\.\d+)/,
+        /@(-?\d{1,3}\.\d+),\s*(-?\d{1,3}\.\d+)/,
+        /[?&](?:q|query|ll|destination|center|daddr)=(-?\d{1,3}\.\d+)[,\s+]+(-?\d{1,3}\.\d+)/i,
+        /^\s*(-?\d{1,3}(?:\.\d+)?)[,\s]+(-?\d{1,3}(?:\.\d+)?)\s*$/
+      ];
+      for (const re of patterns) {
+        const m = decoded.match(re);
+        if (m) {
+          const lat = parseFloat(m[1]);
+          const lng = parseFloat(m[2]);
+          if (Number.isFinite(lat) && Number.isFinite(lng) && Math.abs(lat) <= 90 && Math.abs(lng) <= 180 && !(lat === 0 && lng === 0)) {
+            return { lat: Number(lat.toFixed(6)), lng: Number(lng.toFixed(6)) };
+          }
+        }
+      }
+      return { error: 'invalid' };
+    }
+
+    function formatKm(val) {
+      const n = Number(val);
+      if (!Number.isFinite(n) || n <= 0) return '0 km';
+      return n.toFixed(1).replace('.', ',') + ' km';
+    }
+
+    function calcFeeForDistanceKm(distanceKm, cfg = getShippingConfig()) {
+      const km = Number(distanceKm);
+      if (!Number.isFinite(km) || km <= 0) return 0;
+      const extraKm = Math.max(0, Math.ceil(km - cfg.baseDistanceKm - 1e-9));
+      let raw = Math.max(cfg.minFee, cfg.baseFee + extraKm * cfg.perKmFee);
+      if (cfg.roundingStep > 1) {
+        raw = Math.round(raw / cfg.roundingStep) * cfg.roundingStep;
+      } else {
+        raw = Math.round(raw);
+      }
+      return Math.max(0, Math.round(raw));
+    }
+
+    function getShippingEstimate() {
+      const cfg = getShippingConfig();
+      if (!cfg.enabled) {
+        return { mode: 'disabled', fee: 0, distanceKm: null, label: '', cfg };
+      }
+      if (state.deliveryMethod !== 'Jasa Antar Makanan') {
+        return { mode: 'pickup', fee: 0, distanceKm: 0, label: 'Ambil di Depot', cfg };
+      }
+      const km = Number(state.distanceKm);
+      if (!Number.isFinite(km) || km <= 0) {
+        return { mode: 'pending', fee: 0, distanceKm: null, label: 'Belum dihitung', cfg };
+      }
+      if (km > cfg.maxDistanceKm) {
+        return { mode: 'out_of_range', fee: 0, distanceKm: km, label: 'Di luar jangkauan estimasi', cfg };
+      }
+      const fee = calcFeeForDistanceKm(km, cfg);
+      const sourceLabel = state.distanceSource === 'gps'
+        ? 'GPS'
+        : (state.distanceSource === 'link' ? 'Koordinat Maps' : 'Input manual');
+      return {
+        mode: 'ok',
+        fee,
+        distanceKm: km,
+        sourceLabel,
+        label: `±${formatKm(km)} (${sourceLabel})`,
+        cfg
+      };
+    }
+
+    function buildMapsRouteUrl(cfg) {
+      const origin = `${cfg.depotLat},${cfg.depotLng}`;
+      if (state.customerCoords && Number.isFinite(state.customerCoords.lat) && Number.isFinite(state.customerCoords.lng)) {
+        return `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(origin)}&destination=${encodeURIComponent(`${state.customerCoords.lat},${state.customerCoords.lng}`)}&travelmode=two-wheeler`;
+      }
+      const addrEl = document.getElementById('custAddress');
+      const addr = addrEl ? addrEl.value.trim() : '';
+      if (addr) {
+        return `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(origin)}&destination=${encodeURIComponent(addr)}&travelmode=two-wheeler`;
+      }
+      return `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(origin)}&travelmode=two-wheeler`;
+    }
+
+    function updateShippingAndSummaryUI(itemsOpt, subtotalOpt, countOpt) {
+      const details = (itemsOpt !== undefined)
+        ? { items: itemsOpt, total: subtotalOpt, count: countOpt }
+        : getCartDetails();
+      const subtotal = details.total;
+      const count = details.count;
+      const est = getShippingEstimate();
+      const cfg = est.cfg;
+
+      // Floating Cart Bar
+      const fcCount = document.getElementById('fcCount');
+      const fcTotal = document.getElementById('fcTotal');
+      if (fcCount && fcTotal) {
+        if (est.mode === 'ok') {
+          fcCount.textContent = `${count} item • Ongkir ±${formatRupiah(est.fee)}`;
+          fcTotal.textContent = `±${formatRupiah(subtotal + est.fee)}`;
+        } else if (est.mode === 'pickup') {
+          fcCount.textContent = `${count} item • Ambil di Depot`;
+          fcTotal.textContent = formatRupiah(subtotal);
+        } else if (est.mode === 'out_of_range') {
+          fcCount.textContent = `${count} item • Jarak >${cfg.maxDistanceKm} km`;
+          fcTotal.textContent = `${formatRupiah(subtotal)} + ongkir`;
+        } else if (est.mode === 'pending') {
+          fcCount.textContent = `${count} item • +ongkir`;
+          fcTotal.textContent = `${formatRupiah(subtotal)} + ongkir`;
+        } else {
+          fcCount.textContent = `${count} item dipilih`;
+          fcTotal.textContent = formatRupiah(subtotal);
+        }
+      }
+
+      // Shipping card inside cart drawer
+      const section = document.getElementById('shippingSection');
+      if (section) {
+        const showShip = cfg.enabled && state.deliveryMethod === 'Jasa Antar Makanan';
+        section.classList.toggle('hidden', !showShip);
+
+        if (showShip) {
+          const pill = document.getElementById('shippingModePill');
+          const statusBox = document.getElementById('shippingStatusBox');
+          const clearBtn = document.getElementById('btnClearDistance');
+          const routeLink = document.getElementById('shippingMapsRouteLink');
+          const rateHint = document.getElementById('shippingRateHint');
+
+          if (routeLink) routeLink.href = buildMapsRouteUrl(cfg);
+          if (clearBtn) clearBtn.classList.toggle('hidden', !(state.distanceKm > 0 || state.customerCoords || state.shippingInputMsg));
+          if (rateHint) {
+            rateHint.textContent = `Acuan: ${formatRupiah(cfg.baseFee)} untuk ${String(cfg.baseDistanceKm).replace('.', ',')} km pertama, +${formatRupiah(cfg.perKmFee)}/km berikutnya (maks. ${cfg.maxDistanceKm} km).`;
+          }
+
+          if (pill) {
+            if (est.mode === 'ok') {
+              pill.className = 'shipping-pill ok';
+              pill.textContent = `±${formatKm(est.distanceKm)} • ±${formatRupiah(est.fee)}`;
+            } else if (est.mode === 'out_of_range') {
+              pill.className = 'shipping-pill err';
+              pill.textContent = `> ${cfg.maxDistanceKm} km`;
+            } else {
+              pill.className = 'shipping-pill warn';
+              pill.textContent = 'Belum dihitung';
+            }
+          }
+
+          if (statusBox) {
+            let msg = '';
+            let cls = '';
+            if (state.shippingInputMsg) {
+              msg = state.shippingInputMsg;
+              cls = state.shippingInputKind || 'warn';
+            } else if (est.mode === 'ok') {
+              const straightNote = (state.distanceSource !== 'manual' && state.straightKm)
+                ? ` (garis lurus ±${formatKm(state.straightKm)} × ${String(cfg.roadFactor).replace('.', ',')})`
+                : '';
+              const unverifiedNote = (!cfg.pinVerified && state.distanceSource !== 'manual')
+                ? ' Patokan titik depot masih perkiraan area — admin akan cek ulang rute akhir.'
+                : '';
+              msg = `Estimasi jarak: ±${formatKm(est.distanceKm)}${straightNote} → ongkir ±${formatRupiah(est.fee)}.${unverifiedNote}`;
+              cls = 'ok';
+            } else if (est.mode === 'out_of_range') {
+              msg = `Jarak ±${formatKm(est.distanceKm)} melebihi batas estimasi otomatis (${cfg.maxDistanceKm} km). Tetap bisa pesan — admin akan mengonfirmasi ongkir aktual lewat WhatsApp.`;
+              cls = 'err';
+            }
+            if (msg) {
+              statusBox.className = `shipping-status ${cls}`;
+              statusBox.textContent = msg;
+              statusBox.classList.remove('hidden');
+            } else {
+              statusBox.classList.add('hidden');
+              statusBox.textContent = '';
+            }
+          }
+        }
+      }
+
+      // Summary box inside cart items wrapper
+      const sumBox = document.getElementById('cartSummaryBox');
+      if (sumBox) {
+        let shipLabel = 'Estimasi Ongkir';
+        let shipValue = '—';
+        let totalLabel = 'Total Perkiraan';
+        let totalValue = formatRupiah(subtotal);
+        let extraNote = '';
+
+        if (est.mode === 'ok') {
+          shipLabel = `Estimasi Ongkir (±${formatKm(est.distanceKm)})`;
+          shipValue = `±${formatRupiah(est.fee)}`;
+          totalLabel = 'Total Perkiraan';
+          totalValue = `±${formatRupiah(subtotal + est.fee)}`;
+          extraNote = cfg.note || 'Estimasi dapat berubah sesuai tarif kurir aktual.';
+        } else if (est.mode === 'pickup') {
+          shipLabel = 'Ongkos Kirim';
+          shipValue = 'Rp0 (Ambil di Depot)';
+          totalLabel = 'Total Perkiraan';
+          totalValue = formatRupiah(subtotal);
+        } else if (est.mode === 'out_of_range') {
+          shipLabel = `Ongkir (±${formatKm(est.distanceKm)})`;
+          shipValue = 'Konfirmasi admin';
+          totalLabel = 'Total Sementara';
+          totalValue = `${formatRupiah(subtotal)} + ongkir`;
+          extraNote = `Di luar jangkauan estimasi otomatis (maks. ${cfg.maxDistanceKm} km).`;
+        } else if (est.mode === 'pending') {
+          shipLabel = 'Estimasi Ongkir';
+          shipValue = 'Isi lokasi / jarak';
+          totalLabel = 'Total Sementara';
+          totalValue = `${formatRupiah(subtotal)} + ongkir`;
+          extraNote = 'Klik Pakai Lokasi GPS atau isi jarak (km) agar total ongkir langsung tampil.';
+        }
+
+        sumBox.innerHTML = `
+          <div class="price-summary-row">
+            <span>Subtotal Makanan</span>
+            <span>${escapeHtml(formatRupiah(subtotal))}</span>
+          </div>
+          ${est.mode !== 'disabled' ? `
+            <div class="price-summary-row">
+              <span>${escapeHtml(shipLabel)}</span>
+              <span>${escapeHtml(shipValue)}</span>
+            </div>
+          ` : ''}
+          <div class="price-summary-row total">
+            <strong>${escapeHtml(totalLabel)}</strong>
+            <strong>${escapeHtml(totalValue)}</strong>
+          </div>
+          ${extraNote ? `<div class="price-summary-note">${escapeHtml(extraNote)}</div>` : ''}
+        `;
+      }
+    }
+
+    function applyCustomerCoords(lat, lng, sourceLabel) {
+      const cfg = getShippingConfig();
+      const straight = haversineKm(cfg.depotLat, cfg.depotLng, lat, lng);
+      const roadKm = Math.max(0.1, Math.round(straight * cfg.roadFactor * 10) / 10);
+      state.customerCoords = { lat, lng };
+      state.straightKm = Math.round(straight * 10) / 10;
+      state.distanceKm = roadKm;
+      state.distanceSource = sourceLabel;
+      state.shippingInputMsg = '';
+      state.shippingInputKind = '';
+      const distInput = document.getElementById('custDistanceKm');
+      if (distInput) distInput.value = String(roadKm);
+      saveCustomerDraft();
+      updateShippingAndSummaryUI();
+      syncAllWaLinks();
+    }
+
+    function requestCustomerGps() {
+      if (state.gpsBusy) return;
+      if (!navigator.geolocation) {
+        state.shippingInputMsg = 'Browser ini tidak mendukung GPS otomatis. Silakan isi jarak manual (km).';
+        state.shippingInputKind = 'warn';
+        updateShippingAndSummaryUI();
+        return;
+      }
+      const btn = document.getElementById('btnUseGps');
+      state.gpsBusy = true;
+      if (btn) { btn.disabled = true; btn.textContent = 'Mencari lokasi...'; }
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          state.gpsBusy = false;
+          if (btn) { btn.disabled = false; btn.textContent = '📍 Pakai Lokasi GPS'; }
+          const lat = Number(pos.coords.latitude.toFixed(6));
+          const lng = Number(pos.coords.longitude.toFixed(6));
+          applyCustomerCoords(lat, lng, 'gps');
+          showToast(`Jarak dihitung: ±${formatKm(state.distanceKm)}`);
+        },
+        (err) => {
+          state.gpsBusy = false;
+          if (btn) { btn.disabled = false; btn.textContent = '📍 Pakai Lokasi GPS'; }
+          let msg = 'Tidak dapat membaca lokasi GPS.';
+          if (err && err.code === 1) msg = 'Izin lokasi ditolak. Aktifkan izin lokasi di browser atau isi jarak manual (km).';
+          else if (err && err.code === 2) msg = 'Sinyal lokasi tidak tersedia. Coba di luar ruangan atau isi jarak manual (km).';
+          else if (err && err.code === 3) msg = 'Waktu pencarian GPS habis. Coba lagi atau isi jarak manual (km).';
+          state.shippingInputMsg = msg;
+          state.shippingInputKind = 'warn';
+          updateShippingAndSummaryUI();
+        },
+        { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 }
+      );
+    }
+
 
     function showToast(msg) {
       const el = document.getElementById('toast');
@@ -2076,6 +2580,13 @@
           if (typeof savedCust.address === 'string') document.getElementById('custAddress').value = safeText(savedCust.address, 240);
           if (typeof savedCust.time === 'string') document.getElementById('custTime').value = safeText(savedCust.time, 60);
           if (VALID_ORDER_METHODS.includes(savedCust.method)) state.deliveryMethod = savedCust.method;
+          const savedKm = Number(savedCust.distanceKm);
+          if (Number.isFinite(savedKm) && savedKm > 0 && savedKm <= 200) {
+            state.distanceKm = Math.round(savedKm * 10) / 10;
+            state.distanceSource = ['manual', 'gps', 'link'].includes(savedCust.distanceSource) ? savedCust.distanceSource : 'manual';
+            const kmEl = document.getElementById('custDistanceKm');
+            if (kmEl) kmEl.value = String(state.distanceKm);
+          }
         }
       } catch (_) {}
     }
@@ -2146,7 +2657,8 @@
         footerNote: strOr(s.footerNote, d.store.footerNote || '', 300).trim(),
         contacts: contacts.length ? contacts : d.store.contacts,
         highlights,
-        testimonials
+        testimonials,
+        shipping: sanitizeShippingConfig(s.shipping)
       };
 
       if (Array.isArray(raw.menus)) {
@@ -2190,7 +2702,9 @@
           name: document.getElementById('custName').value.trim(),
           address: document.getElementById('custAddress').value.trim(),
           time: document.getElementById('custTime').value.trim(),
-          method: state.deliveryMethod
+          method: state.deliveryMethod,
+          distanceKm: state.distanceKm || '',
+          distanceSource: state.distanceSource || ''
         }));
       } catch (_) {}
     }
@@ -2510,14 +3024,35 @@
         lines.push(`${i + 1}. ${it.qty}x ${it.menu.name}${unitInfo} = ${formatRupiah(it.subtotal)}`);
       });
       lines.push('');
-      lines.push(`*Total Harga:* ${formatRupiah(total)}`);
+      const est = getShippingEstimate();
+      if (est.mode === 'ok') {
+        lines.push(`*Subtotal Makanan:* ${formatRupiah(total)}`);
+        lines.push(`*Estimasi Jarak:* ${est.label}`);
+        lines.push(`*Estimasi Ongkir:* ±${formatRupiah(est.fee)}`);
+        lines.push(`*Total Perkiraan (Makanan + Ongkir):* ±${formatRupiah(total + est.fee)}`);
+      } else if (est.mode === 'pickup') {
+        lines.push(`*Ongkir:* Rp0 (Ambil di Depot)`);
+        lines.push(`*Total Harga:* ${formatRupiah(total)}`);
+      } else if (est.mode === 'out_of_range') {
+        lines.push(`*Subtotal Makanan:* ${formatRupiah(total)}`);
+        lines.push(`*Estimasi Jarak:* ±${formatKm(est.distanceKm)} (di luar jangkauan estimasi otomatis)`);
+        lines.push(`*Ongkir:* Mohon dikonfirmasi admin`);
+      } else if (est.mode === 'pending') {
+        lines.push(`*Subtotal Makanan:* ${formatRupiah(total)}`);
+        lines.push(`*Ongkir:* Belum dihitung (mohon konfirmasi sesuai jarak)`);
+      } else {
+        lines.push(`*Total Harga:* ${formatRupiah(total)}`);
+      }
       lines.push(`*Metode:* ${state.deliveryMethod}`);
       if (name) lines.push(`*Nama:* ${name}`);
       if (state.deliveryMethod === 'Jasa Antar Makanan' && addr) lines.push(`*Alamat:* ${addr}`);
+      if (state.deliveryMethod === 'Jasa Antar Makanan' && state.customerCoords) {
+        lines.push(`*Titik Lokasi:* https://www.google.com/maps?q=${state.customerCoords.lat},${state.customerCoords.lng}`);
+      }
       if (time) lines.push(`*Jam:* ${time}`);
       if (note) lines.push(`*Catatan:* ${note}`);
       lines.push('');
-      lines.push('Mohon konfirmasi ketersediaan & total akhirnya ya. Terima kasih 🙏');
+      lines.push('Mohon konfirmasi ketersediaan & total akhir (termasuk ongkir aktual) ya. Terima kasih 🙏');
       return lines.join('\n');
     }
 
@@ -2546,8 +3081,10 @@
           heroWaBtn.href = `https://wa.me/${targetWa}?text=${encoded}`;
           heroWaBtn.classList.remove('hidden');
           if (heroWaLabel) {
+            const est = getShippingEstimate();
+            const showTotal = est.mode === 'ok' ? `±${formatRupiah(total + est.fee)}` : formatRupiah(total);
             heroWaLabel.textContent = count > 0
-              ? `Pesan WA (${count} item • ${formatRupiah(total)})`
+              ? `Pesan WA (${count} item • ${showTotal})`
               : 'Pesan WhatsApp';
           }
         } else {
@@ -2640,9 +3177,8 @@
     function renderCartUI() {
       const { items, total, count } = getCartDetails();
       document.getElementById('cartBadge').textContent = count;
-      document.getElementById('fcCount').textContent = `${count} item dipilih`;
-      document.getElementById('fcTotal').textContent = formatRupiah(total);
       document.getElementById('floatingCart').classList.toggle('show', count > 0);
+      updateShippingAndSummaryUI(items, total, count);
 
       const wrap = document.getElementById('cartItemsWrap');
       const formWrap = document.getElementById('cartFormWrap');
@@ -2675,7 +3211,7 @@
             <button type="button" data-inc="${escapeHtml(it.menu.id)}">+</button>
           </div>
         </div>
-      `).join('') + `<div style="display:flex;justify-content:space-between;align-items:center;padding:12px 0 4px;font-size:1rem;"><strong>Total Perkiraan</strong><strong style="color:var(--red-dark);font-size:1.15rem;">${escapeHtml(formatRupiah(total))}</strong></div>`;
+      `).join('') + `<div id="cartSummaryBox" class="price-summary-box"></div>`;
 
       formWrap.classList.remove('hidden');
       document.getElementById('custAddrField').classList.toggle('hidden', state.deliveryMethod !== 'Jasa Antar Makanan');
@@ -2726,6 +3262,7 @@
         renderCartUI();
       };
 
+      updateShippingAndSummaryUI(items, total, count);
       syncAllWaLinks();
     }
 
@@ -3611,6 +4148,65 @@
             </div>
           </div>
           <div class="field"><label for="edDeliveryNote">Catatan Layanan Antar / Pre-Order</label><textarea id="edDeliveryNote">${escapeHtml(s.deliveryNote)}</textarea></div>
+          <div class="admin-shipping-box">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+              <strong style="font-size:0.9rem;">🛵 Pengaturan Estimasi Ongkir (Mirip GoSend)</strong>
+              <label class="day-check" style="font-weight:700;">
+                <input type="checkbox" id="edShipEnabled" ${sanitizeShippingConfig(s.shipping).enabled ? 'checked' : ''} /> Aktifkan di Keranjang
+              </label>
+            </div>
+            ${!sanitizeShippingConfig(s.shipping).pinVerified ? `
+              <div class="alert-box alert-warn" style="margin-bottom:10px;padding:8px 11px;font-size:0.78rem;">
+                Koordinat depot saat ini masih <strong>perkiraan area</strong> Dharmahusada Indah Utara. Saat berada di depot (U/305), tekan <em>Pakai GPS Saya</em> atau tempel link Google Maps agar perhitungan jarak lebih tepat.
+              </div>
+            ` : `
+              <div class="alert-box alert-info" style="margin-bottom:10px;padding:8px 11px;font-size:0.78rem;">
+                Titik koordinat depot sudah ditandai terverifikasi.
+              </div>
+            `}
+            <div class="upload-row" style="margin-bottom:8px;">
+              <button class="btn btn-soft btn-sm" type="button" id="edShipUseGpsBtn">📍 Pakai GPS Saya (Saat di Depot)</button>
+              <input id="edShipMapLink" type="text" style="flex:1;min-width:180px;padding:7px 9px;border:1px solid var(--border-strong);border-radius:9px;font-size:0.82rem;" placeholder="Tempel link Maps / koordinat (-7.265, 112.785)" />
+              <button class="btn btn-outline btn-sm" type="button" id="edShipParseBtn">Ambil Koordinat</button>
+            </div>
+            <div class="grid-2">
+              <div class="field"><label for="edShipLat">Latitude Depot</label><input id="edShipLat" type="number" step="any" value="${sanitizeShippingConfig(s.shipping).depotLat}" /></div>
+              <div class="field"><label for="edShipLng">Longitude Depot</label><input id="edShipLng" type="number" step="any" value="${sanitizeShippingConfig(s.shipping).depotLng}" /></div>
+            </div>
+            <label class="day-check" style="margin-bottom:10px;">
+              <input type="checkbox" id="edShipPinVerified" ${sanitizeShippingConfig(s.shipping).pinVerified ? 'checked' : ''} /> Titik koordinat depot sudah akurat / terverifikasi
+            </label>
+            <div class="grid-2">
+              <div class="field"><label for="edShipBaseKm">Jarak Dasar (km)</label><input id="edShipBaseKm" type="number" min="0" max="100" step="0.5" value="${sanitizeShippingConfig(s.shipping).baseDistanceKm}" /></div>
+              <div class="field"><label for="edShipBaseFee">Tarif Dasar (Rp)</label><input id="edShipBaseFee" type="number" min="0" step="500" value="${sanitizeShippingConfig(s.shipping).baseFee}" /></div>
+            </div>
+            <div class="grid-2">
+              <div class="field"><label for="edShipPerKm">Tarif / km Berikutnya (Rp)</label><input id="edShipPerKm" type="number" min="0" step="500" value="${sanitizeShippingConfig(s.shipping).perKmFee}" /></div>
+              <div class="field"><label for="edShipMinFee">Ongkir Minimal (Rp)</label><input id="edShipMinFee" type="number" min="0" step="500" value="${sanitizeShippingConfig(s.shipping).minFee}" /></div>
+            </div>
+            <div class="grid-2">
+              <div class="field"><label for="edShipMaxKm">Jarak Maksimal (km)</label><input id="edShipMaxKm" type="number" min="1" max="200" step="1" value="${sanitizeShippingConfig(s.shipping).maxDistanceKm}" /></div>
+              <div class="field"><label for="edShipRoadFactor">Faktor Koreksi Jalan</label><input id="edShipRoadFactor" type="number" min="1" max="2.5" step="0.05" value="${sanitizeShippingConfig(s.shipping).roadFactor}" /></div>
+            </div>
+            <div class="field">
+              <label for="edShipRounding">Pembulatan Tarif</label>
+              <select id="edShipRounding">
+                <option value="500" ${sanitizeShippingConfig(s.shipping).roundingStep === 500 ? 'selected' : ''}>Kelipatan Rp500 (disarankan)</option>
+                <option value="1000" ${sanitizeShippingConfig(s.shipping).roundingStep === 1000 ? 'selected' : ''}>Kelipatan Rp1.000</option>
+                <option value="100" ${sanitizeShippingConfig(s.shipping).roundingStep === 100 ? 'selected' : ''}>Kelipatan Rp100</option>
+                <option value="1" ${sanitizeShippingConfig(s.shipping).roundingStep === 1 ? 'selected' : ''}>Tanpa pembulatan</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="edShipNote">Catatan / Disclaimer Ongkir</label>
+              <textarea id="edShipNote" style="min-height:56px;">${escapeHtml(sanitizeShippingConfig(s.shipping).note)}</textarea>
+            </div>
+            <div class="field" style="margin:0;">
+              <label>Simulasi Estimasi Tarif (Otomatis)</label>
+              <div class="sim-chips" id="edShipPreview"></div>
+              <span class="field-hint">Rumus: max(Minimal, Tarif Dasar + ⌈jarak − Jarak Dasar⌉ × Tarif/km), lalu dibulatkan. Faktor jalan 1,2–1,4 mengubah jarak lurus GPS menjadi estimasi rute jalan raya.</span>
+            </div>
+          </div>
           <div class="field">
             <label>Daftar Nomor WhatsApp / Telepon Pemesanan</label>
             <div id="contactsEditWrap"></div>
@@ -3677,6 +4273,67 @@
           renderLogoInto(document.getElementById('adminLogoPreview'), './assets/logo.png', 'Logo');
         };
 
+        const readShipForm = () => sanitizeShippingConfig({
+          enabled: document.getElementById('edShipEnabled').checked,
+          depotLat: document.getElementById('edShipLat').value,
+          depotLng: document.getElementById('edShipLng').value,
+          pinVerified: document.getElementById('edShipPinVerified').checked,
+          baseDistanceKm: document.getElementById('edShipBaseKm').value,
+          baseFee: document.getElementById('edShipBaseFee').value,
+          perKmFee: document.getElementById('edShipPerKm').value,
+          minFee: document.getElementById('edShipMinFee').value,
+          maxDistanceKm: document.getElementById('edShipMaxKm').value,
+          roadFactor: document.getElementById('edShipRoadFactor').value,
+          roundingStep: document.getElementById('edShipRounding').value,
+          note: document.getElementById('edShipNote').value
+        });
+        const refreshShipSim = () => {
+          const cfg = readShipForm();
+          const box = document.getElementById('edShipPreview');
+          if (!box) return;
+          const samples = [1, 2, 3, 5, 8, 10, 15].filter((k) => k <= cfg.maxDistanceKm);
+          box.innerHTML = samples.map((k) => `<span class="sim-chip">${k} km → ${escapeHtml(formatRupiah(calcFeeForDistanceKm(k, cfg)))}</span>`).join('');
+        };
+        ['edShipBaseKm', 'edShipBaseFee', 'edShipPerKm', 'edShipMinFee', 'edShipMaxKm', 'edShipRoadFactor', 'edShipRounding'].forEach((id) => {
+          const el = document.getElementById(id);
+          if (el) { el.oninput = refreshShipSim; el.onchange = refreshShipSim; }
+        });
+        refreshShipSim();
+
+        document.getElementById('edShipParseBtn').onclick = () => {
+          const parsed = parseCoordsFromInput(document.getElementById('edShipMapLink').value);
+          if (!parsed || parsed.error === 'invalid') return showToast('Format link/koordinat tidak terbaca. Gunakan -7.265, 112.785 atau URL Google Maps lengkap.');
+          if (parsed.error === 'shortlink') return showToast('Link pendek maps.app.goo.gl tidak bisa dibaca otomatis. Buka sekali di browser lalu salin URL lengkap/koordinatnya.');
+          document.getElementById('edShipLat').value = String(parsed.lat);
+          document.getElementById('edShipLng').value = String(parsed.lng);
+          document.getElementById('edShipPinVerified').checked = true;
+          showToast(`Koordinat depot diset: ${parsed.lat}, ${parsed.lng}`);
+        };
+        document.getElementById('edShipUseGpsBtn').onclick = () => {
+          if (!navigator.geolocation) return showToast('Browser ini tidak mendukung GPS.');
+          const btn = document.getElementById('edShipUseGpsBtn');
+          btn.disabled = true;
+          btn.textContent = 'Mencari GPS...';
+          navigator.geolocation.getCurrentPosition(
+            (pos) => {
+              btn.disabled = false;
+              btn.textContent = '📍 Pakai GPS Saya (Saat di Depot)';
+              const lat = Number(pos.coords.latitude.toFixed(6));
+              const lng = Number(pos.coords.longitude.toFixed(6));
+              document.getElementById('edShipLat').value = String(lat);
+              document.getElementById('edShipLng').value = String(lng);
+              document.getElementById('edShipPinVerified').checked = true;
+              showToast(`Pin depot diambil dari GPS: ${lat}, ${lng}`);
+            },
+            () => {
+              btn.disabled = false;
+              btn.textContent = '📍 Pakai GPS Saya (Saat di Depot)';
+              showToast('Gagal mengambil lokasi GPS. Cek izin lokasi browser.');
+            },
+            { enableHighAccuracy: true, timeout: 10000 }
+          );
+        };
+
         foot.innerHTML = `
           <button class="btn btn-outline btn-sm" type="button" id="adminLogoutBtn">${fbMode ? 'Keluar' : 'Kunci Editor'}</button>
           <button class="btn btn-primary" type="button" id="saveStoreBtn">Simpan Info Depot</button>
@@ -3705,7 +4362,13 @@
           state.data.store.openDays = [...body.querySelectorAll('.open-day-cb:checked')].map((cb) => Number(cb.value));
           state.data.store.deliveryNote = document.getElementById('edDeliveryNote').value.trim();
           state.data.store.contacts = newContacts;
-          persistChanges('Info depot disimpan!');
+          const rawLat = Number(document.getElementById('edShipLat').value);
+          const rawLng = Number(document.getElementById('edShipLng').value);
+          if (!Number.isFinite(rawLat) || !Number.isFinite(rawLng) || Math.abs(rawLat) > 90 || Math.abs(rawLng) > 180 || (rawLat === 0 && rawLng === 0)) {
+            return showToast('Koordinat depot (Latitude / Longitude) tidak valid.');
+          }
+          state.data.store.shipping = readShipForm();
+          persistChanges('Info depot & pengaturan ongkir disimpan!');
         };
       } else if (state.adminTab === 'menus') {
         body.innerHTML = verifyBanner + `
@@ -3860,6 +4523,9 @@
           </div>
 
           <h3 style="margin:0 0 8px;">2. Cloud Firestore Security Rules (Opsional Firebase)</h3>
+          <p style="margin:0 0 8px;font-size:0.82rem;color:var(--ink-muted);">
+            Pengaturan ongkir tersimpan di <code>catalog/main</code> (<code>store.shipping</code>) sehingga kompatibel penuh tanpa mengubah Rules. Koleksi <code>orders</code> tetap mencatat nominal makanan saja (<code>total = subtotal</code>) agar kompatibel dengan Rules aktif &amp; laporan omzet makanan tidak bercampur ongkir kurir.
+          </p>
           <div class="code-box" id="rulesBox">${escapeHtml(rulesText)}</div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 18px;">
             <button class="btn btn-soft btn-sm" type="button" id="copyRulesBtn">📋 Salin Rules</button>
@@ -4269,6 +4935,83 @@
         el.addEventListener('change', () => { saveCustomerDraft(); renderCartUI(); });
       });
 
+      const distInput = document.getElementById('custDistanceKm');
+      if (distInput) {
+        distInput.addEventListener('input', () => {
+          const val = parseFloat(distInput.value);
+          state.customerCoords = null;
+          state.straightKm = null;
+          state.shippingInputMsg = '';
+          state.shippingInputKind = '';
+          if (Number.isFinite(val) && val > 0) {
+            state.distanceKm = Math.min(Math.round(val * 10) / 10, 200);
+            state.distanceSource = 'manual';
+          } else {
+            state.distanceKm = null;
+            state.distanceSource = '';
+          }
+          saveCustomerDraft();
+          updateShippingAndSummaryUI();
+          syncAllWaLinks();
+        });
+      }
+
+      const mapLinkInput = document.getElementById('custMapLink');
+      if (mapLinkInput) {
+        const handleMapLink = () => {
+          const raw = mapLinkInput.value.trim();
+          if (!raw) {
+            if (state.distanceSource === 'link') {
+              state.distanceKm = null;
+              state.distanceSource = '';
+              state.customerCoords = null;
+              state.straightKm = null;
+            }
+            state.shippingInputMsg = '';
+            state.shippingInputKind = '';
+            updateShippingAndSummaryUI();
+            syncAllWaLinks();
+            return;
+          }
+          const parsed = parseCoordsFromInput(raw);
+          if (!parsed || parsed.error === 'invalid') {
+            state.shippingInputMsg = 'Format koordinat/link belum terbaca. Tempel koordinat (contoh: -7.265, 112.785), URL Google Maps lengkap, pakai tombol GPS, atau ketik jarak manual (km).';
+            state.shippingInputKind = 'warn';
+            updateShippingAndSummaryUI();
+            return;
+          }
+          if (parsed.error === 'shortlink') {
+            state.shippingInputMsg = 'Link pendek (maps.app.goo.gl) tidak dapat diurai otomatis di browser. Buka sekali lalu salin URL lengkap/koordinatnya, atau ketik jarak manual (km).';
+            state.shippingInputKind = 'warn';
+            updateShippingAndSummaryUI();
+            return;
+          }
+          applyCustomerCoords(parsed.lat, parsed.lng, 'link');
+        };
+        mapLinkInput.addEventListener('change', handleMapLink);
+        mapLinkInput.addEventListener('paste', () => setTimeout(handleMapLink, 40));
+      }
+
+      const gpsBtn = document.getElementById('btnUseGps');
+      if (gpsBtn) gpsBtn.onclick = requestCustomerGps;
+
+      const clearDistBtn = document.getElementById('btnClearDistance');
+      if (clearDistBtn) {
+        clearDistBtn.onclick = () => {
+          state.distanceKm = null;
+          state.distanceSource = '';
+          state.straightKm = null;
+          state.customerCoords = null;
+          state.shippingInputMsg = '';
+          state.shippingInputKind = '';
+          if (distInput) distInput.value = '';
+          if (mapLinkInput) mapLinkInput.value = '';
+          saveCustomerDraft();
+          updateShippingAndSummaryUI();
+          syncAllWaLinks();
+        };
+      }
+
       document.getElementById('openCartBtn').onclick = () => { renderCartUI(); openModal('cartOverlay'); };
       document.getElementById('fcOpenBtn').onclick = () => { renderCartUI(); openModal('cartOverlay'); };
       document.getElementById('openOwnerBtn').onclick = () => { if (isFirebaseConfigured() && !state.firebaseReady) initFirebaseIfConfigured(); renderAdminPanel(); openModal('adminOverlay'); };
@@ -4321,6 +5064,7 @@
     }
 
     function updateCartPreviewOnly() {
+      updateShippingAndSummaryUI();
       syncAllWaLinks();
     }
 
