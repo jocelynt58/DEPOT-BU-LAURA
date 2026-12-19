@@ -1187,6 +1187,98 @@
       margin-top: 3px;
     }
 
+    /* Pop-up ACC Pesanan (Khusus Pemilik) */
+    .overlay.top-layer { z-index: 90; }
+    .overlay.popup-center {
+      align-items: center;
+      padding: 16px;
+    }
+    .overlay.popup-center .modal {
+      max-width: 440px;
+      border-radius: 20px;
+      max-height: 88vh;
+    }
+    .acc-queue-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      background: var(--gold-soft);
+      border: 1px solid #F0D285;
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      font-size: 0.85rem;
+      color: #5C4105;
+    }
+    .order-row-tap { cursor: pointer; }
+    .order-row-tap:hover td { background: var(--surface-soft); }
+    .acc-popup-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+    }
+    .acc-popup-items {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      display: grid;
+      gap: 6px;
+      font-size: 0.88rem;
+    }
+    .acc-item-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 10px;
+    }
+    .acc-popup-total {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border-strong);
+      font-weight: 800;
+      font-size: 1.05rem;
+      color: var(--ink);
+    }
+    .acc-popup-total span:last-child { color: var(--red-dark); font-size: 1.15rem; }
+    .acc-popup-note {
+      margin-top: 10px;
+      padding: 8px 11px;
+      background: var(--gold-soft);
+      border: 1px solid #F0D285;
+      border-radius: 10px;
+      font-size: 0.82rem;
+      color: #5C4105;
+    }
+    .acc-popup-foot {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 8px;
+    }
+    .acc-btn-main {
+      width: 100%;
+      min-height: 44px;
+      font-size: 0.94rem;
+      font-weight: 800;
+    }
+    .acc-btn-subrow {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      justify-content: space-between;
+    }
+    .acc-btn-subrow .btn { flex: 1; }
+
     /* Estimasi Ongkos Kirim (Mirip GoSend) */
     .shipping-card {
       background: var(--bg);
@@ -1625,6 +1717,21 @@
     </div>
   </div>
 
+  <!-- Pop-up ACC Pesanan (Khusus Pemilik) -->
+  <div id="orderAccOverlay" class="overlay popup-center top-layer" role="dialog" aria-modal="true" aria-labelledby="orderAccTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0;">
+          <h2 id="orderAccTitle">ACC Pesanan</h2>
+          <span id="orderAccBadge" class="order-badge pending">Pending</span>
+        </div>
+        <button class="btn btn-outline btn-icon" type="button" data-close="orderAccOverlay" aria-label="Tutup">✕</button>
+      </div>
+      <div class="modal-body" id="orderAccBody"></div>
+      <div class="modal-foot acc-popup-foot" id="orderAccFoot"></div>
+    </div>
+  </div>
+
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <script>
@@ -1856,6 +1963,7 @@
       analyticsEnd: '',
       analyticsStatusFilter: 'all',
       analyticsSearch: '',
+      activeAccOrderId: null,
       distanceKm: null,
       distanceSource: '',
       straightKm: null,
@@ -2012,6 +2120,9 @@
       state.ordersHitLimit = false;
       state.ordersLastFetchedAt = null;
       state.analyticsSearch = '';
+      state.activeAccOrderId = null;
+      const accEl = document.getElementById('orderAccOverlay');
+      if (accEl) accEl.classList.remove('open');
     }
 
     function formatRupiah(num) {
@@ -3586,7 +3697,7 @@
       }
     }
 
-    async function updateOrderStatus(orderId, newStatus) {
+    async function updateOrderStatus(orderId, newStatus, autoAdvance = false) {
       if (!VALID_ORDER_STATUSES.includes(newStatus) || !isOwnerActive() || !state.firebaseReady) return;
       try {
         const { fsMod } = state.firebaseMod;
@@ -3597,11 +3708,33 @@
         });
         const target = state.orders.find((o) => o.id === orderId);
         if (target) target.status = newStatus;
-        showToast(`Status pesanan diubah ke "${newStatus}".`);
-        renderAdminPanel();
+
+        const nextPending = autoAdvance && newStatus === 'selesai'
+          ? state.orders.find((o) => o.status === 'pending' && o.id !== orderId)
+          : null;
+
+        if (nextPending) {
+          showToast('Pesanan di-ACC! Lanjut ke pesanan berikutnya.');
+          renderAdminPanel();
+          openOrderAccModal(nextPending.id, true);
+        } else {
+          const msg = newStatus === 'selesai'
+            ? (autoAdvance ? 'Semua pesanan Pending sudah di-ACC!' : 'Pesanan berhasil di-ACC!')
+            : (newStatus === 'batal' ? 'Pesanan dibatalkan.' : 'Pesanan dikembalikan ke Pending.');
+          showToast(msg);
+          if (state.activeAccOrderId === orderId) {
+            state.activeAccOrderId = null;
+            closeModal('orderAccOverlay');
+          }
+          renderAdminPanel();
+        }
       } catch (err) {
         showToast('Gagal mengubah status: ' + (err.message || 'Periksa Rules.'));
         renderAdminPanel();
+        const overlay = document.getElementById('orderAccOverlay');
+        if (overlay && overlay.classList.contains('open') && state.activeAccOrderId === orderId) {
+          openOrderAccModal(orderId, autoAdvance);
+        }
       }
     }
 
@@ -3612,6 +3745,10 @@
         const { fsMod } = state.firebaseMod;
         await fsMod.deleteDoc(fsMod.doc(state.firebaseDb, FIRESTORE_ORDERS_COLLECTION, orderId));
         state.orders = state.orders.filter((o) => o.id !== orderId);
+        if (state.activeAccOrderId === orderId) {
+          state.activeAccOrderId = null;
+          closeModal('orderAccOverlay');
+        }
         showToast(`Pesanan ${orderCode} dihapus.`);
         renderAdminPanel();
       } catch (err) {
@@ -3800,16 +3937,107 @@
       return `<svg class="chart-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Grafik jam ramai pemesanan WIB"><line x1="${padL}" y1="${padT + plotH}" x2="${W - padR}" y2="${padT + plotH}" stroke="#E8DDD0" />${bars}</svg>`;
     }
 
+    function openOrderAccModal(orderId, autoAdvance = false) {
+      if (!isOwnerActive()) return;
+      const o = state.orders.find((x) => x.id === orderId);
+      if (!o) {
+        showToast('Pesanan tidak ditemukan.');
+        return;
+      }
+      state.activeAccOrderId = orderId;
+
+      const badgeEl = document.getElementById('orderAccBadge');
+      const bodyEl = document.getElementById('orderAccBody');
+      const footEl = document.getElementById('orderAccFoot');
+
+      badgeEl.className = `order-badge ${o.status}`;
+      badgeEl.textContent = o.status === 'selesai' ? '✓ ACC' : (o.status === 'batal' ? 'Batal' : 'Pending');
+
+      const pendingList = state.orders.filter((x) => x.status === 'pending');
+      const pendingIdx = pendingList.findIndex((x) => x.id === orderId);
+      const queueHint = (o.status === 'pending' && pendingList.length > 1 && pendingIdx >= 0)
+        ? `<div class="field-hint" style="margin-bottom:8px;font-weight:700;color:#92400E;">Antrean Pending: ${pendingIdx + 1} dari ${pendingList.length}</div>`
+        : '';
+
+      const dtLabel = o.createdAt ? `${getWibDateParts(o.createdAt).dateTimeLabel} WIB` : '—';
+      const itemsHtml = o.items.length
+        ? o.items.map((it) => `
+          <div class="acc-item-row">
+            <span><strong>${escapeHtml(it.qty)}×</strong> ${escapeHtml(it.name)}</span>
+            <span style="white-space:nowrap;color:var(--ink-muted);font-size:0.82rem;">${escapeHtml(formatRupiah(it.subtotal))}</span>
+          </div>
+        `).join('')
+        : '<span class="field-hint">Tidak ada rincian item.</span>';
+
+      bodyEl.innerHTML = `
+        ${queueHint}
+        ${o.status === 'selesai' ? '<div class="alert-box alert-info" style="margin-bottom:10px;padding:8px 11px;"><strong>✓ Pesanan ini sudah di-ACC.</strong></div>' : ''}
+        <div class="acc-popup-meta">
+          <span class="order-code-chip" style="font-size:0.84rem;padding:3px 8px;">${escapeHtml(o.orderCode)}</span>
+          <span>${escapeHtml(dtLabel)}</span>
+        </div>
+        <div class="acc-popup-items">
+          ${itemsHtml}
+          <div class="acc-popup-total">
+            <span>Total</span>
+            <span>${escapeHtml(formatRupiah(o.total))}</span>
+          </div>
+        </div>
+        <div class="field-hint" style="margin-top:8px;">Metode: <strong>${escapeHtml(o.orderType)}</strong></div>
+        ${o.note ? `<div class="acc-popup-note"><strong>Catatan:</strong> ${escapeHtml(o.note)}</div>` : ''}
+      `;
+
+      footEl.innerHTML = `
+        ${o.status !== 'selesai' ? `<button class="btn btn-primary acc-btn-main" type="button" id="accConfirmBtn">✓ ACC Pesanan (Selesai)</button>` : ''}
+        <div class="acc-btn-subrow">
+          ${o.status !== 'pending' ? `<button class="btn btn-outline btn-sm" type="button" id="accPendingBtn">Pending</button>` : ''}
+          ${o.status !== 'batal' ? `<button class="btn btn-danger-soft btn-sm" type="button" id="accCancelBtn">Batalkan</button>` : ''}
+          <button class="btn btn-outline btn-sm" type="button" id="accDeleteBtn">Hapus</button>
+          <button class="btn btn-outline btn-sm" type="button" data-close="orderAccOverlay">Tutup</button>
+        </div>
+      `;
+
+      const disableAllFootBtns = () => {
+        footEl.querySelectorAll('button').forEach((b) => { b.disabled = true; });
+      };
+
+      const confirmBtn = document.getElementById('accConfirmBtn');
+      if (confirmBtn) {
+        confirmBtn.onclick = () => {
+          disableAllFootBtns();
+          confirmBtn.textContent = 'Memproses...';
+          updateOrderStatus(o.id, 'selesai', autoAdvance);
+        };
+      }
+      const pendingBtn = document.getElementById('accPendingBtn');
+      if (pendingBtn) {
+        pendingBtn.onclick = () => {
+          disableAllFootBtns();
+          updateOrderStatus(o.id, 'pending', false);
+        };
+      }
+      const cancelBtn = document.getElementById('accCancelBtn');
+      if (cancelBtn) {
+        cancelBtn.onclick = () => {
+          disableAllFootBtns();
+          updateOrderStatus(o.id, 'batal', false);
+        };
+      }
+      document.getElementById('accDeleteBtn').onclick = () => deleteOrderDoc(o.id, o.orderCode);
+
+      openModal('orderAccOverlay');
+    }
+
     function buildHistoryRowsHtml(rows) {
       if (!rows.length) {
         return `<tr><td colspan="6" style="text-align:center;color:var(--ink-muted);padding:18px;">Tidak ada pesanan yang cocok dengan filter aktif.</td></tr>`;
       }
       return rows.map((o) => {
         const dtLabel = o.createdAt ? getWibDateParts(o.createdAt).dateTimeLabel : '—';
-        const itemsHtml = o.items.map((it) => `${escapeHtml(it.qty)}× ${escapeHtml(it.name)} <span style="color:var(--ink-soft);">(${escapeHtml(formatRupiah(it.price))})</span>`).join('<br/>');
-        const statusLabel = o.status === 'selesai' ? 'Selesai' : (o.status === 'batal' ? 'Batal' : 'Pending');
+        const itemsHtml = o.items.map((it) => `${escapeHtml(it.qty)}× ${escapeHtml(it.name)}`).join('<br/>');
+        const statusLabel = o.status === 'selesai' ? '✓ ACC' : (o.status === 'batal' ? 'Batal' : 'Pending');
         return `
-          <tr>
+          <tr class="order-row-tap" data-oacc-row="${escapeHtml(o.id)}">
             <td style="white-space:nowrap;">${escapeHtml(dtLabel)}</td>
             <td><span class="order-code-chip">${escapeHtml(o.orderCode)}</span></td>
             <td>
@@ -3819,12 +4047,9 @@
             <td style="font-weight:700;white-space:nowrap;">${escapeHtml(formatRupiah(o.total))}</td>
             <td><span class="order-badge ${escapeHtml(o.status)}">${statusLabel}</span></td>
             <td>
-              <div class="order-actions">
-                ${o.status !== 'selesai' ? `<button class="btn btn-primary btn-xs" type="button" data-ostatus="selesai" data-oid="${escapeHtml(o.id)}">Selesai</button>` : ''}
-                ${o.status !== 'batal' ? `<button class="btn btn-danger-soft btn-xs" type="button" data-ostatus="batal" data-oid="${escapeHtml(o.id)}">Batal</button>` : ''}
-                ${o.status !== 'pending' ? `<button class="btn btn-outline btn-xs" type="button" data-ostatus="pending" data-oid="${escapeHtml(o.id)}">Pending</button>` : ''}
-                <button class="btn btn-outline btn-xs" type="button" data-odel="${escapeHtml(o.id)}" data-ocode="${escapeHtml(o.orderCode)}">Hapus</button>
-              </div>
+              ${o.status === 'pending'
+                ? `<button class="btn btn-primary btn-xs" type="button" data-oacc="${escapeHtml(o.id)}">✓ ACC</button>`
+                : `<button class="btn btn-outline btn-xs" type="button" data-oacc="${escapeHtml(o.id)}">Atur</button>`}
             </td>
           </tr>
         `;
@@ -3953,6 +4178,13 @@
           </div>
         </div>
 
+        ${stats.pendingCount > 0 ? `
+          <div class="acc-queue-banner">
+            <span><strong>${stats.pendingCount} pesanan</strong> menunggu di-ACC</span>
+            <button class="btn btn-primary btn-sm" type="button" id="openPendingAccBtn">✓ ACC Lewat Pop-up</button>
+          </div>
+        ` : ''}
+
         <div class="analytics-section-head">
           <h3>Riwayat Pesanan (<span id="analyticsHistoryCount">${filteredRows.length}</span>)</h3>
           <div class="filter-group">
@@ -4017,15 +4249,27 @@
         };
       });
       document.getElementById('refreshOrdersBtn').onclick = () => fetchOrdersForRange();
+      const pendingPopupBtn = document.getElementById('openPendingAccBtn');
+      if (pendingPopupBtn) {
+        pendingPopupBtn.onclick = () => {
+          const firstPending = state.orders.find((o) => o.status === 'pending');
+          if (firstPending) openOrderAccModal(firstPending.id, true);
+        };
+      }
       const bindOrderRowActions = () => {
-        body.querySelectorAll('[data-ostatus]').forEach((btn) => {
-          btn.onclick = () => {
-            btn.disabled = true;
-            updateOrderStatus(btn.dataset.oid, btn.dataset.ostatus);
+        body.querySelectorAll('[data-oacc]').forEach((btn) => {
+          btn.onclick = (e) => {
+            e.stopPropagation();
+            const order = state.orders.find((o) => o.id === btn.dataset.oacc);
+            openOrderAccModal(btn.dataset.oacc, Boolean(order && order.status === 'pending'));
           };
         });
-        body.querySelectorAll('[data-odel]').forEach((btn) => {
-          btn.onclick = () => deleteOrderDoc(btn.dataset.oid, btn.dataset.ocode);
+        body.querySelectorAll('[data-oacc-row]').forEach((tr) => {
+          tr.onclick = (e) => {
+            if (e.target.closest('button, a, input, select, textarea')) return;
+            const order = state.orders.find((o) => o.id === tr.dataset.oaccRow);
+            openOrderAccModal(tr.dataset.oaccRow, Boolean(order && order.status === 'pending'));
+          };
         });
       };
       document.getElementById('analyticsSearchInput').oninput = (e) => {
@@ -5037,7 +5281,7 @@
           openModal('adminOverlay');
         }
         if (e.key === 'Escape') {
-          const topOpen = ['menuEditOverlay', 'reviewOverlay', 'detailOverlay', 'cartOverlay', 'adminOverlay']
+          const topOpen = ['orderAccOverlay', 'menuEditOverlay', 'reviewOverlay', 'detailOverlay', 'cartOverlay', 'adminOverlay']
             .find((id) => document.getElementById(id).classList.contains('open'));
           if (topOpen) document.getElementById(topOpen).classList.remove('open');
         }
