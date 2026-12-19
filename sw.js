@@ -2,7 +2,7 @@
  * Ubah angka versi CACHE_NAME setiap kali kamu memperbarui index.html/aset
  * agar browser pelanggan otomatis memuat versi terbaru.
  */
-const CACHE_NAME = 'depot-bu-laura-v3';
+const CACHE_NAME = 'depot-bu-laura-v4';
 const CORE_ASSETS = [
   './',
   './index.html',
