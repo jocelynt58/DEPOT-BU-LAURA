@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#315134" />
+  <meta name="theme-color" id="metaThemeColor" content="#315134" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self' https://*.googleapis.com https://*.gstatic.com https://*.firebaseio.com wss://*.firebaseio.com https://*.firebaseapp.com; frame-src 'self' https://*.firebaseapp.com https://accounts.google.com; worker-src 'self'; manifest-src 'self'" />
   <meta name="description" content="Katalog menu offline-first Depot Bu Laura (@segobuntelsurabaya). Jasa Antar Makanan SERBA 15 RB — Dharmahusada Indah Utara 6 U/305, Surabaya." />
@@ -41,6 +41,236 @@
       --font-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
       --font-serif: Georgia, Cambria, 'Times New Roman', Times, serif;
     }
+    .season-banner {
+      background: var(--green-dark);
+      color: #FFFDF7;
+      font-size: 0.85rem;
+      font-weight: 600;
+      padding: 9px 16px;
+      text-align: center;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+      line-height: 1.4;
+    }
+
+    .hero-ornament {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+      opacity: 0.34;
+    }
+    .hero-ornament svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    . > :not(.hero-ornament) {
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Preset palet tema dinamis */
+    [data-theme="natal"] {
+      --bg: #F6F8F5;
+      --surface-soft: #ECF2EC;
+      --border: #D9E2D8;
+      --border-strong: #C0CFC0;
+      --green: #1E4631;
+      --green-dark: #143122;
+      --green-soft: #E5EFE8;
+      --red: #A61C24;
+      --red-dark: #7E1319;
+      --gold: #D4A017;
+    }
+    [data-theme="natal"] .topbar { background: rgba(246, 248, 245, 0.94); }
+    [data-theme="natal"] .controls { background: rgba(246, 248, 245, 0.96); }
+    [data-theme="natal"] .hero-card { background: linear-gradient(135deg, #163625 0%, #1E4631 58%, #7E1319 100%); }
+    [data-theme="natal"] .season-banner { background: #8F151D; color: #FFF8E6; }
+
+    [data-theme="tahun_baru"] {
+      --bg: #F4F6FB;
+      --surface-soft: #E9EEF7;
+      --border: #D4DCEB;
+      --border-strong: #BAC6DD;
+      --green: #1C2A4A;
+      --green-dark: #121C33;
+      --green-soft: #E5EBF6;
+      --red: #B47E12;
+      --red-dark: #8B5F0A;
+      --gold: #D4A017;
+    }
+    [data-theme="tahun_baru"] .topbar { background: rgba(244, 246, 251, 0.94); }
+    [data-theme="tahun_baru"] .controls { background: rgba(244, 246, 251, 0.96); }
+    [data-theme="tahun_baru"] .hero-card { background: linear-gradient(135deg, #0E172A 0%, #1C2A4A 62%, #2D406D 100%); }
+    [data-theme="tahun_baru"] .season-banner { background: #121C33; color: #FCE8A6; }
+
+    [data-theme="ramadhan"] {
+      --bg: #F4FAF6;
+      --surface-soft: #E6F2EB;
+      --border: #CFE2D7;
+      --border-strong: #B3CEBF;
+      --green: #115E49;
+      --green-dark: #0A4233;
+      --green-soft: #E1F2EC;
+      --red: #B68414;
+      --red-dark: #8C630A;
+      --gold: #C89B2B;
+    }
+    [data-theme="ramadhan"] .topbar { background: rgba(244, 250, 246, 0.94); }
+    [data-theme="ramadhan"] .controls { background: rgba(244, 250, 246, 0.96); }
+    [data-theme="ramadhan"] .hero-card { background: linear-gradient(135deg, #0A4233 0%, #115E49 60%, #1A755B 100%); }
+    [data-theme="ramadhan"] .season-banner { background: #0A4233; color: #FDE9AD; }
+
+    [data-theme="imlek"] {
+      --bg: #FFF7F0;
+      --surface-soft: #FCECE0;
+      --border: #EFD5C3;
+      --border-strong: #E1BC9F;
+      --green: #8B151B;
+      --green-dark: #660D12;
+      --green-soft: #FCE8E8;
+      --red: #B81D24;
+      --red-dark: #861117;
+      --gold: #D49A1A;
+    }
+    [data-theme="imlek"] .topbar { background: rgba(255, 247, 240, 0.94); }
+    [data-theme="imlek"] .controls { background: rgba(255, 247, 240, 0.96); }
+    [data-theme="imlek"] .hero-card { background: linear-gradient(135deg, #630C10 0%, #8B151B 58%, #B22228 100%); }
+    [data-theme="imlek"] .season-banner { background: #660D12; color: #FFE38D; }
+
+    [data-theme="kemerdekaan"] {
+      --bg: #FFF7F7;
+      --surface-soft: #FBEAEA;
+      --border: #EDD4D4;
+      --border-strong: #DFBABA;
+      --green: #9E1B1E;
+      --green-dark: #751113;
+      --green-soft: #FCEAEA;
+      --red: #B91C1C;
+      --red-dark: #8C1313;
+    }
+    [data-theme="kemerdekaan"] .topbar { background: rgba(255, 247, 247, 0.94); }
+    [data-theme="kemerdekaan"] .controls { background: rgba(255, 247, 247, 0.96); }
+    [data-theme="kemerdekaan"] .hero-card { background: linear-gradient(135deg, #7B1113 0%, #A91D22 60%, #C8282E 100%); }
+    [data-theme="kemerdekaan"] .season-banner { background: #8A1417; color: #FFFFFF; }
+
+    [data-theme="valentine"] {
+      --bg: #FFF5F8;
+      --surface-soft: #FCE8EE;
+      --border: #F1D3DD;
+      --border-strong: #E4B7C6;
+      --green: #9D2B4F;
+      --green-dark: #741D39;
+      --green-soft: #FCE8EE;
+      --red: #BE123C;
+      --red-dark: #930C2E;
+      --gold: #D9778D;
+    }
+    [data-theme="valentine"] .topbar { background: rgba(255, 245, 248, 0.94); }
+    [data-theme="valentine"] .controls { background: rgba(255, 245, 248, 0.96); }
+    [data-theme="valentine"] .hero-card { background: linear-gradient(135deg, #6E1B36 0%, #9D2B4F 60%, #BC4469 100%); }
+    [data-theme="valentine"] .season-banner { background: #741D39; color: #FFE4EE; }
+
+    [data-theme="terracotta"] {
+      --bg: #FAF3EC;
+      --surface-soft: #F3E5D8;
+      --border: #E5D1BE;
+      --border-strong: #D4B9A0;
+      --green: #8C3F28;
+      --green-dark: #662B1A;
+      --green-soft: #F6E5DE;
+      --red: #B45309;
+      --red-dark: #873B06;
+      --gold: #C87B28;
+    }
+    [data-theme="terracotta"] .topbar { background: rgba(250, 243, 236, 0.94); }
+    [data-theme="terracotta"] .controls { background: rgba(250, 243, 236, 0.96); }
+    [data-theme="terracotta"] .hero-card { background: linear-gradient(135deg, #5D2717 0%, #8C3F28 60%, #B35838 100%); }
+    [data-theme="terracotta"] .season-banner { background: #662B1A; color: #FDE9D2; }
+
+    [data-theme="dark"] {
+      --bg: #121513;
+      --surface: #1B201D;
+      --surface-soft: #242B27;
+      --border: #2F3833;
+      --border-strong: #414E47;
+      --ink: #F2EFEA;
+      --ink-muted: #B9C1BB;
+      --ink-soft: #909A93;
+      --green: #4E8A55;
+      --green-dark: #34633A;
+      --green-soft: #233326;
+      --red: #D14A4A;
+      --red-dark: #EF7373;
+      --red-soft: #3B2020;
+      --gold: #E5A93B;
+      --gold-soft: #332A16;
+      --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.35);
+      --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.45);
+      --shadow-lg: 0 18px 48px rgba(0, 0, 0, 0.6);
+    }
+    [data-theme="dark"] .topbar { background: rgba(18, 21, 19, 0.94); }
+    [data-theme="dark"] .controls { background: rgba(18, 21, 19, 0.96); }
+    [data-theme="dark"] .hero-card { background: linear-gradient(135deg, #19261C 0%, #243927 62%, #314C34 100%); }
+    [data-theme="dark"] .season-banner { background: #243927; color: #FDE9AD; }
+    [data-theme="dark"] .menu-cat-tag { background: rgba(27, 32, 29, 0.92); color: var(--ink); border-color: var(--border-strong); }
+    [data-theme="dark"] .review-summary { border-color: #6B5320; }
+    [data-theme="dark"] .review-avg-score { color: #F7CA63; }
+    [data-theme="dark"] .status-open { background: #1E3A26; color: #9DE2AC; }
+    [data-theme="dark"] .status-closed { background: #3D1F21; color: #F8A5A9; }
+    [data-theme="dark"] .status-online { background: #1D3729; color: #98E0B4; }
+    [data-theme="dark"] .status-offline { background: #3A2E14; color: #F7CF79; }
+    [data-theme="dark"] .alert-info { background: #1D2D21; border-color: #35523B; color: #D7F0DC; }
+    [data-theme="dark"] .alert-warn { background: #332A14; border-color: #69521E; color: #FBE3A6; }
+    [data-theme="dark"] .alert-danger { background: #381F20; border-color: #6F3538; color: #FBC7C9; }
+    [data-theme="dark"] .wa-preview { background: #1C271F; border-color: #35503A; color: #D6EEDB; }
+    [data-theme="dark"] .acc-popup-note,
+    [data-theme="dark"] .acc-queue-banner { border-color: #6B5320; color: #F7DA94; }
+    [data-theme="dark"] .shipping-status.ok { background: #1D2E20; border-color: #38593E; color: #CCF0D2; }
+    [data-theme="dark"] .shipping-status.warn { background: #332A14; border-color: #69521E; color: #FBE3A6; }
+    [data-theme="dark"] .shipping-status.err { background: #381F20; border-color: #6F3538; color: #FBC7C9; }
+    [data-theme="dark"] .order-badge.pending,
+    [data-theme="dark"] .review-badge.pending { background: #3B2E12; color: #F7CF79; }
+    [data-theme="dark"] .menu-price { color: #F28B8B; }
+    [data-theme="dark"] .stepper { border-color: #3A573E; }
+    [data-theme="dark"] .stepper button:hover { background: #2D4430; }
+
+    /* Grid pemilih tema di Panel Pemilik */
+    .theme-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .theme-card {
+      text-align: left;
+      border: 2px solid var(--border);
+      background: var(--surface);
+      border-radius: var(--radius-sm);
+      padding: 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      transition: transform 0.12s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+    }
+    .theme-card:hover { transform: translateY(-1px); border-color: var(--green); }
+    .theme-card.active {
+      border-color: var(--green);
+      background: var(--green-soft);
+      box-shadow: var(--shadow-sm);
+    }
+    .theme-swatches { display: flex; gap: 5px; }
+    .theme-swatch {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 1px solid rgba(0, 0, 0, 0.14);
+      flex-shrink: 0;
+    }
+    .theme-card-title { font-weight: 800; font-size: 0.88rem; color: var(--ink); }
+    .theme-card-desc { font-size: 0.75rem; color: var(--ink-muted); line-height: 1.3; }
+
 
     /* Ulasan Pelanggan & Rating Bintang */
     .review-summary {
@@ -1390,8 +1620,11 @@
 
   <!-- Offline Status Strip -->
   <div id="offlineBanner" class="offline-banner" role="status">
+  
     <span>📴 Kamu sedang dalam <strong>Mode Offline</strong> — katalog tetap bisa dibuka &amp; dipilih. Gunakan tombol <strong>Salin Pesanan</strong> atau <strong>Telepon</strong> untuk memesan.</span>
   </div>
+<!-- Banner Ucapan Tema Musiman -->
+<div id="seasonBanner" class="season-banner hidden" role="status"></div>
 
   <!-- Top Sticky Bar -->
   <header class="topbar">
@@ -1424,6 +1657,7 @@
     <!-- Hero Section -->
     <section class="hero-wrap">
       <div class="hero-card">
+              <div id="heroOrnament" class="hero-ornament" aria-hidden="true"></div>    
         <div>
           <div class="hero-head">
             <div class="hero-logo" id="heroLogoBox"></div>
@@ -1694,6 +1928,7 @@
         <button class="tab-btn active" data-tab="store" type="button">Info &amp; Logo</button>
         <button class="tab-btn" data-tab="menus" type="button">Kelola Menu</button>
         <button class="tab-btn" data-tab="highlights" type="button">Highlight &amp; Testimoni</button>
+                <button class="tab-btn" data-tab="theme" type="button">Tema &amp; Tampilan</button>
         <button class="tab-btn" data-tab="analytics" type="button">Analisa Pesanan</button>
         <button class="tab-btn" data-tab="security" type="button">Keamanan, Offline &amp; Export</button>
       </div>
@@ -1847,6 +2082,12 @@
       "roadFactor": 1.3,
       "roundingStep": 500,
       "note": "Estimasi ongkir berdasarkan jarak jalan (±GoSend). Nominal akhir menyesuaikan tarif kurir aktual saat pemesanan dikonfirmasi admin."
+    },
+    "theme": {
+      "id": "default",
+      "showBanner": false,
+      "bannerText": "",
+      "showOrnament": true
     }
   },
   "menus": [
@@ -2770,7 +3011,7 @@
         contacts: contacts.length ? contacts : d.store.contacts,
         highlights,
         testimonials,
-        shipping: sanitizeShippingConfig(s.shipping)
+        shipping: sanitizeShippingConfig(s.shipping),        theme: sanitizeThemeConfig(s.theme)
       };
 
       if (Array.isArray(raw.menus)) {
@@ -2873,6 +3114,7 @@
      * ===================================================================== */
     function renderAll() {
       const s = state.data.store;
+      applyTheme();
       document.title = `${s.name} — Katalog & Pemesanan`;
 
       renderLogoInto(document.getElementById('topLogoBox'), s.logoUrl, s.name);
@@ -5588,6 +5830,335 @@
 
     bindReviewEvents();
     loadPublicReviews();
+    
+        /* =====================================================================
+     * SISTEM 9 TEMA MUSIMAN & TAMPILAN (KHUSUS PEMILIK / ADMIN)
+     * ===================================================================== */
+    const THEME_LIST = [
+      {
+        id: 'default',
+        name: 'Default (Klasik)',
+        emoji: '🍃',
+        metaColor: '#315134',
+        swatches: ['#315134', '#B91C1C', '#FDF8F2'],
+        bannerDefault: '',
+        desc: 'Hijau daun pisang klasik khas Depot Bu Laura.'
+      },
+      {
+        id: 'natal',
+        name: 'Natal',
+        emoji: '🎄',
+        metaColor: '#1E4631',
+        swatches: ['#1E4631', '#A61C24', '#D4A017'],
+        bannerDefault: '🎄 Selamat Hari Natal! Pesan paket hangat spesial untuk kumpul keluarga.',
+        desc: 'Hijau pinus, merah maroon & emas hangat.'
+      },
+      {
+        id: 'tahun_baru',
+        name: 'Tahun Baru',
+        emoji: '🎆',
+        metaColor: '#1C2A4A',
+        swatches: ['#1C2A4A', '#D4A017', '#F4F6FB'],
+        bannerDefault: '🎆 Selamat Tahun Baru! Terima kasih sudah setia memesan di Depot Bu Laura.',
+        desc: 'Biru malam elegan & aksen kembang api emas.'
+      },
+      {
+        id: 'ramadhan',
+        name: 'Ramadhan',
+        emoji: '🌙',
+        metaColor: '#115E49',
+        swatches: ['#115E49', '#C89B2B', '#F4FAF6'],
+        bannerDefault: '🌙 Marhaban ya Ramadhan. Siap terima pesanan buka bersama & Jum’at Berkat!',
+        desc: 'Hijau zamrud islami & aksen bulan sabit emas.'
+      },
+      {
+        id: 'imlek',
+        name: 'Imlek',
+        emoji: '🏮',
+        metaColor: '#8B151B',
+        swatches: ['#8B151B', '#D49A1A', '#FFF7F0'],
+        bannerDefault: '🏮 Gong Xi Fa Cai! Semoga tahun ini penuh berkah, kesehatan & rezeki.',
+        desc: 'Merah lampion & emas keberuntungan.'
+      },
+      {
+        id: 'kemerdekaan',
+        name: 'Kemerdekaan',
+        emoji: '🇮🇩',
+        metaColor: '#9E1B1E',
+        swatches: ['#9E1B1E', '#FFFFFF', '#FFF7F7'],
+        bannerDefault: '🇮🇩 Dirgahayu Republik Indonesia! Semangat berbagi & terus berkarya.',
+        desc: 'Nuansa merah putih tegas & bersih.'
+      },
+      {
+        id: 'valentine',
+        name: 'Valentine',
+        emoji: '💝',
+        metaColor: '#9D2B4F',
+        swatches: ['#9D2B4F', '#BE123C', '#FFF5F8'],
+        bannerDefault: '💝 Berbagi kehangatan spesial untuk orang-orang tersayang!',
+        desc: 'Rose maroon lembut & hangat.'
+      },
+      {
+        id: 'terracotta',
+        name: 'Terracotta Modern',
+        emoji: '🧱',
+        metaColor: '#8C3F28',
+        swatches: ['#8C3F28', '#C87B28', '#FAF3EC'],
+        bannerDefault: '',
+        desc: 'Cokelat tanah liat hangat & kekinian.'
+      },
+      {
+        id: 'dark',
+        name: 'Dark Mode',
+        emoji: '🌌',
+        metaColor: '#121513',
+        swatches: ['#121513', '#4E8A55', '#E5A93B'],
+        bannerDefault: '',
+        desc: 'Tampilan gelap yang nyaman di mata saat malam.'
+      }
+    ];
+
+    const VALID_THEME_IDS = new Set(THEME_LIST.map((t) => t.id));
+    const DEFAULT_THEME_CONFIG = {
+      id: 'default',
+      showBanner: false,
+      bannerText: '',
+      showOrnament: true
+    };
+    state.draftTheme = null;
+
+    function getThemeMeta(id) {
+      return THEME_LIST.find((t) => t.id === id) || THEME_LIST[0];
+    }
+
+    function sanitizeThemeConfig(raw) {
+      const base = { ...DEFAULT_THEME_CONFIG };
+      if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return base;
+      const id = String(raw.id || '').trim().toLowerCase();
+      return {
+        id: VALID_THEME_IDS.has(id) ? id : base.id,
+        showBanner: typeof raw.showBanner === 'boolean' ? raw.showBanner : base.showBanner,
+        bannerText: typeof raw.bannerText === 'string' ? safeText(raw.bannerText.trim(), 160) : base.bannerText,
+        showOrnament: typeof raw.showOrnament === 'boolean' ? raw.showOrnament : base.showOrnament
+      };
+    }
+
+    function getThemeConfig() {
+      return sanitizeThemeConfig(state.data && state.data.store ? state.data.store.theme : null);
+    }
+
+    function getHeroOrnamentSvg(themeId) {
+      const ornaments = {
+        natal: `<svg viewBox="0 0 800 320" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+          <g fill="none" stroke="#FDE68A" stroke-width="2" opacity="0.9">
+            <circle cx="90" cy="60" r="18"/><circle cx="710" cy="70" r="22"/><circle cx="630" cy="250" r="14"/>
+            <path d="M90 36v48M66 60h48M73 43l34 34M107 43l-34 34"/>
+            <path d="M710 42v56M682 70h56M690 50l40 40M730 50l-40 40"/>
+          </g>
+          <g fill="#FEF08A">
+            <circle cx="210" cy="48" r="3"/><circle cx="380" cy="36" r="2.5"/><circle cx="540" cy="52" r="3.5"/>
+            <circle cx="150" cy="240" r="2.5"/><circle cx="460" cy="270" r="3"/>
+          </g>
+        </svg>`,
+        tahun_baru: `<svg viewBox="0 0 800 320" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+          <g stroke="#FCD34D" stroke-width="2.2" stroke-linecap="round" opacity="0.9">
+            <path d="M680 30v36M680 104v36M625 85h36M699 85h36M641 46l25 25M694 99l25 25M719 46l-25 25M666 99l-25 25"/>
+            <path d="M120 210v24M120 260v24M84 247h24M132 247h24M94 221l17 17M129 256l17 17"/>
+          </g>
+          <g fill="#FDE68A"><circle cx="290" cy="48" r="3"/><circle cx="490" cy="60" r="4"/><circle cx="600" cy="230" r="3"/></g>
+        </svg>`,
+        ramadhan: `<svg viewBox="0 0 800 320" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+          <path d="M676 38a52 52 0 1 0 58 76 42 42 0 1 1-58-76Z" fill="#FDE68A"/>
+          <g fill="none" stroke="#FDE68A" stroke-width="2" opacity="0.85">
+            <polygon points="105,34 128,57 105,80 82,57"/><polygon points="150,70 173,93 150,116 127,93"/>
+            <polygon points="620,220 644,244 620,268 596,244"/>
+          </g>
+          <g fill="#FEF08A"><circle cx="560" cy="54" r="3"/><circle cx="615" cy="92" r="2.5"/><circle cx="742" cy="182" r="3"/></g>
+        </svg>`,
+        imlek: `<svg viewBox="0 0 800 320" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+          <g fill="none" stroke="#FDE047" stroke-width="2.2" opacity="0.9">
+            <ellipse cx="695" cy="92" rx="34" ry="44"/><line x1="695" y1="0" x2="695" y2="48"/><line x1="695" y1="136" x2="695" y2="178"/>
+            <ellipse cx="104" cy="76" rx="22" ry="30"/><line x1="104" y1="0" x2="104" y2="46"/><line x1="104" y1="106" x2="104" y2="138"/>
+            <circle cx="420" cy="260" r="24"/><circle cx="420" cy="260" r="9"/>
+          </g>
+        </svg>`,
+        kemerdekaan: `<svg viewBox="0 0 800 320" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+          <path d="M-20 260 Q220 170 460 245 T840 185 L840 340 L-20 340Z" fill="#FFFFFF" opacity="0.32"/>
+          <path d="M-20 60 Q180 120 420 40 T840 85 L840 -10 L-20 -10Z" fill="#FFFFFF" opacity="0.22"/>
+          <g fill="#FFFFFF" opacity="0.6"><circle cx="670" cy="60" r="6"/><circle cx="710" cy="84" r="4"/><circle cx="130" cy="240" r="5"/></g>
+        </svg>`,
+        valentine: `<svg viewBox="0 0 800 320" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+          <g fill="#FECDD3" opacity="0.85">
+            <path d="M680 112c-22-18-48-40-48-62 0-16 12-28 28-28 9 0 16 4 20 11 4-7 11-11 20-11 16 0 28 12 28 28 0 22-26 44-48 62Z"/>
+            <path d="M110 268c-14-11-30-24-30-38 0-10 8-18 18-18 5 0 10 3 12 7 2-4 7-7 12-7 10 0 18 8 18 18 0 14-16 27-30 38Z"/>
+            <circle cx="520" cy="48" r="5"/><circle cx="610" cy="220" r="6"/>
+          </g>
+        </svg>`,
+        terracotta: `<svg viewBox="0 0 800 320" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+          <g fill="none" stroke="#FDE6D2" stroke-width="2.2" opacity="0.8">
+            <circle cx="700" cy="70" r="68"/><circle cx="700" cy="70" r="44"/>
+            <path d="M40 320 C40 210 180 210 180 320"/>
+          </g>
+        </svg>`,
+        dark: `<svg viewBox="0 0 800 320" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+          <g fill="#FDE68A" opacity="0.6">
+            <circle cx="120" cy="42" r="2"/><circle cx="290" cy="80" r="1.8"/><circle cx="480" cy="36" r="2.2"/>
+            <circle cx="640" cy="70" r="2.5"/><circle cx="740" cy="180" r="2"/><circle cx="540" cy="250" r="1.8"/>
+          </g>
+        </svg>`
+      };
+      return ornaments[themeId] || '';
+    }
+
+    function applyTheme(overrideCfg) {
+      const cfg = overrideCfg ? sanitizeThemeConfig(overrideCfg) : getThemeConfig();
+      const meta = getThemeMeta(cfg.id);
+
+      document.documentElement.setAttribute('data-theme', meta.id);
+
+      const metaTheme = document.getElementById('metaThemeColor') || document.querySelector('meta[name="theme-color"]');
+      if (metaTheme) metaTheme.setAttribute('content', meta.metaColor);
+
+      const bannerEl = document.getElementById('seasonBanner');
+      if (bannerEl) {
+        const textToShow = cfg.bannerText || meta.bannerDefault || '';
+        const shouldShow = Boolean(cfg.showBanner && textToShow);
+        bannerEl.textContent = shouldShow ? textToShow : '';
+        bannerEl.classList.toggle('hidden', !shouldShow);
+      }
+
+      const ornEl = document.getElementById('heroOrnament');
+      if (ornEl) {
+        ornEl.innerHTML = cfg.showOrnament ? getHeroOrnamentSvg(meta.id) : '';
+      }
+    }
+
+    // Wrap renderAdminPanel setelah wrapper moderasi ulasan
+    const _origRenderAdminPanelBeforeTheme = renderAdminPanel;
+    renderAdminPanel = function () {
+      _origRenderAdminPanelBeforeTheme();
+
+      if (!isOwnerActive() || state.adminTab !== 'theme') {
+        if (state.draftTheme) {
+          state.draftTheme = null;
+          applyTheme();
+        }
+        return;
+      }
+
+      const body = document.getElementById('adminBody');
+      const foot = document.getElementById('adminFoot');
+      const fbMode = isFirebaseConfigured();
+
+      if (!state.draftTheme) state.draftTheme = { ...getThemeConfig() };
+      const cur = state.draftTheme;
+      const curMeta = getThemeMeta(cur.id);
+      applyTheme(cur);
+
+      body.innerHTML = `
+        <div class="alert-box alert-info" style="margin-bottom:12px;">
+          <strong>Pilih Tema Katalog (Khusus Pemilik):</strong> Klik kartu tema untuk pratinjau langsung. Pengunjung baru melihat perubahan setelah kamu menekan <em>Simpan &amp; Terapkan Tema</em>.
+        </div>
+        <div class="theme-grid" id="themePickerGrid">
+          ${THEME_LIST.map((t) => `
+            <button type="button" class="theme-card ${cur.id === t.id ? 'active' : ''}" data-theme-pick="${escapeHtml(t.id)}">
+              <div class="theme-swatches">
+                ${t.swatches.map((hex) => `<span class="theme-swatch" style="background:${escapeHtml(hex)};"></span>`).join('')}
+              </div>
+              <div class="theme-card-title">${escapeHtml(t.emoji)} ${escapeHtml(t.name)}</div>
+              <div class="theme-card-desc">${escapeHtml(t.desc)}</div>
+            </button>
+          `).join('')}
+        </div>
+
+        <div class="admin-shipping-box">
+          <div style="display:flex;flex-wrap:wrap;gap:12px;margin-bottom:10px;">
+            <label class="day-check" style="font-weight:700;">
+              <input type="checkbox" id="edThemeOrnament" ${cur.showOrnament ? 'checked' : ''} /> Tampilkan ornamen dekoratif hero
+            </label>
+            <label class="day-check" style="font-weight:700;">
+              <input type="checkbox" id="edThemeShowBanner" ${cur.showBanner ? 'checked' : ''} /> Tampilkan banner ucapan musiman
+            </label>
+          </div>
+          <div class="field" style="margin:0;">
+            <label for="edThemeBannerText">Teks Banner Ucapan (opsional, maks. 160 karakter)</label>
+            <input id="edThemeBannerText" type="text" maxlength="160" value="${escapeHtml(cur.bannerText || '')}" placeholder="${escapeHtml(curMeta.bannerDefault || 'Kosongkan jika tidak memakai banner ucapan')}" />
+            <span class="field-hint">Jika dicentang &amp; kolom dikosongkan, teks ucapan bawaan tema akan otomatis tampil. Tersimpan di <code>store.theme</code> tanpa ubah Firestore Rules.</span>
+          </div>
+        </div>
+      `;
+
+      foot.innerHTML = `
+        <button class="btn btn-outline btn-sm" type="button" id="adminLogoutBtn">${fbMode ? 'Keluar' : 'Kunci Editor'}</button>
+        <button class="btn btn-outline btn-sm" type="button" id="resetThemeBtn">Reset Default</button>
+        <button class="btn btn-primary" type="button" id="saveThemeBtn">Simpan &amp; Terapkan Tema</button>
+      `;
+
+      body.querySelectorAll('[data-theme-pick]').forEach((btn) => {
+        btn.onclick = () => {
+          state.draftTheme.id = btn.dataset.themePick;
+          renderAdminPanel();
+        };
+      });
+      document.getElementById('edThemeOrnament').onchange = (e) => {
+        state.draftTheme.showOrnament = e.target.checked;
+        applyTheme(state.draftTheme);
+      };
+      document.getElementById('edThemeShowBanner').onchange = (e) => {
+        state.draftTheme.showBanner = e.target.checked;
+        applyTheme(state.draftTheme);
+      };
+      document.getElementById('edThemeBannerText').oninput = (e) => {
+        state.draftTheme.bannerText = safeText(e.target.value, 160);
+        applyTheme(state.draftTheme);
+      };
+
+      document.getElementById('resetThemeBtn').onclick = () => {
+        state.draftTheme = { ...DEFAULT_THEME_CONFIG };
+        applyTheme(state.draftTheme);
+        renderAdminPanel();
+      };
+      document.getElementById('saveThemeBtn').onclick = async () => {
+        state.data.store.theme = sanitizeThemeConfig(state.draftTheme);
+        state.draftTheme = null;
+        await persistChanges('Tema tampilan disimpan!');
+        renderAdminPanel();
+      };
+      document.getElementById('adminLogoutBtn').onclick = async () => {
+        state.draftTheme = null;
+        if (fbMode && state.firebaseAuth && state.firebaseAuth.currentUser) {
+          await state.firebaseMod.authMod.signOut(state.firebaseAuth);
+        }
+        state.currentUser = null;
+        state.lastAuthError = '';
+        clearOrdersState();
+        updateOwnerButtonLabel();
+        applyTheme();
+        showToast('Berhasil keluar dari Panel Pemilik.');
+        renderAdminPanel();
+      };
+    };
+
+    // Kembalikan tampilan ke tema tersimpan jika panel ditutup tanpa menyimpan
+    document.addEventListener('click', () => {
+      setTimeout(() => {
+        if (state.draftTheme && !document.getElementById('adminOverlay').classList.contains('open')) {
+          state.draftTheme = null;
+          applyTheme();
+        }
+      }, 0);
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && state.draftTheme) {
+        setTimeout(() => {
+          if (!document.getElementById('adminOverlay').classList.contains('open')) {
+            state.draftTheme = null;
+            applyTheme();
+          }
+        }, 0);
+      }
+    });
+
 
     // Boot
     loadInitialState();
