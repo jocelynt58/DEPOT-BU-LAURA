@@ -6397,6 +6397,205 @@
       }
       document.addEventListener('click', () => setTimeout(updateFloatingCartBar, 30));
     })();
+        /* =====================================================================
+     * POP-UP PESANAN DITERIMA & BERSIHKAN KERANJANG (SETELAH DARI WA)
+     * ===================================================================== */
+    (function setupWaOrderReturn() {
+      var PENDING_KEY = 'dbl_pending_wa_order_v1';
+
+      function readPending() {
+        try {
+          var raw = localStorage.getItem(PENDING_KEY);
+          return raw ? JSON.parse(raw) : null;
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function savePending(obj) {
+        try {
+          localStorage.setItem(PENDING_KEY, JSON.stringify(obj));
+        } catch (e) {}
+      }
+
+      function clearPending() {
+        try {
+          localStorage.removeItem(PENDING_KEY);
+        } catch (e) {}
+      }
+
+      function extractOrderCode(text) {
+        if (!text) return '';
+        var decoded = String(text);
+        try { decoded = decodeURIComponent(decoded); } catch (e) {}
+        var m = decoded.match(/DBL-[A-Z0-9-]+/i);
+        return m ? m[0].toUpperCase() : '';
+      }
+
+      function hasCartItems() {
+        if (typeof state === 'undefined' || !state || !state.cart) return false;
+        var keys = Object.keys(state.cart);
+        for (var i = 0; i < keys.length; i++) {
+          if (Number(state.cart[keys[i]]) > 0) return true;
+        }
+        return false;
+      }
+
+      function isWaUrl(url) {
+        var s = String(url || '').toLowerCase();
+        return s.indexOf('wa.me/') !== -1 ||
+               s.indexOf('api.whatsapp.com/send') !== -1 ||
+               s.indexOf('whatsapp://send') !== -1;
+      }
+
+      function markPending(url, extraText) {
+        if (!hasCartItems()) return;
+        var prev = readPending();
+        var previewEl = document.getElementById('cartOverlay');
+        var code = extractOrderCode(url) ||
+                   extractOrderCode(extraText) ||
+                   extractOrderCode(previewEl ? previewEl.textContent : '') ||
+                   (prev && prev.code ? prev.code : '');
+        savePending({
+          ts: Date.now(),
+          leftAt: 0,
+          url: url || (prev && prev.url ? prev.url : ''),
+          code: code
+        });
+      }
+
+      function clearCartNow() {
+        if (typeof state !== 'undefined' && state) {
+          state.cart = {};
+        }
+        if (typeof saveCart === 'function') saveCart();
+        else if (typeof persistCart === 'function') persistCart();
+        else if (typeof saveState === 'function') saveState();
+
+        var cartOv = document.getElementById('cartOverlay');
+        if (cartOv) cartOv.classList.remove('open');
+
+        if (typeof renderAll === 'function') renderAll();
+        if (typeof updateFloatingCartBar === 'function') updateFloatingCartBar();
+      }
+
+      function showOrderReceivedPopup(order) {
+        var ov = document.getElementById('orderReceivedOverlay');
+        if (!ov) return;
+
+        var metaEl = document.getElementById('orderReceivedMeta');
+        if (metaEl) {
+          if (order && order.code) {
+            metaEl.textContent = 'Kode Pesanan: ' + order.code;
+            metaEl.style.display = 'block';
+          } else {
+            metaEl.style.display = 'none';
+          }
+        }
+
+        var resendBtn = document.getElementById('orderReceivedResendBtn');
+        if (resendBtn) {
+          if (order && order.url) {
+            resendBtn.href = order.url;
+            resendBtn.style.display = 'block';
+          } else {
+            resendBtn.style.display = 'none';
+          }
+        }
+
+        ov.classList.add('open');
+      }
+
+      function markLeftIfPending() {
+        var pending = readPending();
+        if (!pending || pending.leftAt) return;
+        if (Date.now() - pending.ts < 60000) {
+          pending.leftAt = Date.now();
+          savePending(pending);
+        }
+      }
+
+      function checkReturnedFromWa() {
+        var pending = readPending();
+        if (!pending || !pending.leftAt) return;
+        var now = Date.now();
+        if (now - pending.ts > 600000) {
+          clearPending();
+          return;
+        }
+        if (now - pending.leftAt < 500) return;
+
+        clearPending();
+        clearCartNow();
+        showOrderReceivedPopup(pending);
+      }
+
+      // Tangkap klik tombol/link kirim pesanan ke WA
+      document.addEventListener('click', function (e) {
+        var target = e.target;
+        if (!target || !target.closest) return;
+        if (target.closest('#orderReceivedOverlay')) return;
+
+        var el = target.closest('a, button');
+        if (!el) return;
+
+        var href = el.tagName === 'A' ? (el.getAttribute('href') || '') : '';
+        var label = (el.textContent || '').trim().toLowerCase();
+
+        var isOrderWaClick =
+          (isWaUrl(href) && (!!el.closest('#cartOverlay') || !!extractOrderCode(href))) ||
+          label.indexOf('kirim pesanan via whatsapp') !== -1 ||
+          label === 'pesan wa' ||
+          label.indexOf('membuka whatsapp') !== -1;
+
+        if (isOrderWaClick) {
+          markPending(isWaUrl(href) ? href : '', el.textContent || '');
+        }
+      }, true);
+
+      // Tangkap URL WA yang dibuka lewat window.open(...)
+      if (typeof window.open === 'function') {
+        var originalWindowOpen = window.open;
+        window.open = function (url) {
+          var s = String(url || '');
+          if (isWaUrl(s)) {
+            var prev = readPending();
+            var hasFreshClick = prev && (Date.now() - prev.ts < 15000);
+            if (hasFreshClick || extractOrderCode(s)) {
+              markPending(s, '');
+            }
+          }
+          return originalWindowOpen.apply(this, arguments);
+        };
+      }
+
+      // Deteksi keluar ke WA lalu kembali ke Chrome
+      document.addEventListener('visibilitychange', function () {
+        if (document.hidden) {
+          markLeftIfPending();
+        } else {
+          checkReturnedFromWa();
+        }
+      });
+      window.addEventListener('pagehide', markLeftIfPending);
+      window.addEventListener('pageshow', checkReturnedFromWa);
+      window.addEventListener('focus', checkReturnedFromWa);
+
+      // Tutup pop-up saat tombol tutup / area luar diklik
+      document.addEventListener('click', function (e) {
+        var ov = document.getElementById('orderReceivedOverlay');
+        if (!ov || !ov.classList.contains('open')) return;
+        if (e.target === ov || (e.target.closest && e.target.closest('[data-close="orderReceivedOverlay"]'))) {
+          ov.classList.remove('open');
+        }
+      });
+
+      // Cadangan jika halaman sempat reload otomatis saat kembali dari WA
+      window.addEventListener('load', function () {
+        setTimeout(checkReturnedFromWa, 300);
+      });
+    })();
+
 
     // Boot
     loadInitialState();
