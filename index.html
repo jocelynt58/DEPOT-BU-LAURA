@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" data-theme="default" data-ornament="on">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
@@ -8,6 +8,7 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com https://apis.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self' https://*.googleapis.com https://*.gstatic.com https://*.firebaseio.com wss://*.firebaseio.com https://*.firebaseapp.com; frame-src 'self' https://*.firebaseapp.com https://accounts.google.com; worker-src 'self'; manifest-src 'self'" />
   <meta name="description" content="Katalog menu offline-first Depot Bu Laura (@segobuntelsurabaya). Jasa Antar Makanan SERBA 15 RB — Dharmahusada Indah Utara 6 U/305, Surabaya." />
   <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Depot Bu Laura" />
   <link rel="manifest" href="./manifest.json" />
@@ -254,6 +255,29 @@
     [data-theme="dark"] .shipping-pill.err { border-color: #6F3538; color: #F8A5A9; }
     [data-theme="dark"] .order-received-icon { border-color: #38593E; }
     [data-theme="dark"] .btn-danger-soft { color: #FBC7C9; border-color: #6F3538; }
+    [data-theme="dark"] .mode-tab:hover { color: #9DE2AC; background: rgba(255, 255, 255, 0.08); }
+    [data-theme="dark"] .weekly-callout { border-color: #69521E; color: #FBE3A6; }
+    [data-theme="dark"] .lunch-row.is-today { background: #1D2D21; }
+    [data-theme="dark"] .catering-card.is-libur { background: #171B18; border-color: #353D38; }
+    [data-theme="dark"] .lunch-row.is-libur { background: #171B18; color: var(--ink-soft); }
+    [data-theme="dark"] .admin-day-slot.libur-state { background: #171B18; }
+    [data-theme="dark"] .lunch-row.is-libur .lunch-menu-title { color: #A0A9A3; }
+    [data-theme="dark"] .day-pill-btn.libur { background: #232825; color: #909A93; }
+    [data-theme="dark"] .day-pill-btn.active.libur { background: #4B544E; border-color: #5C6760; color: #F2EFEA; }
+    [data-theme="dark"] .slot-toggle-btn { border-color: #38593E; color: #9DE2AC; }
+        [data-theme="dark"] .chart-svg line[stroke="#E8DDD0"] { stroke: var(--border); }
+    [data-theme="dark"] .chart-svg text[fill="#8A7D72"] { fill: var(--ink-soft); }
+    [data-theme="dark"] .chart-svg text[fill="#665B52"] { fill: var(--ink-muted); }
+    [data-theme="dark"] .chart-svg text[fill="#1F1A17"] { fill: var(--ink); }
+    [data-theme="dark"] .chart-svg rect[fill="#F7EFE4"] { fill: var(--surface-soft); }
+    [data-theme="dark"] .chart-svg rect[fill="#315134"] { fill: var(--green); }
+    [data-theme="dark"] .chart-svg rect[fill="#B91C1C"] { fill: var(--red); }
+    [data-theme="dark"] .chart-svg rect[fill="#C88A16"],
+    [data-theme="dark"] .chart-svg circle[fill="#C88A16"] { fill: var(--gold); }
+    [data-theme="dark"] .chart-svg circle[stroke="#FFFFFF"] { stroke: var(--surface); }
+    [data-theme="dark"] .chart-svg polyline[stroke="#C88A16"] { stroke: var(--gold); }
+    [data-theme="dark"] .slot-toggle-btn.is-libur { background: #2B312D; border-color: #454E48; color: #B9C1BB; }
+
 
     /* Grid pemilih tema di Panel Pemilik */
     .theme-grid {
@@ -527,6 +551,7 @@
       border-radius: 50%;
       background: radial-gradient(circle, rgba(245,197,66,0.22) 0%, rgba(245,197,66,0) 70%);
       pointer-events: none;
+      z-index: 0;
     }
     @media (min-width: 780px) {
       .hero-card {
@@ -1634,24 +1659,595 @@
       color: var(--ink);
       font-weight: 600;
     }
-    /* ===== ANIMASI SALJU TIPIS (KHUSUS TEMA NATAL) ===== */
-    [data-theme="natal"] .hero-ornament::after {
+    /* Sub-Kategori / Mode Tabs (#daftar-menu) */
+.mode-tabs {
+  display: grid;
+  scroll-margin-top: 62px;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  background: var(--surface-soft);
+  border: 1px solid var(--border-strong);
+  padding: 5px;
+  border-radius: 16px;
+  margin-bottom: 10px;
+}
+.mode-tab {
+  border: none;
+  background: transparent;
+  color: var(--ink-muted);
+  border-radius: 12px;
+  padding: 8px 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  text-align: center;
+  transition: all 0.16s ease;
+}
+.mode-tab-title { font-size: 0.82rem; font-weight: 800; line-height: 1.2; }
+.mode-tab-sub { font-size: 0.68rem; font-weight: 500; opacity: 0.84; display: none; }
+@media (min-width: 640px) {
+  .mode-tab { padding: 10px 12px; }
+  .mode-tab-title { font-size: 0.9rem; }
+  .mode-tab-sub { display: block; font-size: 0.72rem; }
+}
+.mode-tab:hover { color: var(--green-dark); background: rgba(255,255,255,0.55); }
+.mode-tab.active { background: var(--green); color: #FFF; box-shadow: var(--shadow-sm); }
+
+/* Callout Banner Info Mingguan */
+.weekly-callout {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  background: var(--gold-soft);
+  border: 1px solid #EBC668;
+  border-left: 5px solid var(--gold);
+  color: #563B04;
+  border-radius: var(--radius-sm);
+  padding: 11px 14px;
+  font-size: 0.84rem;
+  line-height: 1.45;
+  margin-bottom: 14px;
+}
+.weekly-callout-ico { font-size: 1.15rem; line-height: 1.2; flex-shrink: 0; }
+
+/* Selector Porsi Global & Mobile Day Pills */
+.portion-global-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 11px 14px;
+  margin-bottom: 14px;
+  box-shadow: var(--shadow-sm);
+}
+.portion-global-label { font-size: 0.82rem; font-weight: 700; color: var(--ink-muted); }
+.portion-toggle-group { display: flex; flex-wrap: wrap; gap: 6px; }
+.portion-btn {
+  border: 1px solid var(--border-strong);
+  background: var(--bg);
+  color: var(--ink);
+  border-radius: var(--radius-pill);
+  padding: 6px 13px;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+.portion-btn.active { background: var(--green); border-color: var(--green); color: #FFF; }
+
+.day-pills-mobile {
+  display: flex;
+  gap: 7px;
+  overflow-x: auto;
+  padding: 2px 0 8px;
+  margin-bottom: 8px;
+  scrollbar-width: none;
+}
+.day-pills-mobile::-webkit-scrollbar { display: none; }
+.day-pill-btn {
+  flex: 1;
+  min-width: 78px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--ink-muted);
+  border-radius: var(--radius-pill);
+  padding: 8px 12px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+}
+.day-pill-btn.today { border-color: var(--gold); }
+.day-pill-btn.libur { background: #F1ECE6; color: #8A7F75; }
+.day-pill-btn.active { background: var(--green); border-color: var(--green); color: #FFF; }
+.day-pill-btn.active.libur { background: #6B635C; border-color: #6B635C; color: #FFF; }
+.today-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--gold); }
+@media (min-width: 960px) { .day-pills-mobile { display: none; } }
+
+/* Katering Grid (1 kolom di HP, 5 kolom di Desktop) */
+.catering-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
+@media (min-width: 960px) { .catering-grid { grid-template-columns: repeat(5, 1fr); gap: 11px; } }
+.catering-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  box-shadow: var(--shadow-sm);
+}
+.catering-card.is-today { border: 2px solid var(--green); box-shadow: 0 8px 24px rgba(49,81,52,0.15); }
+.catering-card.is-libur { background: #F4F1ED; border-color: #DDD6CE; opacity: 0.78; }
+.catering-card.mobile-hidden { display: none; }
+@media (min-width: 960px) { .catering-card.mobile-hidden { display: flex; } }
+.catering-media { position: relative; aspect-ratio: 4 / 3; background: var(--surface-soft); overflow: hidden; }
+.catering-media img, .catering-media svg { width: 100%; height: 100%; object-fit: cover; display: block; }
+.catering-card.is-libur .catering-media img, .catering-card.is-libur .catering-media svg { filter: grayscale(0.95); opacity: 0.55; }
+.day-badges-top { position: absolute; top: 8px; left: 8px; right: 8px; display: flex; justify-content: space-between; gap: 4px; pointer-events: none; }
+.badge-today { background: var(--gold); color: #241905; font-size: 0.66rem; font-weight: 800; padding: 3px 8px; border-radius: var(--radius-pill); }
+.badge-libur { background: #524A44; color: #FFF; font-size: 0.66rem; font-weight: 800; padding: 3px 8px; border-radius: var(--radius-pill); }
+.catering-body { padding: 12px; display: flex; flex-direction: column; flex: 1; gap: 8px; }
+.catering-day-title { margin: 0; font-family: var(--font-serif); font-size: 1.05rem; display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.catering-list { margin: 0; padding-left: 17px; font-size: 0.82rem; line-height: 1.45; flex: 1; display: grid; gap: 3px; align-content: start; }
+.catering-card.is-libur .catering-list { color: var(--ink-soft); list-style: none; padding-left: 0; }
+.card-portion-selector { display: grid; gap: 5px; padding-top: 8px; border-top: 1px dashed var(--border); }
+.card-portion-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 6px 9px;
+  border-radius: 10px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg);
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--ink-muted);
+}
+.card-portion-btn.active { background: var(--green-soft); border-color: var(--green); color: var(--green-dark); }
+.card-portion-btn strong { color: var(--red-dark); white-space: nowrap; }
+.catering-actions { display: grid; gap: 6px; }
+.catering-actions .btn { width: 100%; font-size: 0.78rem; padding: 7px 10px; }
+
+/* CTA Paket 1 Minggu */
+.weekly-bundle-card {
+  margin-top: 16px;
+  background: linear-gradient(135deg, #27422A 0%, #315134 100%);
+  color: #FFFDF9;
+  border-radius: var(--radius);
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  box-shadow: var(--shadow-md);
+}
+@media (min-width: 780px) { .weekly-bundle-card { flex-direction: row; align-items: center; justify-content: space-between; padding: 20px 24px; } }
+.weekly-bundle-title { margin: 0 0 3px; font-family: var(--font-serif); font-size: 1.15rem; }
+.weekly-bundle-desc { margin: 0; font-size: 0.84rem; color: rgba(255,253,249,0.88); }
+.weekly-bundle-price { font-size: 1.25rem; font-weight: 800; color: #FCE9B6; margin-top: 4px; }
+.weekly-bundle-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.weekly-bundle-actions .btn-outline { background: rgba(255,255,255,0.14); border-color: rgba(255,255,255,0.34); color: #FFF; }
+
+/* Tabel / Daftar Paket Hemat Makan Siang */
+.lunch-list { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow-sm); }
+.lunch-head-row {
+  display: none;
+  grid-template-columns: 112px 72px 1fr 110px 220px;
+  gap: 12px;
+  padding: 11px 16px;
+  background: var(--surface-soft);
+  border-bottom: 1px solid var(--border-strong);
+  font-size: 0.74rem;
+  font-weight: 800;
+  color: var(--ink-muted);
+  text-transform: uppercase;
+}
+@media (min-width: 780px) { .lunch-head-row { display: grid; align-items: center; } }
+.lunch-row {
+  display: grid;
+  grid-template-columns: 64px 1fr auto;
+  grid-template-areas: "thumb info price" "thumb actions actions";
+  gap: 8px 12px;
+  padding: 13px 14px;
+  border-bottom: 1px solid var(--border);
+  align-items: center;
+}
+.lunch-row:last-child { border-bottom: none; }
+.lunch-row.is-today { background: #F4F9F3; box-shadow: inset 4px 0 0 var(--green); }
+.lunch-row.is-libur { background: #F4F1ED; color: var(--ink-soft); }
+@media (min-width: 780px) {
+  .lunch-row { grid-template-columns: 112px 72px 1fr 110px 220px; grid-template-areas: "day thumb info price actions"; padding: 12px 16px; }
+}
+.lunch-day-col { display: none; }
+@media (min-width: 780px) { .lunch-day-col { grid-area: day; display: flex; flex-direction: column; gap: 3px; align-items: flex-start; } }
+.lunch-day-name { font-family: var(--font-serif); font-weight: 700; font-size: 1rem; color: var(--ink); }
+.lunch-thumb { grid-area: thumb; width: 64px; height: 64px; border-radius: 12px; overflow: hidden; background: var(--surface-soft); border: 1px solid var(--border); }
+@media (min-width: 780px) { .lunch-thumb { width: 72px; height: 54px; } }
+.lunch-thumb img, .lunch-thumb svg { width: 100%; height: 100%; object-fit: cover; }
+.lunch-row.is-libur .lunch-thumb img, .lunch-row.is-libur .lunch-thumb svg { filter: grayscale(0.95); opacity: 0.5; }
+.lunch-info { grid-area: info; min-width: 0; }
+.lunch-day-mobile { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 2px; }
+@media (min-width: 780px) { .lunch-day-mobile { display: none; } }
+.lunch-menu-title { font-weight: 700; font-size: 0.94rem; color: var(--ink); }
+.lunch-row.is-libur .lunch-menu-title { color: #7C7269; font-style: italic; }
+.lunch-menu-desc { font-size: 0.78rem; color: var(--ink-muted); margin-top: 2px; }
+.lunch-price { grid-area: price; font-weight: 800; font-size: 1rem; color: var(--red-dark); white-space: nowrap; text-align: right; }
+@media (min-width: 780px) { .lunch-price { text-align: left; } }
+.lunch-row.is-libur .lunch-price { color: var(--ink-soft); font-weight: 700; }
+.lunch-actions { grid-area: actions; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+@media (min-width: 780px) { .lunch-actions { justify-content: flex-end; } }
+
+/* Bar Pickup & Pilihan Admin WA */
+.schedule-checkout-bar {
+  margin-top: 14px;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+@media (min-width: 780px) { .schedule-checkout-bar { flex-direction: row; align-items: center; justify-content: space-between; } }
+.schedule-pickup-info { font-size: 0.83rem; color: var(--ink-muted); }
+.admin-picker-inline { display: flex; flex-wrap: wrap; gap: 7px; }
+.admin-picker-pill {
+  border: 1px solid var(--border-strong);
+  background: var(--bg);
+  color: var(--ink-muted);
+  border-radius: var(--radius-pill);
+  padding: 5px 11px;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+.admin-picker-pill.active { background: var(--green-soft); border-color: var(--green); color: var(--green-dark); }
+
+/* Slot Admin Jadwal Mingguan */
+.grid-3 { display: grid; gap: 10px; }
+@media (min-width: 640px) { .grid-3 { grid-template-columns: repeat(3, 1fr); } }
+.admin-day-slot { border: 1px solid var(--border-strong); border-radius: var(--radius-sm); padding: 12px; background: var(--surface); margin-bottom: 10px; }
+.admin-day-slot.libur-state { background: #F4F1ED; border-style: dashed; }
+.admin-day-slot-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+.slot-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  border: 1px solid #B9D4BA;
+  background: var(--green-soft);
+  color: var(--green-dark);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+.slot-toggle-btn.is-libur { background: #E8E3DD; border-color: #C7BEB5; color: #5C544D; }
+.admin-slot-preview { width: 68px; height: 51px; border-radius: 9px; overflow: hidden; border: 1px solid var(--border); background: var(--surface-soft); flex-shrink: 0; }
+.admin-slot-preview img, .admin-slot-preview svg { width: 100%; height: 100%; object-fit: cover; }
+
+    /* ===== ORNAMEN TEMA LENGKAP (HERO, LATAR, HEADER & ANIMASI) ===== */
+    html[data-ornament="off"] .hero-ornament { display: none; }
+    .hero-ornament { opacity: 0.44; }
+    [data-theme="default"] .hero-ornament { opacity: 0.30; }
+    [data-theme="natal"] .hero-ornament,
+    [data-theme="tahun_baru"] .hero-ornament,
+    [data-theme="ramadhan"] .hero-ornament,
+    [data-theme="imlek"] .hero-ornament,
+    [data-theme="kemerdekaan"] .hero-ornament,
+    [data-theme="valentine"] .hero-ornament { opacity: 0.50; }
+    [data-theme="terracotta"] .hero-ornament { opacity: 0.42; }
+    [data-theme="dark"] .hero-ornament { opacity: 0.48; }
+
+    /* Garis aksen musiman tipis di bawah sticky header */
+    html[data-ornament="on"] .topbar::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -1px;
+      height: 3px;
+      pointer-events: none;
+      background: linear-gradient(90deg, #315134 0%, #C88A16 50%, #315134 100%);
+      opacity: 0.72;
+    }
+    html[data-ornament="on"][data-theme="natal"] .topbar::after {
+      height: 3px;
+      opacity: 0.92;
+      background: repeating-linear-gradient(
+        135deg,
+        #A61C24 0px, #A61C24 10px,
+        #D4A017 10px, #D4A017 13px,
+        #1E4631 13px, #1E4631 23px,
+        #FDF8F2 23px, #FDF8F2 26px
+      );
+    }
+    html[data-ornament="on"][data-theme="tahun_baru"] .topbar::after {
+      height: 3px;
+      opacity: 0.95;
+      background: linear-gradient(90deg, #121C33 0%, #D4A017 25%, #FEF08A 50%, #D4A017 75%, #121C33 100%);
+    }
+    html[data-ornament="on"][data-theme="ramadhan"] .topbar::after {
+      height: 3px;
+      opacity: 0.92;
+      background: linear-gradient(90deg, #0A4233 0%, #C89B2B 28%, #FDE68A 50%, #C89B2B 72%, #0A4233 100%);
+    }
+    html[data-ornament="on"][data-theme="imlek"] .topbar::after {
+      height: 3px;
+      opacity: 0.95;
+      background: repeating-linear-gradient(
+        90deg,
+        #8B151B 0px, #8B151B 24px,
+        #D49A1A 24px, #D49A1A 36px,
+        #FDE047 36px, #FDE047 40px,
+        #D49A1A 40px, #D49A1A 52px
+      );
+    }
+    html[data-ornament="on"][data-theme="kemerdekaan"] .topbar::after {
+      height: 4px;
+      opacity: 0.95;
+      background: linear-gradient(180deg, #B91C1C 0%, #B91C1C 50%, #FFFFFF 50%, #FFFFFF 100%);
+    }
+    html[data-ornament="on"][data-theme="valentine"] .topbar::after {
+      height: 3px;
+      opacity: 0.92;
+      background: linear-gradient(90deg, #9D2B4F 0%, #FDA4AF 35%, #FFF1F2 50%, #FDA4AF 65%, #9D2B4F 100%);
+    }
+    html[data-ornament="on"][data-theme="terracotta"] .topbar::after {
+      height: 3px;
+      opacity: 0.9;
+      background: linear-gradient(90deg, #662B1A 0%, #C87B28 38%, #FDE6D2 50%, #C87B28 62%, #662B1A 100%);
+    }
+    html[data-ornament="on"][data-theme="dark"] .topbar::after {
+      height: 2px;
+      opacity: 0.85;
+      background: linear-gradient(90deg, #19261C 0%, #4E8A55 32%, #E5A93B 50%, #4E8A55 68%, #19261C 100%);
+    }
+
+    /* Lis tipis banner ucapan musiman */
+    html[data-ornament="on"] .season-banner {
+      border-bottom: 1.5px dashed rgba(253, 230, 138, 0.55);
+      background-image: linear-gradient(90deg, rgba(255,255,255,0.06) 0%, transparent 18%, transparent 82%, rgba(255,255,255,0.06) 100%);
+    }
+    html[data-ornament="on"][data-theme="kemerdekaan"] .season-banner {
+      border-bottom: 2px solid rgba(255, 255, 255, 0.85);
+    }
+
+    /* Tekstur pola latar body ultra-halus per tema (tetap bersih & mudah dibaca) */
+    html[data-ornament="on"] body {
+      background-image: radial-gradient(rgba(49, 81, 52, 0.055) 1px, transparent 1px);
+      background-size: 22px 22px;
+    }
+    html[data-ornament="on"][data-theme="natal"] body {
+      background-image:
+        radial-gradient(rgba(30, 70, 49, 0.065) 1.5px, transparent 1.5px),
+        radial-gradient(rgba(166, 28, 36, 0.045) 1.5px, transparent 1.5px);
+      background-size: 32px 32px;
+      background-position: 0 0, 16px 16px;
+    }
+    html[data-ornament="on"][data-theme="tahun_baru"] body {
+      background-image:
+        radial-gradient(rgba(212, 160, 23, 0.08) 1.2px, transparent 1.2px),
+        radial-gradient(rgba(28, 42, 74, 0.05) 1px, transparent 1px);
+      background-size: 30px 30px;
+      background-position: 0 0, 15px 15px;
+    }
+    html[data-ornament="on"][data-theme="ramadhan"] body {
+      background-image:
+        linear-gradient(45deg, rgba(17, 94, 73, 0.032) 25%, transparent 25%),
+        linear-gradient(-45deg, rgba(17, 94, 73, 0.032) 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, rgba(200, 155, 43, 0.032) 75%),
+        linear-gradient(-45deg, transparent 75%, rgba(200, 155, 43, 0.032) 75%);
+      background-size: 34px 34px;
+      background-position: 0 0, 0 17px, 17px -17px, -17px 0;
+    }
+    html[data-ornament="on"][data-theme="imlek"] body {
+      background-image:
+        radial-gradient(circle at 0 0, rgba(212, 154, 26, 0.06) 2px, transparent 2px),
+        radial-gradient(circle at 18px 18px, rgba(184, 29, 36, 0.048) 1.8px, transparent 1.8px);
+      background-size: 36px 36px;
+    }
+    html[data-ornament="on"][data-theme="kemerdekaan"] body {
+      background-image: repeating-linear-gradient(
+        -45deg,
+        rgba(158, 27, 30, 0.032) 0px,
+        rgba(158, 27, 30, 0.032) 2px,
+        transparent 2px,
+        transparent 18px
+      );
+    }
+    html[data-ornament="on"][data-theme="valentine"] body {
+      background-image:
+        radial-gradient(rgba(190, 18, 60, 0.055) 1.4px, transparent 1.4px),
+        radial-gradient(rgba(217, 119, 141, 0.06) 1.8px, transparent 1.8px);
+      background-size: 28px 28px;
+      background-position: 0 0, 14px 14px;
+    }
+    html[data-ornament="on"][data-theme="terracotta"] body {
+      background-image:
+        radial-gradient(rgba(140, 63, 40, 0.06) 1.5px, transparent 1.5px),
+        radial-gradient(rgba(200, 123, 40, 0.055) 1px, transparent 1px);
+      background-size: 26px 26px;
+      background-position: 0 0, 13px 13px;
+    }
+    html[data-ornament="on"][data-theme="dark"] body {
+      background-image:
+        radial-gradient(rgba(253, 230, 138, 0.08) 1px, transparent 1px),
+        radial-gradient(rgba(157, 226, 172, 0.06) 1px, transparent 1px);
+      background-size: 40px 40px;
+      background-position: 0 0, 20px 20px;
+    }
+
+    /* Animasi SVG halus (ayun lampion/ornamen & kerlip bintang) */
+    @keyframes ornSway {
+      0%, 100% { transform: rotate(-2.8deg); }
+      50% { transform: rotate(2.8deg); }
+    }
+    @keyframes ornTwinkle {
+      0%, 100% { opacity: 0.95; }
+      50% { opacity: 0.48; }
+    }
+    html[data-ornament="on"] .hero-ornament .orn-sway {
+      animation: ornSway 4.8s ease-in-out infinite;
+    }
+    html[data-ornament="on"] .hero-ornament .orn-sway-alt {
+      animation: ornSway 5.8s ease-in-out infinite reverse;
+    }
+    html[data-ornament="on"] .hero-ornament .orn-twinkle {
+      animation: ornTwinkle 3.4s ease-in-out infinite;
+    }
+
+    /* ===== ANIMASI PARTIKEL AMBIEN HERO PER TEMA ===== */
+    @keyframes heroSnowFall {
+      from { transform: translateY(0); }
+      to { transform: translateY(50%); }
+    }
+    @keyframes heroFloatUp {
+      from { transform: translateY(0); }
+      to { transform: translateY(-50%); }
+    }
+    @keyframes heroSparklePulse {
+      0%, 100% { opacity: 0.25; }
+      50% { opacity: 0.85; }
+    }
+
+    /* Natal: salju jatuh dua lapisan */
+    html[data-ornament="on"][data-theme="natal"] .hero-ornament::after {
       content: "";
       position: absolute;
       inset: -100% 0 0 0;
       background-image:
-        radial-gradient(2px 2px at 15% 20%, rgba(255,255,255,0.75) 50%, transparent 100%),
-        radial-gradient(3px 3px at 40% 60%, rgba(255,255,255,0.55) 50%, transparent 100%),
-        radial-gradient(2px 2px at 70% 30%, rgba(255,255,255,0.7) 50%, transparent 100%),
-        radial-gradient(2.5px 2.5px at 88% 80%, rgba(255,255,255,0.6) 50%, transparent 100%),
-        radial-gradient(2px 2px at 30% 85%, rgba(255,255,255,0.65) 50%, transparent 100%);
+        radial-gradient(2.5px 2.5px at 10% 14%, rgba(255,255,255,0.85) 50%, transparent 100%),
+        radial-gradient(3px 3px at 26% 42%, rgba(255,255,255,0.65) 50%, transparent 100%),
+        radial-gradient(2px 2px at 42% 72%, rgba(255,255,255,0.8) 50%, transparent 100%),
+        radial-gradient(2.5px 2.5px at 58% 22%, rgba(255,255,255,0.7) 50%, transparent 100%),
+        radial-gradient(3px 3px at 74% 58%, rgba(255,255,255,0.6) 50%, transparent 100%),
+        radial-gradient(2px 2px at 88% 34%, rgba(255,255,255,0.82) 50%, transparent 100%),
+        radial-gradient(2.2px 2.2px at 18% 86%, rgba(255,255,255,0.7) 50%, transparent 100%),
+        radial-gradient(2.4px 2.4px at 92% 84%, rgba(255,255,255,0.75) 50%, transparent 100%);
       background-size: 100% 50%;
       animation: heroSnowFall 14s linear infinite;
       pointer-events: none;
     }
-    @keyframes heroSnowFall {
-      from { transform: translateY(0); }
-      to { transform: translateY(50%); }
+
+    /* Tahun Baru: kilau emas & konfeti jatuh perlahan */
+    html[data-ornament="on"][data-theme="tahun_baru"] .hero-ornament::after {
+      content: "";
+      position: absolute;
+      inset: -100% 0 0 0;
+      background-image:
+        radial-gradient(2.5px 2.5px at 12% 24%, rgba(253,224,71,0.9) 50%, transparent 100%),
+        radial-gradient(2px 2px at 34% 62%, rgba(255,255,255,0.8) 50%, transparent 100%),
+        radial-gradient(3px 3px at 52% 18%, rgba(252,211,77,0.85) 50%, transparent 100%),
+        radial-gradient(2px 2px at 76% 48%, rgba(147,197,253,0.85) 50%, transparent 100%),
+        radial-gradient(2.5px 2.5px at 89% 78%, rgba(253,230,138,0.85) 50%, transparent 100%),
+        radial-gradient(2px 2px at 22% 82%, rgba(252,211,77,0.75) 50%, transparent 100%);
+      background-size: 100% 50%;
+      animation: heroSnowFall 16s linear infinite;
+      pointer-events: none;
+    }
+
+    /* Ramadhan: kerlip cahaya bintang emas tenang */
+    html[data-ornament="on"][data-theme="ramadhan"] .hero-ornament::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image:
+        radial-gradient(2.5px 2.5px at 16% 30%, rgba(253,230,138,0.9) 50%, transparent 100%),
+        radial-gradient(2px 2px at 36% 74%, rgba(254,240,138,0.75) 50%, transparent 100%),
+        radial-gradient(3px 3px at 54% 20%, rgba(253,230,138,0.85) 50%, transparent 100%),
+        radial-gradient(2px 2px at 78% 64%, rgba(254,240,138,0.8) 50%, transparent 100%),
+        radial-gradient(2.5px 2.5px at 90% 28%, rgba(255,255,255,0.75) 50%, transparent 100%);
+      animation: heroSparklePulse 4.2s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    /* Imlek: bara / serbuk emas naik lembut */
+    html[data-ornament="on"][data-theme="imlek"] .hero-ornament::after {
+      content: "";
+      position: absolute;
+      inset: 0 0 -100% 0;
+      background-image:
+        radial-gradient(2.6px 2.6px at 14% 22%, rgba(253,224,71,0.9) 50%, transparent 100%),
+        radial-gradient(2px 2px at 38% 68%, rgba(254,240,138,0.75) 50%, transparent 100%),
+        radial-gradient(3px 3px at 62% 38%, rgba(253,224,71,0.82) 50%, transparent 100%),
+        radial-gradient(2px 2px at 84% 76%, rgba(254,202,202,0.85) 50%, transparent 100%),
+        radial-gradient(2.4px 2.4px at 48% 88%, rgba(253,224,71,0.8) 50%, transparent 100%);
+      background-size: 100% 50%;
+      animation: heroFloatUp 17s linear infinite;
+      pointer-events: none;
+    }
+
+    /* Kemerdekaan: kilau bintang putih lembut */
+    html[data-ornament="on"][data-theme="kemerdekaan"] .hero-ornament::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image:
+        radial-gradient(2.4px 2.4px at 20% 26%, rgba(255,255,255,0.85) 50%, transparent 100%),
+        radial-gradient(2px 2px at 46% 64%, rgba(255,255,255,0.7) 50%, transparent 100%),
+        radial-gradient(2.6px 2.6px at 72% 30%, rgba(255,255,255,0.85) 50%, transparent 100%),
+        radial-gradient(2px 2px at 86% 74%, rgba(255,255,255,0.75) 50%, transparent 100%);
+      animation: heroSparklePulse 4.6s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    /* Valentine: partikel kilau rose naik lembut */
+    html[data-ornament="on"][data-theme="valentine"] .hero-ornament::after {
+      content: "";
+      position: absolute;
+      inset: 0 0 -100% 0;
+      background-image:
+        radial-gradient(3px 3px at 18% 28%, rgba(254,205,211,0.85) 50%, transparent 100%),
+        radial-gradient(2.2px 2.2px at 36% 72%, rgba(255,241,242,0.85) 50%, transparent 100%),
+        radial-gradient(2.8px 2.8px at 66% 36%, rgba(253,164,175,0.82) 50%, transparent 100%),
+        radial-gradient(2.2px 2.2px at 86% 68%, rgba(255,241,242,0.82) 50%, transparent 100%),
+        radial-gradient(2.5px 2.5px at 52% 88%, rgba(254,205,211,0.8) 50%, transparent 100%);
+      background-size: 100% 50%;
+      animation: heroFloatUp 15s linear infinite;
+      pointer-events: none;
+    }
+
+    /* Terracotta: cahaya hangat halus */
+    html[data-ornament="on"][data-theme="terracotta"] .hero-ornament::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image:
+        radial-gradient(circle at 86% 24%, rgba(253,230,210,0.22) 0%, transparent 38%),
+        radial-gradient(circle at 12% 84%, rgba(200,123,40,0.18) 0%, transparent 36%);
+      animation: heroSparklePulse 6.5s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    /* Dark Mode: kerlip bintang malam */
+    html[data-ornament="on"][data-theme="dark"] .hero-ornament::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image:
+        radial-gradient(2.2px 2.2px at 14% 20%, rgba(253,230,138,0.88) 50%, transparent 100%),
+        radial-gradient(1.8px 1.8px at 32% 66%, rgba(157,226,172,0.8) 50%, transparent 100%),
+        radial-gradient(2.5px 2.5px at 58% 26%, rgba(255,255,255,0.8) 50%, transparent 100%),
+        radial-gradient(2px 2px at 78% 72%, rgba(253,230,138,0.8) 50%, transparent 100%),
+        radial-gradient(2px 2px at 90% 34%, rgba(157,226,172,0.82) 50%, transparent 100%);
+      animation: heroSparklePulse 5s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    /* Aksesibilitas: hormati preferensi kurangi gerakan */
+    @media (prefers-reduced-motion: reduce) {
+      .hero-ornament::after,
+      .hero-ornament .orn-sway,
+      .hero-ornament .orn-sway-alt,
+      .hero-ornament .orn-twinkle {
+        animation: none !important;
+      }
     }
 
     /* ===== GRID 2 KOLOM DI LAYAR HP ===== */
@@ -1905,25 +2501,71 @@
     <!-- Highlight Shortcuts -->
     <section class="highlights" id="highlightsGrid" aria-label="Sorotan depot"></section>
 
-    <!-- Search & Category Filters -->
-    <section id="daftar-menu" class="controls">
-      <div class="controls-inner">
-        <div class="chip-row" id="categoryChips" role="tablist" aria-label="Kategori menu"></div>
-        <div class="search-box">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-          <input id="searchInput" type="search" placeholder="Cari menu (mis: sego buntel, kuning)..." aria-label="Cari menu" />
-        </div>
-      </div>
-    </section>
+    <!-- Sub-Kategori / Tab Khusus + Search & Category Filters -->
+<section id="daftar-menu" class="controls">
+  <div class="mode-tabs" role="tablist" aria-label="Jenis daftar menu">
+    <button type="button" class="mode-tab active" data-mode="regular" role="tab" aria-selected="true">
+      <span class="mode-tab-title">Menu Reguler</span>
+      <span class="mode-tab-sub">Tersedia setiap hari</span>
+    </button>
+    <button type="button" class="mode-tab" data-mode="catering" role="tab" aria-selected="false">
+      <span class="mode-tab-title">Katering Rumahan</span>
+      <span class="mode-tab-sub">Lauk harian 2–4 org</span>
+    </button>
+    <button type="button" class="mode-tab" data-mode="lunch" role="tab" aria-selected="false">
+      <span class="mode-tab-title">Paket Hemat Siang</span>
+      <span class="mode-tab-sub" id="lunchTabPriceHint">Personal Rp15.000</span>
+    </button>
+  </div>
 
-    <!-- Menu Grid -->
-    <section>
-      <div class="section-head">
-        <h2 class="section-title">Daftar Menu</h2>
-        <span class="section-sub" id="menuCountLabel"></span>
-      </div>
-      <div class="menu-grid" id="menuGrid"></div>
-    </section>
+  <div class="controls-inner" id="regularControlsBar">
+    <div class="chip-row" id="categoryChips" role="tablist" aria-label="Kategori menu reguler"></div>
+    <div class="search-box">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input id="searchInput" type="search" placeholder="Cari menu (mis: sego buntel, kuning)..." aria-label="Cari menu" />
+    </div>
+  </div>
+</section>
+
+<!-- View 1: Menu Reguler -->
+<section id="regularView">
+  <div class="section-head">
+    <h2 class="section-title">Daftar Menu Reguler</h2>
+    <span class="section-sub" id="menuCountLabel"></span>
+  </div>
+  <div class="menu-grid" id="menuGrid"></div>
+</section>
+
+<!-- View 2: Katering Masakan Rumahan (Senin–Jum'at) -->
+<section id="cateringView" class="hidden">
+  <div class="section-head">
+    <div>
+      <h2 class="section-title">Katering Masakan Rumahan</h2>
+      <span class="section-sub">Jadwal lauk harian Senin – Jum'at • Pilih ukuran porsi</span>
+    </div>
+    <span class="status-dot status-open" id="cateringTodayPill">WIB</span>
+  </div>
+  <div id="cateringBannerBox"></div>
+  <div class="portion-global-bar" id="cateringPortionBar"></div>
+  <div class="day-pills-mobile" id="cateringDayPills" role="tablist" aria-label="Pilih hari katering"></div>
+  <div class="catering-grid" id="cateringGrid"></div>
+  <div id="cateringWeeklyBundle"></div>
+  <div id="cateringCheckoutBar"></div>
+</section>
+
+<!-- View 3: Paket Hemat Makan Siang (Rp15.000) -->
+<section id="lunchView" class="hidden">
+  <div class="section-head">
+    <div>
+      <h2 class="section-title">Paket Hemat Makan Siang</h2>
+      <span class="section-sub" id="lunchSubLabel">Menu makan siang personal Senin – Jum'at</span>
+    </div>
+    <span class="status-dot status-open" id="lunchTodayPill">WIB</span>
+  </div>
+  <div id="lunchBannerBox"></div>
+  <div id="lunchScheduleContainer"></div>
+  <div id="lunchCheckoutBar"></div>
+</section>
 
     <!-- Info Layanan & Testimoni -->
     <section class="info-card cols-2" id="infoSection">
@@ -2110,6 +2752,7 @@
       <div id="adminTabsBar" class="admin-tabs hidden">
         <button class="tab-btn active" data-tab="store" type="button">Info &amp; Logo</button>
         <button class="tab-btn" data-tab="menus" type="button">Kelola Menu</button>
+<button class="tab-btn" data-tab="weekly" type="button">Jadwal Mingguan</button>
         <button class="tab-btn" data-tab="highlights" type="button">Highlight &amp; Testimoni</button>
                 <button class="tab-btn" data-tab="theme" type="button">Tema &amp; Tampilan</button>
         <button class="tab-btn" data-tab="analytics" type="button">Analisa Pesanan</button>
@@ -2156,7 +2799,7 @@
   <div id="orderReceivedOverlay" class="overlay popup-center top-layer" role="dialog" aria-modal="true" aria-labelledby="orderReceivedTitle">
     <div class="modal" style="max-width: 400px; text-align: center;">
       <div class="modal-head" style="justify-content: flex-end; border-bottom: none; padding-bottom: 0;">
-        <button class="btn btn-outline btn-icon" type="button" data-close="orderReceivedOverlay" aria-label="Tutup">×</button>
+        <button class="btn btn-outline btn-icon" type="button" data-close="orderReceivedOverlay" aria-label="Tutup">✕</button>
       </div>
       <div class="modal-body" style="padding-top: 4px;">
         <div class="order-received-icon">✓</div>
@@ -2304,6 +2947,110 @@
       "showBanner": false,
       "bannerText": "",
       "showOrnament": true
+    },
+    "weeklySchedules": {
+      "catering": {
+        "bannerEnabled": true,
+        "bannerText": "Pre-Order katering lauk rumahan disarankan H-1. Ambil di Dharmahusada Indah Utara VI blok U 305 atau pesan antar.",
+        "portions": {
+          "kecil": { "label": "Kecil (2–3 org)", "price": 65000 },
+          "sedang": { "label": "Sedang (3–4 org)", "price": 85000 }
+        },
+        "days": [
+          {
+            "key": "senin",
+            "label": "Senin",
+            "status": "open",
+            "items": ["Iga Bakar Kuah Kaldu", "Cah Sayur"],
+            "svgType": "ayambumbu",
+            "imageUrl": ""
+          },
+          {
+            "key": "selasa",
+            "label": "Selasa",
+            "status": "open",
+            "items": ["Menu Selasa (sesuaikan di Panel Pemilik)"],
+            "svgType": "defaultbox",
+            "imageUrl": ""
+          },
+          {
+            "key": "rabu",
+            "label": "Rabu",
+            "status": "open",
+            "items": ["Cah Sawi Ijo", "Cumi Cabe Ijo", "Telor Dadar Gulung"],
+            "svgType": "sambal",
+            "imageUrl": ""
+          },
+          {
+            "key": "kamis",
+            "label": "Kamis",
+            "status": "open",
+            "items": ["Menu Kamis (sesuaikan di Panel Pemilik)"],
+            "svgType": "ayambumbu",
+            "imageUrl": ""
+          },
+          {
+            "key": "jumat",
+            "label": "Jum'at",
+            "status": "open",
+            "items": ["Menu Jum'at (sesuaikan di Panel Pemilik)"],
+            "svgType": "jumatberkat",
+            "imageUrl": ""
+          }
+        ]
+      },
+      "lunch": {
+        "bannerEnabled": true,
+        "bannerText": "Tersedia Puding / Kudapan di Hari Jum'at • Batas pemesanan harian H-1.",
+        "price": 15000,
+        "days": [
+          {
+            "key": "senin",
+            "label": "Senin",
+            "status": "open",
+            "menu": "Nasi Bistik Daging",
+            "description": "Porsi personal makan siang (cek/sesuaikan di Panel Pemilik).",
+            "svgType": "ayambumbu",
+            "imageUrl": ""
+          },
+          {
+            "key": "selasa",
+            "label": "Selasa",
+            "status": "open",
+            "menu": "Nasi Ayam Teriyaki",
+            "description": "Porsi personal makan siang (cek/sesuaikan di Panel Pemilik).",
+            "svgType": "nasikuning",
+            "imageUrl": ""
+          },
+          {
+            "key": "rabu",
+            "label": "Rabu",
+            "status": "open",
+            "menu": "Kwetiau Seafood",
+            "description": "Porsi personal makan siang (cek/sesuaikan di Panel Pemilik).",
+            "svgType": "segobuntel",
+            "imageUrl": ""
+          },
+          {
+            "key": "kamis",
+            "label": "Kamis",
+            "status": "libur",
+            "menu": "",
+            "description": "Tidak melayani paket hemat makan siang hari ini.",
+            "svgType": "defaultbox",
+            "imageUrl": ""
+          },
+          {
+            "key": "jumat",
+            "label": "Jum'at",
+            "status": "libur",
+            "menu": "",
+            "description": "Cek catatan mingguan untuk info puding / kudapan hari Jum'at.",
+            "svgType": "jumatberkat",
+            "imageUrl": ""
+         }
+        ]
+      }
     }
   },
   "menus": [
@@ -2373,7 +3120,7 @@
       "imageUrl": "",
       "description": "Tambahan lauk bumbu rumahan agar makan makin mantap. (Contoh — silakan ubah nama lauk, harga, dan foto aslinya lewat Panel Pemilik)."
     }
-  ]
+]
 };
     /*__DEFAULT_DATA_END__*/
 
@@ -2428,7 +3175,12 @@
       customerCoords: null,
       gpsBusy: false,
       shippingInputMsg: '',
-      shippingInputKind: ''
+      shippingInputKind: '',
+      menuMode: 'regular',
+cateringGlobalSize: 'kecil',
+cateringDaySizes: {},
+cateringActiveDay: '',
+selectedScheduleAdminWa: '',
     };
 
     function deepClone(obj) {
@@ -3156,6 +3908,21 @@
             const kmEl = document.getElementById('custDistanceKm');
             if (kmEl) kmEl.value = String(state.distanceKm);
           }
+                    const savedStraight = Number(savedCust.straightKm);
+          if (Number.isFinite(savedStraight) && savedStraight > 0 && savedStraight <= 200) {
+            state.straightKm = Math.round(savedStraight * 10) / 10;
+          }
+          if (savedCust.customerCoords && typeof savedCust.customerCoords === 'object') {
+            const cLat = Number(savedCust.customerCoords.lat);
+            const cLng = Number(savedCust.customerCoords.lng);
+            if (Number.isFinite(cLat) && Number.isFinite(cLng) && Math.abs(cLat) <= 90 && Math.abs(cLng) <= 180) {
+              state.customerCoords = { lat: Number(cLat.toFixed(6)), lng: Number(cLng.toFixed(6)) };
+            }
+          }
+          if (typeof savedCust.mapLink === 'string') {
+            const mapEl = document.getElementById('custMapLink');
+            if (mapEl) mapEl.value = safeText(savedCust.mapLink, 500);
+          }
         }
       } catch (_) {}
     }
@@ -3227,7 +3994,9 @@
         contacts: contacts.length ? contacts : d.store.contacts,
         highlights,
         testimonials,
-        shipping: sanitizeShippingConfig(s.shipping),        theme: sanitizeThemeConfig(s.theme)
+                shipping: sanitizeShippingConfig(s.shipping),
+        theme: sanitizeThemeConfig(s.theme),
+        weeklySchedules: sanitizeWeeklySchedules(s.weeklySchedules || raw.weeklySchedules)
       };
 
       if (Array.isArray(raw.menus)) {
@@ -3273,7 +4042,10 @@
           time: document.getElementById('custTime').value.trim(),
           method: state.deliveryMethod,
           distanceKm: state.distanceKm || '',
-          distanceSource: state.distanceSource || ''
+                    distanceSource: state.distanceSource || '',
+          straightKm: state.straightKm || '',
+          customerCoords: state.customerCoords || null,
+          mapLink: (document.getElementById('custMapLink')?.value || '').trim()
         }));
       } catch (_) {}
     }
@@ -3415,6 +4187,14 @@
       `).join('');
 
       renderMenuGrid();
+            const lunchHint = document.getElementById('lunchTabPriceHint');
+      if (lunchHint) {
+        const lp = getWeeklySchedules().lunch.price;
+                lunchHint.textContent = `Personal ${formatRupiah(lp)}`;
+      }
+      renderModeVisibility();
+      renderCateringView();
+      renderLunchView();
       renderTestimonials();
       renderCartUI();
       updateConnectionUI();
@@ -3497,7 +4277,7 @@
     }
 
     function changeCartQty(menuId, delta) {
-      const menu = state.data.menus.find((m) => m.id === menuId);
+      const menu = resolveCatalogItemById(menuId);
       if (!menu) return;
       if (menu.status === 'soldout' && delta > 0) {
         showToast(`"${menu.name}" sedang habis.`);
@@ -3515,6 +4295,8 @@
       state.currentOrderCode = '';
       saveCart();
       renderMenuGrid();
+      renderCateringView();
+renderLunchView();
       renderCartUI();
     }
 
@@ -3523,7 +4305,7 @@
       let total = 0;
       let count = 0;
       state.cart = sanitizeCartList(state.cart).filter((c) => {
-        const m = state.data.menus.find((x) => x.id === c.id);
+        const m = resolveCatalogItemById(c.id);
         if (!m || m.status === 'soldout') return false;
         const sub = (Number(m.price) || 0) * c.qty;
         total += sub;
@@ -3826,21 +4608,23 @@
       }
 
       document.getElementById('copyOrderBtn').onclick = () => copyText(buildOrderMessage(), 'Format pesanan disalin! Tinggal tempel ke WA/SMS.');
-      document.getElementById('clearCartBtn').onclick = () => {
+            document.getElementById('clearCartBtn').onclick = () => {
         if (!confirm('Kosongkan semua item di keranjang?')) return;
         state.cart = [];
         state.currentOrderCode = '';
         saveCart();
         renderMenuGrid();
+        renderCateringView();
+        renderLunchView();
         renderCartUI();
       };
-
+      
       updateShippingAndSummaryUI(items, total, count);
       syncAllWaLinks();
     }
 
     function openDetailModal(menuId) {
-      const m = state.data.menus.find((x) => x.id === menuId);
+      const m = resolveCatalogItemById(menuId);
       if (!m) return;
       document.getElementById('detailTitle').textContent = m.name;
       const isSold = m.status === 'soldout';
@@ -4796,7 +5580,7 @@
       // Authenticated / Unlocked Owner View
       tabsBar.classList.remove('hidden');
       pill.className = 'status-dot status-open';
-      pill.textContent = fbMode ? 'Pemilik Online' : 'Editor Lokal';
+      pill.textContent = 'Pemilik Online';
       document.querySelectorAll('.tab-btn').forEach((b) => b.classList.toggle('active', b.dataset.tab === state.adminTab));
 
       let verifyBanner = '';
@@ -4924,7 +5708,8 @@
         const cWrap = document.getElementById('contactsEditWrap');
         const renderContactRows = (arr) => {
           cWrap.innerHTML = arr.map((c, idx) => `
-            <div class="contact-edit-row" data-cidx="${idx}">
+            <div class="contact-edit-row" data-cidx="${idx}" data-cid="${escapeHtml(c.id || ('wa-' + (idx + 1)))}">
+
               <input type="text" class="c-label" value="${escapeHtml(c.label)}" placeholder="Label (Admin 1)" style="padding:7px 9px;border:1px solid var(--border-strong);border-radius:9px;font-size:0.84rem;" />
               <input type="text" class="c-disp" value="${escapeHtml(c.display)}" placeholder="0878-xxxx-xxxx" style="padding:7px 9px;border:1px solid var(--border-strong);border-radius:9px;font-size:0.84rem;" />
               <input type="text" class="c-wa" value="${escapeHtml(c.wa)}" placeholder="62878xxxxxxx" style="padding:7px 9px;border:1px solid var(--border-strong);border-radius:9px;font-size:0.84rem;" />
@@ -4945,7 +5730,7 @@
           const disp = row.querySelector('.c-disp').value.trim();
           const waRaw = row.querySelector('.c-wa').value.trim() || disp;
           return {
-            id: 'wa-' + (idx + 1),
+            id: safeId(row.dataset.cid, 'wa-' + (idx + 1)),
             label: row.querySelector('.c-label').value.trim() || `Admin ${idx + 1}`,
             display: disp,
             wa: normalizeWa(waRaw)
@@ -5041,10 +5826,12 @@
         };
 
         foot.innerHTML = `
-          <button class="btn btn-outline btn-sm" type="button" id="adminLogoutBtn">${fbMode ? 'Keluar' : 'Kunci Editor'}</button>
+          <button class="btn btn-outline btn-sm" type="button" id="adminLogoutBtn">Keluar</button>
           <button class="btn btn-primary" type="button" id="saveStoreBtn">Simpan Info Depot</button>
         `;
-        document.getElementById('saveStoreBtn').onclick = () => {
+                document.getElementById('saveStoreBtn').onclick = async (e) => {
+          const btn = e.currentTarget;
+          if (btn.disabled) return;
           const newContacts = collectContactsFromDom();
           if (!newContacts.length) return showToast('Isi minimal 1 nomor WhatsApp.');
           const rawLogo = document.getElementById('editLogoUrl').value.trim();
@@ -5053,6 +5840,11 @@
           if (rawLogo && !safeUrl(rawLogo, true)) return showToast('Link/format logo tidak valid. Gunakan ./assets/..., foto upload, atau https://');
           if (rawIg && !safeUrl(rawIg)) return showToast('Link Instagram wajib diawali https://');
           if (rawMaps && !safeUrl(rawMaps)) return showToast('Link Google Maps wajib diawali https://');
+          const rawLat = Number(document.getElementById('edShipLat').value);
+          const rawLng = Number(document.getElementById('edShipLng').value);
+          if (!Number.isFinite(rawLat) || !Number.isFinite(rawLng) || Math.abs(rawLat) > 90 || Math.abs(rawLng) > 180 || (rawLat === 0 && rawLng === 0)) {
+            return showToast('Koordinat depot (Latitude / Longitude) tidak valid.');
+          }
           state.data.store.logoUrl = rawLogo ? safeUrl(rawLogo, true) : '';
           state.data.store.name = safeText(document.getElementById('edName').value.trim(), 80) || 'Depot Bu Laura';
           state.data.store.tagline = safeText(document.getElementById('edTagline').value.trim(), 40);
@@ -5068,13 +5860,13 @@
           state.data.store.openDays = [...body.querySelectorAll('.open-day-cb:checked')].map((cb) => Number(cb.value));
           state.data.store.deliveryNote = safeText(document.getElementById('edDeliveryNote').value.trim(), 500);
           state.data.store.contacts = newContacts;
-          const rawLat = Number(document.getElementById('edShipLat').value);
-          const rawLng = Number(document.getElementById('edShipLng').value);
-          if (!Number.isFinite(rawLat) || !Number.isFinite(rawLng) || Math.abs(rawLat) > 90 || Math.abs(rawLng) > 180 || (rawLat === 0 && rawLng === 0)) {
-            return showToast('Koordinat depot (Latitude / Longitude) tidak valid.');
-          }
           state.data.store.shipping = readShipForm();
-          persistChanges('Info depot & pengaturan ongkir disimpan!');
+          btn.disabled = true;
+          try {
+            await persistChanges('Info depot & pengaturan ongkir disimpan!');
+          } finally {
+            btn.disabled = false;
+          }
         };
       } else if (state.adminTab === 'menus') {
         body.innerHTML = verifyBanner + `
@@ -5132,7 +5924,7 @@
             renderAdminPanel();
           };
         });
-        foot.innerHTML = `<button class="btn btn-outline btn-sm" type="button" id="adminLogoutBtn">${fbMode ? 'Keluar' : 'Kunci Editor'}</button><button class="btn btn-primary" type="button" data-close="adminOverlay">Selesai</button>`;
+        foot.innerHTML = `<button class="btn btn-outline btn-sm" type="button" id="adminLogoutBtn">Keluar</button><button class="btn btn-primary" type="button" data-close="adminOverlay">Selesai</button>`;
       } else if (state.adminTab === 'highlights') {
         const hl = state.data.store.highlights || [];
         const testi = state.data.store.testimonials || [];
@@ -5144,11 +5936,11 @@
                 <input type="text" class="hl-emoji" value="${escapeHtml(h.emoji)}" placeholder="🍚" style="padding:7px;border:1px solid var(--border-strong);border-radius:9px;text-align:center;" />
                 <input type="text" class="hl-title" value="${escapeHtml(h.title)}" placeholder="Judul" style="padding:7px 9px;border:1px solid var(--border-strong);border-radius:9px;font-size:0.84rem;" />
                 <input type="text" class="hl-sub" value="${escapeHtml(h.subtitle)}" placeholder="Subjudul" style="padding:7px 9px;border:1px solid var(--border-strong);border-radius:9px;font-size:0.84rem;" />
-                <input type="text" class="hl-filter" value="${escapeHtml(h.filterCategory)}" placeholder="Kategori / __TESTIMONI__" style="padding:7px 9px;border:1px solid var(--border-strong);border-radius:9px;font-size:0.84rem;" />
+                <input type="text" class="hl-filter" value="${escapeHtml(h.filterCategory)}" placeholder="Kategori / __KATERING__ / __HEMAT_SIANG__ / __TESTIMONI__" style="padding:7px 9px;border:1px solid var(--border-strong);border-radius:9px;font-size:0.84rem;" />
               </div>
             `).join('')}
           </div>
-          <p class="field-hint">Isi kolom terakhir dengan nama kategori menu, <code>Semua</code>, atau <code>__TESTIMONI__</code> untuk melompat ke ulasan.</p>
+          <p class="field-hint">Isi kolom terakhir dengan nama kategori menu, <code>Semua</code>, <code>__KATERING__</code>, <code>__HEMAT_SIANG__</code>, atau <code>__TESTIMONI__</code>.</p>
 
           <hr style="border:none;border-top:1px solid var(--border);margin:18px 0;" />
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
@@ -5187,19 +5979,26 @@
         };
 
         foot.innerHTML = `
-          <button class="btn btn-outline btn-sm" type="button" id="adminLogoutBtn">${fbMode ? 'Keluar' : 'Kunci Editor'}</button>
+          <button class="btn btn-outline btn-sm" type="button" id="adminLogoutBtn">Keluar</button>
           <button class="btn btn-primary" type="button" id="saveHlTestiBtn">Simpan Highlight &amp; Testimoni</button>
         `;
-        document.getElementById('saveHlTestiBtn').onclick = () => {
-          state.data.store.highlights = [...body.querySelectorAll('[data-hidx]')].map((row, idx) => ({
-            id: 'hl-' + (idx + 1),
-            emoji: row.querySelector('.hl-emoji').value.trim() || '⭐',
-            title: row.querySelector('.hl-title').value.trim(),
-            subtitle: row.querySelector('.hl-sub').value.trim(),
-            filterCategory: row.querySelector('.hl-filter').value.trim() || 'Semua'
-          })).filter((h) => h.title);
-          state.data.store.testimonials = collectTesti();
-          persistChanges('Highlight & testimoni disimpan!');
+                document.getElementById('saveHlTestiBtn').onclick = async (e) => {
+          const btn = e.currentTarget;
+          if (btn.disabled) return;
+          btn.disabled = true;
+          try {
+            state.data.store.highlights = [...body.querySelectorAll('[data-hidx]')].map((row, idx) => ({
+              id: 'hl-' + (idx + 1),
+              emoji: row.querySelector('.hl-emoji').value.trim() || '⭐',
+              title: row.querySelector('.hl-title').value.trim(),
+              subtitle: row.querySelector('.hl-sub').value.trim(),
+              filterCategory: row.querySelector('.hl-filter').value.trim() || 'Semua'
+            })).filter((h) => h.title);
+            state.data.store.testimonials = collectTesti();
+            await persistChanges('Highlight & testimoni disimpan!');
+          } finally {
+            btn.disabled = false;
+          }
         };
       } else if (state.adminTab === 'analytics') {
         renderAnalyticsTab(body, foot, fbMode);
@@ -5381,7 +6180,7 @@ service cloud.firestore {
           persistChanges('Data dikembalikan ke bawaan.');
           renderAdminPanel();
         };
-        foot.innerHTML = `<button class="btn btn-outline btn-sm" type="button" id="adminLogoutBtn">${fbMode ? 'Keluar' : 'Kunci Editor'}</button><button class="btn btn-primary" type="button" data-close="adminOverlay">Tutup</button>`;
+        foot.innerHTML = `<button class="btn btn-outline btn-sm" type="button" id="adminLogoutBtn">Keluar</button><button class="btn btn-primary" type="button" data-close="adminOverlay">Tutup</button>`;
       }
 
       const verifyBtn = document.getElementById('sendVerifyBtn');
@@ -5503,7 +6302,9 @@ service cloud.firestore {
         }
       };
 
-      document.getElementById('saveMenuItemBtn').onclick = () => {
+            document.getElementById('saveMenuItemBtn').onclick = async (e) => {
+        const btn = e.currentTarget;
+        if (btn.disabled) return;
         const name = document.getElementById('meName').value.trim();
         if (!name) return showToast('Nama menu wajib diisi.');
         const rawImg = document.getElementById('meImgUrl').value.trim();
@@ -5524,11 +6325,15 @@ service cloud.firestore {
         if (idx >= 0) state.data.menus[idx] = updated;
         else state.data.menus.push(updated);
 
+        btn.disabled = true;
+        try {
+          await persistChanges(existing ? 'Menu diperbarui!' : 'Menu baru ditambahkan!');
+        } finally {
+          btn.disabled = false;
+        }
         closeModal('menuEditOverlay');
-        persistChanges(existing ? 'Menu diperbarui!' : 'Menu baru ditambahkan!');
         renderAdminPanel();
       };
-
       openModal('menuEditOverlay');
     }
 
@@ -5692,13 +6497,21 @@ service cloud.firestore {
           renderMenuGrid();
           return;
         }
-
-        const hlBtn = e.target.closest('[data-hl]');
+                const hlBtn = e.target.closest('[data-hl]');
         if (hlBtn) {
           const target = hlBtn.dataset.hl;
           if (target === '__TESTIMONI__') {
             document.getElementById('testimoniSection').scrollIntoView({ behavior: 'smooth' });
+          } else if (target === '__KATERING__') {
+            state.menuMode = 'catering';
+            renderModeVisibility();
+            document.getElementById('daftar-menu').scrollIntoView({ behavior: 'smooth' });
+          } else if (target === '__HEMAT_SIANG__') {
+            state.menuMode = 'lunch';
+            renderModeVisibility();
+            document.getElementById('daftar-menu').scrollIntoView({ behavior: 'smooth' });
           } else {
+            state.menuMode = 'regular';
             state.category = target || 'Semua';
             renderAll();
             document.getElementById('daftar-menu').scrollIntoView({ behavior: 'smooth' });
@@ -5714,7 +6527,8 @@ service cloud.firestore {
           return;
         }
 
-        const directWaEl = e.target.closest('#heroWaBtn, #fcWaBtn, [data-wa-num]');
+        const directWaEl = e.target.closest('#fcWaBtn');
+
         if (directWaEl) {
           const lblTarget = directWaEl.querySelector('span') || directWaEl;
           handleDirectWaClick(e, directWaEl, lblTarget.textContent);
@@ -5914,11 +6728,12 @@ service cloud.firestore {
         if (!state.firebaseReady) await withTimeout(initFirebaseIfConfigured(), 2500);
         if (!state.firebaseReady || !state.firebaseDb || !state.firebaseMod) return;
         const { fsMod } = state.firebaseMod;
-        const q = fsMod.query(
-          fsMod.collection(state.firebaseDb, FIRESTORE_REVIEWS_COLLECTION),
-          fsMod.where('status', '==', 'approved'),
-          fsMod.limit(50)
-        );
+           const q = fsMod.query(
+     fsMod.collection(state.firebaseDb, FIRESTORE_REVIEWS_COLLECTION),
+     fsMod.where('status', '==', 'approved'),
+     fsMod.orderBy('createdAt', 'desc'),
+     fsMod.limit(50)
+   );
         const snap = await fsMod.getDocs(q);
         state.publicReviews = snap.docs
           .map(normalizeReviewDoc)
@@ -5933,10 +6748,11 @@ service cloud.firestore {
       if (!isOwnerActive() || !state.firebaseReady) return;
       try {
         const { fsMod } = state.firebaseMod;
-        const snap = await fsMod.getDocs(fsMod.query(
-          fsMod.collection(state.firebaseDb, FIRESTORE_REVIEWS_COLLECTION),
-          fsMod.limit(100)
-        ));
+           const snap = await fsMod.getDocs(fsMod.query(
+     fsMod.collection(state.firebaseDb, FIRESTORE_REVIEWS_COLLECTION),
+     fsMod.orderBy('createdAt', 'desc'),
+     fsMod.limit(100)
+   ));
         state.adminReviews = snap.docs
           .map(normalizeReviewDoc)
           .sort((a, b) => (b.createdAt?.getTime() || 0) - (a.createdAt?.getTime() || 0));
@@ -6266,65 +7082,429 @@ service cloud.firestore {
 
     function getHeroOrnamentSvg(themeId) {
       const ornaments = {
+        default: `<svg viewBox="0 0 800 320" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="defGold" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#FDE68A" stop-opacity="0.75"/>
+              <stop offset="100%" stop-color="#C88A16" stop-opacity="0.25"/>
+            </linearGradient>
+          </defs>
+          <!-- Daun pisang dekoratif kanan atas -->
+          <g fill="none" stroke="#E7F5E8" stroke-linecap="round">
+            <path d="M820 -10 C730 15 655 68 608 152 C682 142 758 108 820 45 Z" fill="#FFFFFF" fill-opacity="0.09" stroke-width="1.6" opacity="0.7"/>
+            <path d="M816 2 C740 42 668 92 612 148" stroke-width="1.8" opacity="0.75"/>
+            <path d="M776 28 L792 64 M746 48 L764 88 M714 70 L734 112 M682 94 L702 130 M650 118 L668 140" stroke-width="1" opacity="0.5"/>
+          </g>
+          <!-- Daun pisang dekoratif kiri bawah -->
+          <g fill="none" stroke="#E7F5E8" stroke-linecap="round">
+            <path d="M-20 330 C68 308 148 258 202 182 C122 190 48 222 -20 278 Z" fill="#FFFFFF" fill-opacity="0.08" stroke-width="1.6" opacity="0.65"/>
+            <path d="M-12 318 C64 282 138 238 196 186" stroke-width="1.8" opacity="0.7"/>
+            <path d="M36 294 L20 258 M72 272 L56 232 M108 248 L92 212 M144 224 L132 198" stroke-width="1" opacity="0.48"/>
+          </g>
+          <!-- Motif bingkai sudut & ketupat minimalis -->
+          <g fill="none" stroke="url(#defGold)" stroke-width="1.4" opacity="0.7">
+            <polygon points="90,34 102,46 90,58 78,46"/>
+            <polygon points="90,40 96,46 90,52 84,46"/>
+            <path d="M22 18 H68 M22 18 V64"/>
+            <path d="M778 302 H732 M778 302 V256"/>
+            <polygon points="710,256 722,268 710,280 698,268"/>
+            <polygon points="400,294 410,304 400,314 390,304"/>
+          </g>
+          <g fill="#FDE68A" opacity="0.65">
+            <circle cx="140" cy="40" r="2.2"/><circle cx="240" cy="24" r="1.8"/><circle cx="560" cy="28" r="2"/>
+            <circle cx="645" cy="290" r="2.2"/><circle cx="290" cy="298" r="2"/><circle cx="505" cy="296" r="1.8"/>
+          </g>
+          <path d="M18 306 Q400 286 782 306" fill="none" stroke="#FDE68A" stroke-width="1" stroke-dasharray="4 6" opacity="0.45"/>
+        </svg>`,
+
         natal: `<svg viewBox="0 0 800 320" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
-          <g fill="none" stroke="#FDE68A" stroke-width="2" opacity="0.9">
-            <circle cx="90" cy="60" r="18"/><circle cx="710" cy="70" r="22"/><circle cx="630" cy="250" r="14"/>
-            <path d="M90 36v48M66 60h48M73 43l34 34M107 43l-34 34"/>
-            <path d="M710 42v56M682 70h56M690 50l40 40M730 50l-40 40"/>
+          <defs>
+            <radialGradient id="natalGlow" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#FEF08A" stop-opacity="0.95"/>
+              <stop offset="100%" stop-color="#D4A017" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+          <!-- Untaian garland & lampu hias atas -->
+          <g fill="none" stroke-linecap="round">
+            <path d="M-10 8 Q115 58 240 16 Q395 66 555 18 Q685 62 815 10" stroke="#86EFAC" stroke-width="2.4" opacity="0.55"/>
+            <path d="M-10 12 Q115 62 240 20 Q395 70 555 22 Q685 66 815 14" stroke="#FDE68A" stroke-width="1.2" stroke-dasharray="3 7" opacity="0.7"/>
           </g>
-          <g fill="#FEF08A">
-            <circle cx="210" cy="48" r="3"/><circle cx="380" cy="36" r="2.5"/><circle cx="540" cy="52" r="3.5"/>
-            <circle cx="150" cy="240" r="2.5"/><circle cx="460" cy="270" r="3"/>
+          <!-- Bohlam lampu garland -->
+          <g class="orn-twinkle">
+            <circle cx="46" cy="24" r="7" fill="url(#natalGlow)"/><circle cx="46" cy="24" r="3.2" fill="#FEF08A"/>
+            <circle cx="118" cy="40" r="8" fill="url(#natalGlow)"/><circle cx="118" cy="40" r="3.5" fill="#FCA5A5"/>
+            <circle cx="192" cy="30" r="7" fill="url(#natalGlow)"/><circle cx="192" cy="30" r="3" fill="#FEF08A"/>
+            <circle cx="310" cy="37" r="7" fill="url(#natalGlow)"/><circle cx="310" cy="37" r="3" fill="#FDE68A"/>
+            <circle cx="400" cy="47" r="8" fill="url(#natalGlow)"/><circle cx="400" cy="47" r="3.6" fill="#FCA5A5"/>
+            <circle cx="488" cy="38" r="7" fill="url(#natalGlow)"/><circle cx="488" cy="38" r="3" fill="#FEF08A"/>
+            <circle cx="622" cy="37" r="7" fill="url(#natalGlow)"/><circle cx="622" cy="37" r="3.2" fill="#FCA5A5"/>
+            <circle cx="702" cy="42" r="8" fill="url(#natalGlow)"/><circle cx="702" cy="42" r="3.5" fill="#FEF08A"/>
+            <circle cx="764" cy="26" r="7" fill="url(#natalGlow)"/><circle cx="764" cy="26" r="3" fill="#FEF08A"/>
+          </g>
+          <!-- Bola ornamen gantung kiri (sway) -->
+          <g class="orn-sway" style="transform-origin: 86px 0px;">
+            <line x1="86" y1="26" x2="86" y2="74" stroke="#FDE68A" stroke-width="1.6"/>
+            <rect x="79" y="70" width="14" height="6" rx="2" fill="#FDE68A"/>
+            <circle cx="86" cy="96" r="22" fill="#B91C1C" fill-opacity="0.52" stroke="#FDE68A" stroke-width="2"/>
+            <path d="M65 96 Q86 84 107 96 M67 104 Q86 95 105 104" fill="none" stroke="#FDE68A" stroke-width="1.3" opacity="0.85"/>
+          </g>
+          <!-- Bola ornamen gantung kanan (sway) -->
+          <g class="orn-sway-alt" style="transform-origin: 726px 0px;">
+            <line x1="726" y1="28" x2="726" y2="86" stroke="#FDE68A" stroke-width="1.6"/>
+            <rect x="719" y="82" width="14" height="6" rx="2" fill="#FDE68A"/>
+            <circle cx="726" cy="110" r="24" fill="#D4A017" fill-opacity="0.48" stroke="#FEF3C7" stroke-width="2"/>
+            <path d="M704 110 L726 98 L748 110 L726 122 Z" fill="none" stroke="#FEF9C3" stroke-width="1.3" opacity="0.9"/>
+            <line x1="678" y1="38" x2="678" y2="68" stroke="#FDE68A" stroke-width="1.4"/>
+            <circle cx="678" cy="80" r="13" fill="#166534" fill-opacity="0.55" stroke="#FDE68A" stroke-width="1.6"/>
+          </g>
+          <!-- Bintang Bethlehem & kepingan salju 6-cabang -->
+          <g fill="#FEF08A" opacity="0.9">
+            <path d="M604 68 L608 82 L622 86 L608 90 L604 104 L600 90 L586 86 L600 82 Z"/>
+            <path d="M168 116 L170 124 L178 126 L170 128 L168 136 L166 128 L158 126 L166 124 Z"/>
+          </g>
+          <g fill="none" stroke="#FFFFFF" stroke-linecap="round" opacity="0.72">
+            <!-- Snowflake kanan bawah -->
+            <g transform="translate(652 246) scale(1.05)" stroke-width="1.8">
+              <path d="M0 -24 V24 M-21 -12 L21 12 M-21 12 L21 -12"/>
+              <path d="M-5 -18 L0 -12 L5 -18 M-5 18 L0 12 L5 18 M-14 -14 L-11 -6 L-18 -4 M14 14 L11 6 L18 4 M-18 4 L-11 6 L-14 14 M18 -4 L11 -6 L14 -14" stroke-width="1.2"/>
+            </g>
+            <!-- Snowflake kiri tengah -->
+            <g transform="translate(40 180) scale(0.75)" stroke-width="1.8">
+              <path d="M0 -22 V22 M-19 -11 L19 11 M-19 11 L19 -11"/>
+              <circle cx="0" cy="0" r="6" stroke-width="1.2"/>
+            </g>
+            <!-- Snowflake kecil atas tengah -->
+            <g transform="translate(465 92) scale(0.55)" stroke-width="1.8">
+              <path d="M0 -20 V20 M-17 -10 L17 10 M-17 10 L17 -10"/>
+            </g>
+          </g>
+          <!-- Siluet pohon cemara sudut bawah -->
+          <g fill="#DCFCE7" fill-opacity="0.16" stroke="#FEF08A" stroke-width="1.2" opacity="0.65">
+            <path d="M62 232 L82 262 H71 L90 288 H76 L98 318 H26 L48 288 H34 L53 262 H42 Z"/>
+            <path d="M122 254 L138 278 H129 L144 300 H134 L150 320 H94 L110 300 H100 L115 278 H106 Z"/>
+            <path d="M744 224 L764 256 H752 L772 284 H758 L780 318 H708 L730 284 H716 L736 256 H724 Z"/>
+          </g>
+          <!-- Titik salju & bintang -->
+          <g fill="#FFFFFF" opacity="0.72">
+            <circle cx="220" cy="64" r="2.6"/><circle cx="348" cy="272" r="2.5"/><circle cx="484" cy="280" r="3"/>
+            <circle cx="566" cy="264" r="2"/><circle cx="192" cy="266" r="2.8"/><circle cx="272" cy="296" r="2"/>
+            <circle cx="628" cy="146" r="2"/><circle cx="152" cy="176" r="2.2"/><circle cx="418" cy="240" r="2"/>
+          </g>
+          <!-- Daun holly kecil bawah tengah -->
+          <g transform="translate(400 300)" opacity="0.75">
+            <path d="M0 0 C-10 -12 -24 -10 -30 0 C-20 8 -8 8 0 0 Z" fill="#86EFAC" fill-opacity="0.45"/>
+            <path d="M0 0 C10 -12 24 -10 30 0 C20 8 8 8 0 0 Z" fill="#86EFAC" fill-opacity="0.45"/>
+            <circle cx="0" cy="-2" r="3.4" fill="#FCA5A5"/><circle cx="-4" cy="3" r="3" fill="#EF4444"/><circle cx="4" cy="3" r="3" fill="#EF4444"/>
           </g>
         </svg>`,
+
         tahun_baru: `<svg viewBox="0 0 800 320" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
-          <g stroke="#FCD34D" stroke-width="2.2" stroke-linecap="round" opacity="0.9">
-            <path d="M680 30v36M680 104v36M625 85h36M699 85h36M641 46l25 25M694 99l25 25M719 46l-25 25M666 99l-25 25"/>
-            <path d="M120 210v24M120 260v24M84 247h24M132 247h24M94 221l17 17M129 256l17 17"/>
+          <!-- Kembang api besar kanan atas -->
+          <g stroke="#FCD34D" stroke-linecap="round" class="orn-twinkle">
+            <g transform="translate(690 88)">
+              <path d="M0 -64 V-28 M0 28 V64 M-64 0 H-28 M28 0 H64 M-45 -45 L-20 -20 M20 20 L45 45 M45 -45 L20 -20 M-20 20 L-45 45" stroke-width="2.2"/>
+              <path d="M-24 -58 L-12 -30 M24 58 L12 30 M58 -24 L30 -12 M-58 24 L-30 12 M-58 -24 L-30 -12 M58 24 L30 12 M24 -58 L12 -30 M-24 58 L-12 30" stroke="#FEF08A" stroke-width="1.3" opacity="0.85"/>
+              <circle cx="0" cy="0" r="14" fill="none" stroke="#FDE68A" stroke-width="1.4" stroke-dasharray="2 5"/>
+              <circle cx="0" cy="-70" r="2.8" fill="#FEF08A" stroke="none"/><circle cx="70" cy="0" r="2.8" fill="#FEF08A" stroke="none"/>
+              <circle cx="0" cy="70" r="2.8" fill="#FEF08A" stroke="none"/><circle cx="-70" cy="0" r="2.8" fill="#FEF08A" stroke="none"/>
+            </g>
+            <!-- Kembang api sedang kiri bawah -->
+            <g transform="translate(106 236)" stroke="#FDE68A">
+              <path d="M0 -46 V-18 M0 18 V46 M-46 0 H-18 M18 0 H46 M-32 -32 L-13 -13 M13 13 L32 32 M32 -32 L13 -13 M-13 13 L-32 32" stroke-width="1.9"/>
+              <path d="M-18 -42 L-8 -20 M18 42 L8 20 M42 -18 L20 -8 M-42 18 L-20 8" stroke="#93C5FD" stroke-width="1.2" opacity="0.8"/>
+              <circle cx="0" cy="0" r="5" fill="#FEF08A" stroke="none"/>
+            </g>
+            <!-- Kembang api kecil atas kiri -->
+            <g transform="translate(148 64)" stroke="#BFDBFE" opacity="0.85">
+              <path d="M0 -24 V-10 M0 10 V24 M-24 0 H-10 M10 0 H24 M-17 -17 L-7 -7 M7 7 L17 17 M17 -17 L7 -7 M-7 7 L-17 17" stroke-width="1.5"/>
+            </g>
+            <!-- Kembang api kecil kanan bawah -->
+            <g transform="translate(612 248)" stroke="#FDE68A" opacity="0.85">
+              <path d="M0 -28 V-11 M0 11 V28 M-28 0 H-11 M11 0 H28 M-19 -19 L-8 -8 M8 8 L19 19 M19 -19 L8 -8 M-8 8 L-19 19" stroke-width="1.6"/>
+            </g>
           </g>
-          <g fill="#FDE68A"><circle cx="290" cy="48" r="3"/><circle cx="490" cy="60" r="4"/><circle cx="600" cy="230" r="3"/></g>
+          <!-- Untaian bunting / confetti melengkung di tepi atas -->
+          <path d="M0 16 Q200 50 400 18 Q600 50 800 16" fill="none" stroke="#FDE68A" stroke-width="1.3" opacity="0.55"/>
+          <g fill="#FCD34D" opacity="0.55">
+            <polygon points="56,28 74,31 63,46"/><polygon points="240,34 258,32 249,49"/>
+            <polygon points="348,22 366,20 356,37"/><polygon points="484,26 502,30 491,45"/><polygon points="566,30 584,27 576,44"/>
+          </g>
+          <!-- Pita streamer & sparkler bintang 4 sudut -->
+          <path d="M24 148 Q52 132 42 106 Q32 82 62 72" fill="none" stroke="#FDE68A" stroke-width="2" opacity="0.6"/>
+          <path d="M776 176 Q742 192 754 222 Q764 248 730 264" fill="none" stroke="#93C5FD" stroke-width="2" opacity="0.55"/>
+          <g fill="#FEF08A">
+            <path d="M300 42 L303 52 L313 55 L303 58 L300 68 L297 58 L287 55 L297 52 Z"/>
+            <path d="M530 74 L532 82 L540 84 L532 86 L530 94 L528 86 L520 84 L528 82 Z"/>
+            <path d="M402 272 L405 282 L415 285 L405 288 L402 298 L399 288 L389 285 L399 282 Z"/>
+            <circle cx="268" cy="278" r="3"/><circle cx="342" cy="296" r="2.2"/><circle cx="486" cy="292" r="2.8"/>
+            <circle cx="728" cy="186" r="3"/><circle cx="446" cy="40" r="2.6"/><circle cx="196" cy="292" r="2.4"/>
+          </g>
+          <!-- Confetti persegi miring -->
+          <g opacity="0.6">
+            <rect x="218" y="92" width="6" height="3" transform="rotate(28 218 92)" fill="#FCD34D"/>
+            <rect x="598" y="54" width="7" height="3" transform="rotate(-34 598 54)" fill="#93C5FD"/>
+            <rect x="652" y="196" width="6" height="3" transform="rotate(42 652 196)" fill="#FDE68A"/>
+            <rect x="172" y="192" width="7" height="3" transform="rotate(-20 172 192)" fill="#FEF08A"/>
+            <rect x="330" y="256" width="6" height="3" transform="rotate(15 330 256)" fill="#BFDBFE"/>
+            <rect x="520" y="252" width="7" height="3" transform="rotate(-48 520 252)" fill="#FCD34D"/>
+          </g>
         </svg>`,
+
         ramadhan: `<svg viewBox="0 0 800 320" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
-          <path d="M676 38a52 52 0 1 0 58 76 42 42 0 1 1-58-76Z" fill="#FDE68A"/>
-          <g fill="none" stroke="#FDE68A" stroke-width="2" opacity="0.85">
-            <polygon points="105,34 128,57 105,80 82,57"/><polygon points="150,70 173,93 150,116 127,93"/>
-            <polygon points="620,220 644,244 620,268 596,244"/>
+          <defs>
+            <radialGradient id="ramGlow" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#FDE68A" stop-opacity="0.7"/>
+              <stop offset="100%" stop-color="#FDE68A" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+          <!-- Bulan sabit emas besar kanan atas -->
+          <g>
+            <circle cx="702" cy="86" r="56" fill="url(#ramGlow)" opacity="0.5"/>
+            <path d="M700 34 a52 52 0 1 0 58 76 a40 40 0 1 1 -58 -76 Z" fill="#FDE68A" opacity="0.92"/>
+            <path d="M642 62 L645 71 L654 74 L645 77 L642 86 L639 77 L630 74 L639 71 Z" fill="#FEF08A"/>
           </g>
-          <g fill="#FEF08A"><circle cx="560" cy="54" r="3"/><circle cx="615" cy="92" r="2.5"/><circle cx="742" cy="182" r="3"/></g>
+          <!-- Lentera fanoos gantung kiri (sway) -->
+          <g class="orn-sway" style="transform-origin: 84px 0px;" stroke="#FDE68A" fill="none">
+            <line x1="84" y1="0" x2="84" y2="54" stroke-width="1.6"/>
+            <path d="M72 58 Q84 44 96 58 Z" fill="#FDE68A" fill-opacity="0.45" stroke-width="1.6"/>
+            <polygon points="68,58 100,58 105,86 96,104 72,104 63,86" fill="#FDE68A" fill-opacity="0.18" stroke-width="1.8"/>
+            <circle cx="84" cy="81" r="10" fill="url(#ramGlow)" stroke="none"/>
+            <path d="M77 58 V104 M91 58 V104 M68 81 H100" stroke-width="1" opacity="0.7"/>
+            <path d="M72 104 L84 118 L96 104" stroke-width="1.5"/>
+            <line x1="84" y1="118" x2="84" y2="128" stroke-width="1.4"/>
+          </g>
+          <!-- Lentera fanoos kecil kiri kedua -->
+          <g class="orn-sway-alt" style="transform-origin: 148px 0px;" stroke="#FDE68A" fill="none" opacity="0.82">
+            <line x1="148" y1="0" x2="148" y2="34" stroke-width="1.4"/>
+            <path d="M139 38 Q148 28 157 38 Z" fill="#FDE68A" fill-opacity="0.4" stroke-width="1.4"/>
+            <polygon points="137,38 159,38 162,60 155,74 141,74 134,60" fill="#FDE68A" fill-opacity="0.15" stroke-width="1.6"/>
+            <circle cx="148" cy="56" r="6" fill="url(#ramGlow)" stroke="none"/>
+          </g>
+          <!-- Lentera fanoos kanan -->
+          <g class="orn-sway" style="transform-origin: 604px 0px;" stroke="#FDE68A" fill="none" opacity="0.88">
+            <line x1="604" y1="0" x2="604" y2="42" stroke-width="1.4"/>
+            <path d="M594 46 Q604 34 614 46 Z" fill="#FDE68A" fill-opacity="0.4" stroke-width="1.4"/>
+            <polygon points="591,46 617,46 621,70 613,86 595,86 587,70" fill="#FDE68A" fill-opacity="0.16" stroke-width="1.6"/>
+            <circle cx="604" cy="66" r="7" fill="url(#ramGlow)" stroke="none"/>
+            <line x1="604" y1="86" x2="604" y2="96" stroke-width="1.2"/>
+          </g>
+          <!-- Siluet kubah masjid & gerbang lengkung bawah -->
+          <g fill="#FFFFFF" fill-opacity="0.06" stroke="#FDE68A" stroke-width="1.3" opacity="0.55">
+            <path d="M26 320 V268 Q26 248 48 240 Q48 228 54 222 Q60 228 60 240 Q82 248 82 268 V320 Z"/>
+            <path d="M104 320 V284 Q124 270 144 284 V320 Z"/>
+            <path d="M674 320 V272 Q702 242 730 272 V320 Z"/>
+            <path d="M744 320 V252 Q748 228 756 220 Q764 228 768 252 V320 Z"/>
+          </g>
+          <!-- Pola bintang 8-sudut (Rub el Hizb) islami -->
+          <g fill="none" stroke="#FDE68A" stroke-width="1.5" opacity="0.65">
+            <g transform="translate(596 240)">
+              <rect x="-18" y="-18" width="36" height="36"/>
+              <rect x="-18" y="-18" width="36" height="36" transform="rotate(45)"/>
+              <circle cx="0" cy="0" r="6"/>
+            </g>
+            <g transform="translate(226 266) scale(0.72)">
+              <rect x="-18" y="-18" width="36" height="36"/>
+              <rect x="-18" y="-18" width="36" height="36" transform="rotate(45)"/>
+            </g>
+          </g>
+          <!-- Bintang kecil berkelip -->
+          <g fill="#FEF08A" class="orn-twinkle">
+            <circle cx="310" cy="40" r="2.4"/><circle cx="440" cy="52" r="2"/><circle cx="534" cy="46" r="2.8"/>
+            <circle cx="628" cy="148" r="2.2"/><circle cx="754" cy="180" r="2.8"/><circle cx="412" cy="278" r="2.5"/>
+          </g>
         </svg>`,
+
         imlek: `<svg viewBox="0 0 800 320" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
-          <g fill="none" stroke="#FDE047" stroke-width="2.2" opacity="0.9">
-            <ellipse cx="695" cy="92" rx="34" ry="44"/><line x1="695" y1="0" x2="695" y2="48"/><line x1="695" y1="136" x2="695" y2="178"/>
-            <ellipse cx="104" cy="76" rx="22" ry="30"/><line x1="104" y1="0" x2="104" y2="46"/><line x1="104" y1="106" x2="104" y2="138"/>
-            <circle cx="420" cy="260" r="24"/><circle cx="420" cy="260" r="9"/>
+          <!-- Lampion besar kanan atas (sway) -->
+          <g class="orn-sway" style="transform-origin: 710px 0px;">
+            <line x1="710" y1="0" x2="710" y2="42" stroke="#FDE047" stroke-width="2"/>
+            <rect x="692" y="42" width="36" height="8" rx="3" fill="#FDE047" opacity="0.9"/>
+            <ellipse cx="710" cy="96" rx="40" ry="48" fill="#DC2626" fill-opacity="0.45" stroke="#FDE047" stroke-width="2.2"/>
+            <ellipse cx="710" cy="96" rx="22" ry="48" fill="none" stroke="#FDE047" stroke-width="1.3" opacity="0.8"/>
+            <line x1="710" y1="48" x2="710" y2="144" stroke="#FDE047" stroke-width="1.2" opacity="0.75"/>
+            <rect x="694" y="142" width="32" height="7" rx="3" fill="#FDE047" opacity="0.9"/>
+            <path d="M700 149 L698 182 M710 149 L710 190 M720 149 L722 182" stroke="#FDE047" stroke-width="1.8" stroke-linecap="round"/>
+          </g>
+          <!-- Lampion sedang kiri atas (sway alt) -->
+          <g class="orn-sway-alt" style="transform-origin: 90px 0px;">
+            <line x1="90" y1="0" x2="90" y2="34" stroke="#FDE047" stroke-width="1.8"/>
+            <rect x="76" y="34" width="28" height="6" rx="2" fill="#FDE047" opacity="0.9"/>
+            <ellipse cx="90" cy="76" rx="28" ry="36" fill="#DC2626" fill-opacity="0.4" stroke="#FDE047" stroke-width="2"/>
+            <ellipse cx="90" cy="76" rx="14" ry="36" fill="none" stroke="#FDE047" stroke-width="1.1" opacity="0.75"/>
+            <rect x="78" y="110" width="24" height="6" rx="2" fill="#FDE047" opacity="0.9"/>
+            <path d="M84 116 L82 142 M90 116 L90 148 M96 116 L98 142" stroke="#FDE047" stroke-width="1.5" stroke-linecap="round"/>
+          </g>
+                    <!-- Lampion kecil kanan atas (sway alt) -->
+          <g class="orn-sway-alt" style="transform-origin: 626px 0px;" opacity="0.82">
+            <line x1="626" y1="0" x2="626" y2="28" stroke="#FDE047" stroke-width="1.4"/>
+            <ellipse cx="626" cy="56" rx="18" ry="24" fill="#DC2626" fill-opacity="0.35" stroke="#FDE047" stroke-width="1.6"/>
+            <line x1="626" y1="80" x2="626" y2="102" stroke="#FDE047" stroke-width="1.5"/>
+          </g>
+          <!-- Koin keberuntungan (fangkongqian) -->
+          <g fill="none" stroke="#FDE047" stroke-width="2" opacity="0.65">
+            <circle cx="408" cy="272" r="24"/><rect x="399" y="263" width="18" height="18"/>
+            <circle cx="196" cy="50" r="14"/><rect x="191" y="45" width="10" height="10"/>
+          </g>
+          <!-- Awan keberuntungan (xiangyun) kiri bawah & kanan atas -->
+          <g fill="none" stroke="#FDE68A" stroke-width="1.8" stroke-linecap="round" opacity="0.65">
+            <path d="M-10 260 H72 Q96 260 96 240 Q96 220 74 220 Q60 220 56 232 Q50 212 28 216 Q8 220 6 238"/>
+            <path d="M22 282 H122 Q142 282 142 266 Q142 250 124 250"/>
+            <path d="M810 198 H736 Q714 198 714 218 Q714 234 734 234"/>
+          </g>
+          <!-- Ranting bunga plum (meihua) kanan bawah -->
+          <g stroke-linecap="round">
+            <path d="M780 318 Q716 286 672 254 Q640 232 612 214" fill="none" stroke="#FDE047" stroke-width="2" opacity="0.65"/>
+            <path d="M708 282 Q694 260 676 240" fill="none" stroke="#FDE047" stroke-width="1.4" opacity="0.6"/>
+            <g fill="#FECACA" opacity="0.88">
+              <circle cx="672" cy="240" r="5"/><circle cx="662" cy="244" r="4"/><circle cx="680" cy="248" r="4"/><circle cx="672" cy="252" r="4"/>
+              <circle cx="614" cy="214" r="4.5"/><circle cx="606" cy="218" r="3.6"/><circle cx="622" cy="220" r="3.6"/>
+              <circle cx="728" cy="272" r="4.5"/><circle cx="736" cy="276" r="3.5"/><circle cx="722" cy="280" r="3.5"/>
+            </g>
+            <g fill="#FDE047">
+              <circle cx="672" cy="246" r="2.2"/><circle cx="614" cy="216" r="2"/><circle cx="728" cy="276" r="2"/>
+            </g>
+          </g>
+          <!-- Bingkai sudut klasik oriental -->
+          <g fill="none" stroke="#FDE047" stroke-width="1.6" opacity="0.6">
+            <path d="M18 46 V18 H46 M26 40 V26 H40"/>
+            <path d="M782 274 V302 H754 M774 280 V294 H760"/>
           </g>
         </svg>`,
+
         kemerdekaan: `<svg viewBox="0 0 800 320" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
-          <path d="M-20 260 Q220 170 460 245 T840 185 L840 340 L-20 340Z" fill="#FFFFFF" opacity="0.32"/>
-          <path d="M-20 60 Q180 120 420 40 T840 85 L840 -10 L-20 -10Z" fill="#FFFFFF" opacity="0.22"/>
-          <g fill="#FFFFFF" opacity="0.6"><circle cx="670" cy="60" r="6"/><circle cx="710" cy="84" r="4"/><circle cx="130" cy="240" r="5"/></g>
+          <!-- Sinar mentari merdeka dari kanan atas -->
+          <g fill="#FFFFFF" opacity="0.14">
+            <polygon points="730,-10 560,330 620,330"/><polygon points="730,-10 420,330 480,330"/>
+            <polygon points="730,-10 240,180 310,220"/><polygon points="730,-10 700,330 780,330"/>
+          </g>
+          <!-- Gelombang pita merah-putih berlapis -->
+          <path d="M-20 262 Q220 170 460 246 T840 182 L840 340 L-20 340 Z" fill="#FFFFFF" opacity="0.34"/>
+          <path d="M-20 282 Q210 202 470 268 T840 208 L840 340 L-20 340 Z" fill="#9E1B1E" opacity="0.22"/>
+          <path d="M-20 56 Q180 116 420 36 T840 78 L840 -10 L-20 -10 Z" fill="#FFFFFF" opacity="0.24"/>
+          <!-- Bunting bendera segitiga merah-putih atas -->
+          <path d="M-10 8 Q200 44 410 12 Q615 44 812 8" fill="none" stroke="#FFFFFF" stroke-width="1.5" opacity="0.7"/>
+          <g opacity="0.82">
+            <polygon points="34,15 58,19 43,40" fill="#FFFFFF"/><polygon points="78,22 102,24 89,45" fill="#991B1B"/>
+            <polygon points="122,26 146,27 134,48" fill="#FFFFFF"/><polygon points="622,26 646,25 635,46" fill="#FFFFFF"/>
+            <polygon points="668,23 692,20 682,42" fill="#991B1B"/><polygon points="714,18 738,14 729,36" fill="#FFFFFF"/>
+          </g>
+          <!-- Bintang perjuangan putih -->
+          <g fill="#FFFFFF" opacity="0.8" class="orn-twinkle">
+            <path d="M684 82 L689 96 L704 96 L692 105 L696 120 L684 111 L672 120 L676 105 L664 96 L679 96 Z"/>
+            <path d="M120 222 L123 232 L134 232 L125 238 L128 248 L120 242 L112 248 L115 238 L106 232 L117 232 Z"/>
+            <circle cx="590" cy="70" r="4"/><circle cx="742" cy="134" r="3.5"/><circle cx="242" cy="240" r="3.8"/>
+            <circle cx="516" cy="262" r="3.2"/><circle cx="640" cy="252" r="4"/>
+          </g>
+          <!-- Pita diagonal tipis -->
+          <path d="M-20 140 L150 -20 M660 340 L830 180" stroke="#FFFFFF" stroke-width="6" opacity="0.16"/>
         </svg>`,
+
         valentine: `<svg viewBox="0 0 800 320" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
-          <g fill="#FECDD3" opacity="0.85">
-            <path d="M680 112c-22-18-48-40-48-62 0-16 12-28 28-28 9 0 16 4 20 11 4-7 11-11 20-11 16 0 28 12 28 28 0 22-26 44-48 62Z"/>
-            <path d="M110 268c-14-11-30-24-30-38 0-10 8-18 18-18 5 0 10 3 12 7 2-4 7-7 12-7 10 0 18 8 18 18 0 14-16 27-30 38Z"/>
-            <circle cx="520" cy="48" r="5"/><circle cx="610" cy="220" r="6"/>
+          <!-- Untaian garland hati atas -->
+          <path d="M-10 18 Q200 56 400 20 Q600 56 810 18" fill="none" stroke="#FECDD3" stroke-width="1.4" stroke-dasharray="4 6" opacity="0.68"/>
+          <!-- Pita melengkung lembut -->
+          <path d="M-10 250 Q210 180 420 278 T820 220" fill="none" stroke="#FBCFE8" stroke-width="2" opacity="0.38"/>
+          <!-- Hati berlapis kanan atas -->
+          <g transform="translate(692 84)">
+            <path d="M0 36 C-28 14 -56 -12 -56 -36 C-56 -54 -42 -68 -24 -68 C-12 -68 -4 -61 0 -52 C4 -61 12 -68 24 -68 C42 -68 56 -54 56 -36 C56 -12 28 14 0 36 Z" fill="#FECDD3" opacity="0.58"/>
+            <path d="M0 24 C-20 8 -40 -10 -40 -28 C-40 -40 -30 -50 -18 -50 C-9 -50 -3 -45 0 -38 C3 -45 9 -50 18 -50 C30 -50 40 -40 40 -28 C40 -10 20 8 0 24 Z" fill="none" stroke="#FFF1F2" stroke-width="1.8" opacity="0.88"/>
+          </g>
+          <!-- Hati kecil kanan bawah & kiri bawah -->
+          <g fill="#FECDD3" opacity="0.72">
+            <path d="M108 268 C94 256 76 242 76 226 C76 216 84 208 94 208 C100 208 105 211 108 216 C111 211 116 208 122 208 C132 208 140 216 140 226 C140 242 122 256 108 268 Z"/>
+            <path d="M622 248 C612 240 600 230 600 219 C600 212 606 207 612 207 C616 207 620 209 622 213 C624 209 628 207 632 207 C638 207 644 212 644 219 C644 230 632 240 622 248 Z"/>
+            <path d="M74 64 C66 57 56 49 56 41 C56 36 60 32 66 32 C69 32 72 34 74 37 C76 34 79 32 82 32 C88 32 92 36 92 41 C92 49 82 57 74 64 Z"/>
+          </g>
+          <!-- Hati outline melayang -->
+          <g fill="none" stroke="#FFF1F2" stroke-width="1.6" opacity="0.7">
+            <path d="M172 198 C164 191 154 183 154 175 C154 170 158 166 164 166 C167 166 170 168 172 171 C174 168 177 166 180 166 C186 166 190 170 190 175 C190 183 180 191 172 198 Z"/>
+            <path d="M560 72 C552 65 542 57 542 49 C542 44 546 40 552 40 C555 40 558 42 560 45 C562 42 565 40 568 40 C574 40 578 44 578 49 C578 57 568 65 560 72 Z"/>
+          </g>
+          <!-- Kelopak mawar kecil & kilau bintang -->
+          <g fill="#FFF1F2" opacity="0.82" class="orn-twinkle">
+            <path d="M294 34 L297 44 L307 47 L297 50 L294 60 L291 50 L281 47 L291 44 Z"/>
+            <path d="M492 260 L495 268 L503 270 L495 272 L492 280 L489 272 L481 270 L489 268 Z"/>
+            <path d="M746 194 L748 202 L756 204 L748 206 L746 214 L744 206 L736 204 L744 202 Z"/>
+            <ellipse cx="220" cy="278" rx="7" ry="4" transform="rotate(-25 220 278)" fill="#FDA4AF"/>
+            <ellipse cx="668" cy="284" rx="8" ry="4.5" transform="rotate(20 668 284)" fill="#FDA4AF"/>
+            <ellipse cx="436" cy="40" rx="6" ry="3.5" transform="rotate(32 436 40)" fill="#FBCFE8"/>
           </g>
         </svg>`,
+
         terracotta: `<svg viewBox="0 0 800 320" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
-          <g fill="none" stroke="#FDE6D2" stroke-width="2.2" opacity="0.8">
-            <circle cx="700" cy="70" r="68"/><circle cx="700" cy="70" r="44"/>
-            <path d="M40 320 C40 210 180 210 180 320"/>
+          <!-- Matahari terbenam bergaris mid-century kanan atas -->
+          <g opacity="0.72">
+            <circle cx="696" cy="80" r="68" fill="#FDE6D2" fill-opacity="0.16" stroke="#FDE6D2" stroke-width="2"/>
+            <circle cx="696" cy="80" r="46" fill="none" stroke="#FDE6D2" stroke-width="1.6"/>
+            <path d="M634 100 H758 M642 114 H750 M658 128 H734" stroke="#FDE6D2" stroke-width="2.2" opacity="0.75"/>
+          </g>
+          <!-- Lengkungan pelangi boho kiri bawah -->
+          <g fill="none" stroke="#FDE6D2" stroke-width="2.2" opacity="0.68">
+            <path d="M24 322 C24 198 196 198 196 322"/>
+            <path d="M46 322 C46 222 174 222 174 322"/>
+            <path d="M68 322 C68 246 152 246 152 322"/>
+            <path d="M90 322 C90 270 130 270 130 322"/>
+          </g>
+          <!-- Ranting botani / daun palem kering kanan bawah -->
+          <g fill="none" stroke="#FDE6D2" stroke-width="1.7" stroke-linecap="round" opacity="0.72">
+            <path d="M748 320 Q720 248 672 204"/>
+            <path d="M736 286 Q764 268 776 254 M726 266 Q698 258 682 254 M714 248 Q742 232 758 218 M700 230 Q674 220 658 214 M686 216 Q708 196 718 182"/>
+          </g>
+          <!-- Ranting daun kiri atas -->
+          <g fill="#FDE6D2" fill-opacity="0.26" stroke="#FDE6D2" stroke-width="1.4" opacity="0.7">
+            <path d="M28 -6 Q60 44 102 88" fill="none"/>
+            <ellipse cx="42" cy="28" rx="14" ry="6" transform="rotate(-35 42 28)"/>
+            <ellipse cx="72" cy="40" rx="14" ry="6" transform="rotate(40 72 40)"/>
+            <ellipse cx="64" cy="64" rx="13" ry="5.5" transform="rotate(-32 64 64)"/>
+            <ellipse cx="94" cy="70" rx="12" ry="5" transform="rotate(35 94 70)"/>
+          </g>
+          <!-- Bentuk organik & terrazzo -->
+          <g fill="#FDE6D2" opacity="0.52">
+            <circle cx="580" cy="46" r="4"/><circle cx="606" cy="274" r="5"/>
+            <polygon points="400,28 412,40 400,52 388,40"/>
+            <polygon points="282,286 294,280 296,294"/>
+            <circle cx="486" cy="292" r="3.5"/><circle cx="234" cy="50" r="3"/>
           </g>
         </svg>`,
+
         dark: `<svg viewBox="0 0 800 320" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
-          <g fill="#FDE68A" opacity="0.6">
-            <circle cx="120" cy="42" r="2"/><circle cx="290" cy="80" r="1.8"/><circle cx="480" cy="36" r="2.2"/>
-            <circle cx="640" cy="70" r="2.5"/><circle cx="740" cy="180" r="2"/><circle cx="540" cy="250" r="1.8"/>
+          <defs>
+            <radialGradient id="darkNebula" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#86EFAC" stop-opacity="0.22"/>
+              <stop offset="60%" stop-color="#FDE68A" stop-opacity="0.06"/>
+              <stop offset="100%" stop-color="#121513" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+          <!-- Nebula glow lembut -->
+          <circle cx="690" cy="90" r="140" fill="url(#darkNebula)"/>
+          <circle cx="110" cy="250" r="110" fill="url(#darkNebula)" opacity="0.7"/>
+          <!-- Bulan sabit tipis modern kanan atas -->
+          <path d="M708 40 a40 40 0 1 0 42 56 a31 31 0 1 1 -42 -56 Z" fill="#FDE68A" opacity="0.75"/>
+          <!-- Rasi bintang terhubung (constellation) -->
+          <g stroke="#9DE2AC" stroke-width="1" stroke-dasharray="3 4" opacity="0.45">
+            <polyline points="118,52 178,76 238,44 294,84" fill="none"/>
+            <polyline points="540,256 602,226 658,262 726,216" fill="none"/>
+          </g>
+          <!-- Cincin orbit geometris tipis -->
+          <g fill="none" stroke="#9DE2AC" stroke-width="1" opacity="0.26">
+            <circle cx="698" cy="84" r="76"/><circle cx="698" cy="84" r="102" stroke-dasharray="5 9"/>
+          </g>
+          <!-- Bintang & kilau 4-sudut malam -->
+          <g fill="#FDE68A" class="orn-twinkle">
+            <path d="M626 50 L629 59 L638 62 L629 65 L626 74 L623 65 L614 62 L623 59 Z"/>
+            <path d="M178 66 L180 73 L187 75 L180 77 L178 84 L176 77 L169 75 L176 73 Z"/>
+            <path d="M602 216 L604 223 L611 225 L604 227 L602 234 L600 227 L593 225 L600 223 Z"/>
+            <circle cx="118" cy="52" r="2.8"/><circle cx="238" cy="44" r="2.4"/><circle cx="294" cy="84" r="2.2"/>
+            <circle cx="480" cy="36" r="2.2"/><circle cx="540" cy="256" r="2.6"/><circle cx="658" cy="262" r="2.2"/>
+            <circle cx="726" cy="216" r="2.8"/><circle cx="420" cy="284" r="2"/><circle cx="80" cy="214" r="2.5"/>
+          </g>
+          <g fill="#9DE2AC" opacity="0.65">
+            <circle cx="364" cy="60" r="1.8"/><circle cx="526" cy="70" r="1.8"/><circle cx="242" cy="268" r="2"/>
+            <circle cx="754" cy="176" r="2"/><circle cx="64" cy="144" r="1.6"/>
           </g>
         </svg>`
       };
-      return ornaments[themeId] || '';
+      return ornaments[themeId] || ornaments.default;
     }
 
     function applyTheme(overrideCfg) {
@@ -6332,6 +7512,7 @@ service cloud.firestore {
       const meta = getThemeMeta(cfg.id);
 
       document.documentElement.setAttribute('data-theme', meta.id);
+      document.documentElement.setAttribute('data-ornament', cfg.showOrnament ? 'on' : 'off');
 
       const metaTheme = document.getElementById('metaThemeColor') || document.querySelector('meta[name="theme-color"]');
       if (metaTheme) metaTheme.setAttribute('content', meta.metaColor);
@@ -6391,7 +7572,7 @@ service cloud.firestore {
         <div class="admin-shipping-box">
           <div style="display:flex;flex-wrap:wrap;gap:12px;margin-bottom:10px;">
             <label class="day-check" style="font-weight:700;">
-              <input type="checkbox" id="edThemeOrnament" ${cur.showOrnament ? 'checked' : ''} /> Tampilkan ornamen dekoratif hero
+              <input type="checkbox" id="edThemeOrnament" ${cur.showOrnament ? 'checked' : ''} /> Tampilkan ornamen dekoratif tema (hero, latar, header & animasi)
             </label>
             <label class="day-check" style="font-weight:700;">
               <input type="checkbox" id="edThemeShowBanner" ${cur.showBanner ? 'checked' : ''} /> Tampilkan banner ucapan musiman
@@ -6406,7 +7587,7 @@ service cloud.firestore {
       `;
 
       foot.innerHTML = `
-        <button class="btn btn-outline btn-sm" type="button" id="adminLogoutBtn">${fbMode ? 'Keluar' : 'Kunci Editor'}</button>
+        <button class="btn btn-outline btn-sm" type="button" id="adminLogoutBtn">Keluar</button>
         <button class="btn btn-outline btn-sm" type="button" id="resetThemeBtn">Reset Default</button>
         <button class="btn btn-primary" type="button" id="saveThemeBtn">Simpan &amp; Terapkan Tema</button>
       `;
@@ -6435,11 +7616,18 @@ service cloud.firestore {
         applyTheme(state.draftTheme);
         renderAdminPanel();
       };
-      document.getElementById('saveThemeBtn').onclick = async () => {
-        state.data.store.theme = sanitizeThemeConfig(state.draftTheme);
-        state.draftTheme = null;
-        await persistChanges('Tema tampilan disimpan!');
-        renderAdminPanel();
+            document.getElementById('saveThemeBtn').onclick = async (e) => {
+        const btn = e.currentTarget;
+        if (btn.disabled) return;
+        btn.disabled = true;
+        try {
+          state.data.store.theme = sanitizeThemeConfig(state.draftTheme);
+          state.draftTheme = null;
+          await persistChanges('Tema tampilan disimpan!');
+          renderAdminPanel();
+        } finally {
+          btn.disabled = false;
+        }
       };
       document.getElementById('adminLogoutBtn').onclick = async () => {
         state.draftTheme = null;
@@ -6637,17 +7825,14 @@ service cloud.firestore {
     var href = el.tagName === 'A' ? (el.getAttribute('href') || '') : '';
     var label = (el.textContent || '').trim().toLowerCase();
 
-    var isKnownWaBtn =
+        var isKnownWaBtn =
       el.id === 'sendWaOrderBtn' ||
-      el.id === 'fcWaBtn' ||
-      el.id === 'heroWaBtn' ||
-      el.hasAttribute('data-wa-num');
+      el.id === 'fcWaBtn';
 
     var isOrderWaClick =
       isKnownWaBtn ||
       (isWaUrl(href) && (!!el.closest('#cartOverlay') || !!extractOrderCode(href))) ||
       label.indexOf('kirim pesanan via whatsapp') !== -1 ||
-      label.indexOf('pesan wa') !== -1 ||
       label.indexOf('membuka wa') !== -1;
 
     if (isOrderWaClick) {
@@ -6698,7 +7883,611 @@ service cloud.firestore {
     setTimeout(checkReturnedFromWa, 300);
   });
 })();
+const WEEKDAY_KEYS = [
+  { key: 'senin', label: 'Senin' },
+  { key: 'selasa', label: 'Selasa' },
+  { key: 'rabu', label: 'Rabu' },
+  { key: 'kamis', label: 'Kamis' },
+  { key: 'jumat', label: "Jum'at" }
+];
 
+function getWibWeekdayKey() {
+  try {
+    const w = new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Jakarta', weekday: 'short' }).format(new Date());
+    return ({ Mon: 'senin', Tue: 'selasa', Wed: 'rabu', Thu: 'kamis', Fri: 'jumat', Sat: 'sabtu', Sun: 'minggu' })[w] || 'senin';
+  } catch (_) { return 'senin'; }
+}
+
+function getWibWeekdayLabel(key) {
+  const found = WEEKDAY_KEYS.find((d) => d.key === key);
+  if (found) return found.label;
+  return key === 'sabtu' ? 'Sabtu' : (key === 'minggu' ? 'Minggu' : '');
+}
+
+function sanitizeWeeklySchedules(raw) {
+  const def = deepClone(DEFAULT_DATA.store.weeklySchedules);
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return def;
+  const cleanPrice = (v, fb) => {
+    const n = Number(v);
+    return Number.isFinite(n) ? Math.min(Math.max(Math.round(n), 0), 100000000) : fb;
+  };
+  const rc = (raw.catering && typeof raw.catering === 'object') ? raw.catering : {};
+  const rp = (rc.portions && typeof rc.portions === 'object') ? rc.portions : {};
+  const rl = (raw.lunch && typeof raw.lunch === 'object') ? raw.lunch : {};
+
+  return {
+    catering: {
+      bannerEnabled: typeof rc.bannerEnabled === 'boolean' ? rc.bannerEnabled : def.catering.bannerEnabled,
+      bannerText: typeof rc.bannerText === 'string' ? safeText(rc.bannerText.trim(), 280) : def.catering.bannerText,
+      portions: {
+        kecil: {
+          label: (rp.kecil && typeof rp.kecil.label === 'string' && rp.kecil.label.trim()) ? safeText(rp.kecil.label.trim(), 40) : def.catering.portions.kecil.label,
+          price: cleanPrice(rp.kecil && rp.kecil.price, def.catering.portions.kecil.price)
+        },
+        sedang: {
+          label: (rp.sedang && typeof rp.sedang.label === 'string' && rp.sedang.label.trim()) ? safeText(rp.sedang.label.trim(), 40) : def.catering.portions.sedang.label,
+          price: cleanPrice(rp.sedang && rp.sedang.price, def.catering.portions.sedang.price)
+        }
+      },
+      days: WEEKDAY_KEYS.map((wk, idx) => {
+        const fb = def.catering.days[idx];
+        const f = Array.isArray(rc.days) ? rc.days.find((x) => x && x.key === wk.key) : null;
+        if (!f) return fb;
+        const items = Array.isArray(f.items) ? f.items.slice(0, 15).map((s) => safeText(String(s || '').trim(), 80)).filter(Boolean) : fb.items;
+        return {
+          key: wk.key, label: wk.label,
+          status: f.status === 'libur' ? 'libur' : 'open',
+          items: items.length ? items : (f.status === 'libur' ? [] : fb.items),
+          svgType: sanitizeSvgType(f.svgType || fb.svgType),
+          imageUrl: safeUrl(f.imageUrl, true)
+        };
+      })
+    },
+    lunch: {
+      bannerEnabled: typeof rl.bannerEnabled === 'boolean' ? rl.bannerEnabled : def.lunch.bannerEnabled,
+      bannerText: typeof rl.bannerText === 'string' ? safeText(rl.bannerText.trim(), 280) : def.lunch.bannerText,
+      price: cleanPrice(rl.price, def.lunch.price),
+      days: WEEKDAY_KEYS.map((wk, idx) => {
+        const fb = def.lunch.days[idx];
+        const f = Array.isArray(rl.days) ? rl.days.find((x) => x && x.key === wk.key) : null;
+        if (!f) return fb;
+        return {
+          key: wk.key, label: wk.label,
+          status: f.status === 'libur' ? 'libur' : 'open',
+          menu: safeText(typeof f.menu === 'string' ? f.menu.trim() : fb.menu, 100),
+          description: safeText(typeof f.description === 'string' ? f.description.trim() : fb.description, 220),
+          svgType: sanitizeSvgType(f.svgType || fb.svgType),
+          imageUrl: safeUrl(f.imageUrl, true)
+        };
+      })
+    }
+  };
+}
+
+function getWeeklySchedules() {
+  if (!state.data.store.weeklySchedules) {
+    state.data.store.weeklySchedules = deepClone(DEFAULT_DATA.store.weeklySchedules);
+  }
+  return sanitizeWeeklySchedules(state.data.store.weeklySchedules);
+}
+
+function getSelectedDaySize(dayKey) {
+  const s = state.cateringDaySizes[dayKey];
+  return (s === 'sedang' || s === 'kecil') ? s : state.cateringGlobalSize;
+}
+
+function resolveCatalogItemById(itemId) {
+  const id = String(itemId || '');
+  const regular = state.data.menus.find((m) => m.id === id);
+  if (regular) return regular;
+  const ws = getWeeklySchedules();
+
+  const bMatch = id.match(/^katering-paket-minggu-(kecil|sedang)$/);
+  if (bMatch) {
+    const pInfo = ws.catering.portions[bMatch[1]];
+    const active = ws.catering.days.filter((d) => d.status !== 'libur');
+    return {
+      id,
+      name: `Paket Katering 1 Minggu (${active.length} hari: ${active.map((d) => d.label).join(', ')}) — ${pInfo.label}`,
+      category: 'Katering Rumahan',
+      price: active.length * pInfo.price,
+      badge: 'Paket Minggu',
+      status: active.length ? 'preorder' : 'soldout',
+      svgType: 'ayambumbu',
+      imageUrl: '',
+      description: active.map((d) => `${d.label}: ${d.items.join(', ')}`).join(' | ')
+    };
+  }
+
+  const cMatch = id.match(/^katering-(senin|selasa|rabu|kamis|jumat)-(kecil|sedang)$/);
+  if (cMatch) {
+    const dayObj = ws.catering.days.find((d) => d.key === cMatch[1]);
+    const pInfo = ws.catering.portions[cMatch[2]];
+    if (!dayObj) return null;
+    const dishes = dayObj.items.join(', ');
+    return {
+      id,
+      name: `Katering ${dayObj.label} (${dishes || 'Lauk Harian'}) — ${pInfo.label}`,
+      category: 'Katering Rumahan',
+      price: dayObj.status === 'libur' ? 0 : pInfo.price,
+      badge: dayObj.label,
+      status: dayObj.status === 'libur' ? 'soldout' : 'preorder',
+      svgType: dayObj.svgType,
+      imageUrl: dayObj.imageUrl,
+      description: dishes
+    };
+  }
+
+  const lMatch = id.match(/^hemat-(senin|selasa|rabu|kamis|jumat)$/);
+  if (lMatch) {
+    const dayObj = ws.lunch.days.find((d) => d.key === lMatch[1]);
+    if (!dayObj) return null;
+    return {
+      id,
+      name: `Paket Hemat Siang ${dayObj.label}${dayObj.menu ? ` — ${dayObj.menu}` : ''}`,
+      category: 'Paket Hemat Siang',
+      price: dayObj.status === 'libur' ? 0 : ws.lunch.price,
+      badge: dayObj.label,
+      status: dayObj.status === 'libur' ? 'soldout' : 'available',
+      svgType: dayObj.svgType,
+      imageUrl: dayObj.imageUrl,
+      description: dayObj.description || dayObj.menu || ''
+    };
+  }
+  return null;
+}
+
+function getActiveScheduleAdmin() {
+  const contacts = state.data.store.contacts || [];
+  const wanted = normalizeWa(state.selectedScheduleAdminWa);
+  return (wanted && contacts.find((c) => normalizeWa(c.wa) === wanted)) || contacts[0] || { label: 'Admin 1', display: '0878-1723-6688', wa: '6287817236688' };
+}
+
+function buildCateringWaMessage(dayObj, sizeKey) {
+  const pInfo = getWeeklySchedules().catering.portions[sizeKey];
+  return `Halo ${state.data.store.name}, saya mau pesan Katering Hari ${dayObj.label} (${(dayObj.items || []).join(', ')}) — Porsi ${pInfo.label} ${formatRupiah(pInfo.price)}.`;
+}
+
+function buildWeeklyBundleWaMessage(sizeKey) {
+  const ws = getWeeklySchedules();
+  const pInfo = ws.catering.portions[sizeKey];
+  const active = ws.catering.days.filter((d) => d.status !== 'libur');
+  return [
+    `Halo ${state.data.store.name}, saya mau pesan *Paket Katering 1 Minggu* (${active.length} hari aktif) — Porsi ${pInfo.label}:`,
+    ...active.map((d) => `• ${d.label}: ${d.items.join(', ')}`),
+    `Total: ${formatRupiah(active.length * pInfo.price)} (${active.length} × ${formatRupiah(pInfo.price)}).`,
+    'Mohon konfirmasi ketersediaan & jadwal pengantarannya ya. Terima kasih 🙏'
+  ].join('\n');
+}
+
+function buildLunchWaMessage(dayObj) {
+  return `Halo ${state.data.store.name}, saya mau pesan Paket Hemat Makan Siang Hari ${dayObj.label} (${dayObj.menu}) — ${formatRupiah(getWeeklySchedules().lunch.price)}.`;
+}
+
+function renderModeVisibility() {
+  document.querySelectorAll('.mode-tab').forEach((btn) => {
+    const active = btn.dataset.mode === state.menuMode;
+    btn.classList.toggle('active', active);
+    btn.setAttribute('aria-selected', active ? 'true' : 'false');
+  });
+  const bar = document.getElementById('regularControlsBar');
+  const reg = document.getElementById('regularView');
+  const cat = document.getElementById('cateringView');
+  const lun = document.getElementById('lunchView');
+  if (bar) bar.classList.toggle('hidden', state.menuMode !== 'regular');
+  if (reg) reg.classList.toggle('hidden', state.menuMode !== 'regular');
+  if (cat) cat.classList.toggle('hidden', state.menuMode !== 'catering');
+  if (lun) lun.classList.toggle('hidden', state.menuMode !== 'lunch');
+}
+
+function buildScheduleCheckoutBarHtml() {
+  const s = state.data.store;
+  const activeWa = normalizeWa(getActiveScheduleAdmin().wa);
+  const pills = (s.contacts || []).map((c) => {
+    const wa = normalizeWa(c.wa);
+    const active = wa === activeWa;
+    return `<button type="button" class="admin-picker-pill ${active ? 'active' : ''}" data-sched-admin="${escapeHtml(wa)}">${active ? '✓ ' : ''}${escapeHtml(c.label)} (${escapeHtml(c.display)})</button>`;
+  }).join('');
+  return `
+    <div class="schedule-checkout-bar">
+      <div class="schedule-pickup-info">
+        <strong>Lokasi Pickup / Pengiriman:</strong> ${escapeHtml(s.address)}<br />
+        <span>Pilih tujuan Admin WhatsApp untuk tombol <strong>Pesan WA</strong> langsung:</span>
+      </div>
+      <div class="admin-picker-inline">${pills}</div>
+    </div>
+  `;
+}
+
+function renderCateringView() {
+  const cat = getWeeklySchedules().catering;
+  const todayKey = getWibWeekdayKey();
+  const isWeekday = WEEKDAY_KEYS.some((d) => d.key === todayKey);
+  if (!WEEKDAY_KEYS.some((d) => d.key === state.cateringActiveDay)) {
+    state.cateringActiveDay = isWeekday ? todayKey : 'senin';
+  }
+
+  const todayPill = document.getElementById('cateringTodayPill');
+  if (todayPill) {
+    todayPill.className = 'status-dot ' + (isWeekday ? 'status-open' : 'status-offline');
+    todayPill.textContent = isWeekday ? `Hari Ini: ${getWibWeekdayLabel(todayKey)} (WIB)` : `Akhir Pekan (${getWibWeekdayLabel(todayKey)}) • Jadwal Sen–Jum`;
+  }
+
+  document.getElementById('cateringBannerBox').innerHTML = (cat.bannerEnabled && cat.bannerText)
+    ? `<div class="weekly-callout"><span class="weekly-callout-ico">📢</span><div><strong>Info Katering:</strong> ${escapeHtml(cat.bannerText)}</div></div>` : '';
+
+  const pKecil = cat.portions.kecil, pSedang = cat.portions.sedang;
+  document.getElementById('cateringPortionBar').innerHTML = `
+    <span class="portion-global-label">Pilih ukuran porsi (semua hari):</span>
+    <div class="portion-toggle-group">
+      <button type="button" class="portion-btn ${state.cateringGlobalSize === 'kecil' ? 'active' : ''}" data-global-portion="kecil">${escapeHtml(pKecil.label)} • ${escapeHtml(formatRupiah(pKecil.price))}</button>
+      <button type="button" class="portion-btn ${state.cateringGlobalSize === 'sedang' ? 'active' : ''}" data-global-portion="sedang">${escapeHtml(pSedang.label)} • ${escapeHtml(formatRupiah(pSedang.price))}</button>
+    </div>
+  `;
+
+  document.getElementById('cateringDayPills').innerHTML = cat.days.map((d) => `
+    <button type="button" class="day-pill-btn ${d.key === state.cateringActiveDay ? 'active' : ''} ${d.key === todayKey ? 'today' : ''} ${d.status === 'libur' ? 'libur' : ''}" data-cday-tab="${escapeHtml(d.key)}">
+      ${d.key === todayKey ? '<span class="today-dot"></span>' : ''}${escapeHtml(d.label)}${d.status === 'libur' ? ' (Libur)' : ''}
+    </button>
+  `).join('');
+
+  const adminWa = normalizeWa(getActiveScheduleAdmin().wa);
+  document.getElementById('cateringGrid').innerHTML = cat.days.map((d) => {
+    const isToday = d.key === todayKey, isLibur = d.status === 'libur';
+    const selSize = getSelectedDaySize(d.key);
+    const selPortion = cat.portions[selSize];
+    const cartId = `katering-${d.key}-${selSize}`;
+    const qty = getCartQty(cartId);
+    const waHref = (adminWa && !isLibur) ? `https://wa.me/${adminWa}?text=${encodeURIComponent(buildCateringWaMessage(d, selSize))}` : '#';
+    return `
+      <article class="catering-card ${isToday ? 'is-today' : ''} ${isLibur ? 'is-libur' : ''} ${d.key !== state.cateringActiveDay ? 'mobile-hidden' : ''}">
+        <div class="catering-media">
+          ${renderMenuMedia({ name: `Katering ${d.label}`, imageUrl: d.imageUrl, svgType: d.svgType })}
+          <div class="day-badges-top">${isToday ? '<span class="badge-today">HARI INI</span>' : '<span></span>'}${isLibur ? '<span class="badge-libur">LIBUR</span>' : ''}</div>
+        </div>
+        <div class="catering-body">
+          <h3 class="catering-day-title">
+            <span>${escapeHtml(d.label)}</span>
+            <span style="font-family:var(--font-sans);font-size:0.78rem;font-weight:800;color:${isLibur ? 'var(--ink-soft)' : 'var(--red-dark)'};">${isLibur ? '–' : escapeHtml(formatRupiah(selPortion.price))}</span>
+          </h3>
+          <ul class="catering-list">
+            ${isLibur ? '<li><em>Libur — tidak menerima pesanan katering hari ini.</em></li>' : (d.items || []).map((li) => `<li>${escapeHtml(li)}</li>`).join('')}
+          </ul>
+          ${isLibur
+            ? `<div class="catering-actions" style="margin-top:auto;"><button type="button" class="btn btn-outline btn-sm" disabled>Libur</button></div>`
+            : `<div class="card-portion-selector">
+                 <button type="button" class="card-portion-btn ${selSize === 'kecil' ? 'active' : ''}" data-day-portion="${escapeHtml(d.key)}" data-size="kecil"><span>${escapeHtml(pKecil.label)}</span><strong>${escapeHtml(formatRupiah(pKecil.price))}</strong></button>
+                 <button type="button" class="card-portion-btn ${selSize === 'sedang' ? 'active' : ''}" data-day-portion="${escapeHtml(d.key)}" data-size="sedang"><span>${escapeHtml(pSedang.label)}</span><strong>${escapeHtml(formatRupiah(pSedang.price))}</strong></button>
+               </div>
+               <div class="catering-actions">
+                 ${qty > 0
+                   ? `<div class="stepper" style="justify-content:space-between;width:100%;"><button type="button" data-dec="${escapeHtml(cartId)}" style="flex:0 0 36px;">−</button><span>${qty} di keranjang</span><button type="button" data-inc="${escapeHtml(cartId)}" style="flex:0 0 36px;">+</button></div>`
+                   : `<button type="button" class="btn btn-primary btn-sm" data-inc="${escapeHtml(cartId)}">+ Masukkan Keranjang</button>`}
+                 <a class="btn btn-outline btn-sm" href="${escapeHtml(waHref)}" target="_blank" rel="noopener noreferrer">💬 Pesan Hari ${escapeHtml(d.label)} (WA)</a>
+               </div>`}
+        </div>
+      </article>
+    `;
+  }).join('');
+
+  const activeDays = cat.days.filter((d) => d.status !== 'libur');
+  const bSize = state.cateringGlobalSize, bPortion = cat.portions[bSize];
+  const bCartId = `katering-paket-minggu-${bSize}`, bQty = getCartQty(bCartId);
+  document.getElementById('cateringWeeklyBundle').innerHTML = activeDays.length ? `
+    <div class="weekly-bundle-card">
+      <div>
+        <h3 class="weekly-bundle-title">Pesan Paket 1 Minggu (${activeDays.length} Hari Aktif)</h3>
+        <p class="weekly-bundle-desc">${escapeHtml(activeDays.map((d) => d.label).join(', '))} • Porsi <strong>${escapeHtml(bPortion.label)}</strong></p>
+        <div class="weekly-bundle-price">${escapeHtml(formatRupiah(activeDays.length * bPortion.price))}</div>
+      </div>
+      <div class="weekly-bundle-actions">
+        ${bQty > 0
+          ? `<div class="stepper" style="background:rgba(255,255,255,0.16);border-color:rgba(255,255,255,0.34);"><button type="button" data-dec="${escapeHtml(bCartId)}" style="color:#FFF;">−</button><span style="color:#FFF;">${bQty}</span><button type="button" data-inc="${escapeHtml(bCartId)}" style="color:#FFF;">+</button></div>`
+          : `<button type="button" class="btn btn-red" data-inc="${escapeHtml(bCartId)}">+ Keranjang 1 Minggu</button>`}
+        <a class="btn btn-outline" href="${escapeHtml(`https://wa.me/${adminWa}?text=${encodeURIComponent(buildWeeklyBundleWaMessage(bSize))}`)}" target="_blank" rel="noopener noreferrer">💬 Pesan 1 Minggu via WA</a>
+      </div>
+    </div>
+  ` : '';
+
+  document.getElementById('cateringCheckoutBar').innerHTML = buildScheduleCheckoutBarHtml();
+}
+
+function renderLunchView() {
+  const lunch = getWeeklySchedules().lunch;
+  const todayKey = getWibWeekdayKey();
+  const isWeekday = WEEKDAY_KEYS.some((d) => d.key === todayKey);
+  document.getElementById('lunchSubLabel').textContent = `Menu makan siang personal ${formatRupiah(lunch.price)} • Senin – Jum'at`;
+  const pill = document.getElementById('lunchTodayPill');
+  if (pill) {
+    pill.className = 'status-dot ' + (isWeekday ? 'status-open' : 'status-offline');
+    pill.textContent = isWeekday ? `Hari Ini: ${getWibWeekdayLabel(todayKey)} (WIB)` : `Akhir Pekan (${getWibWeekdayLabel(todayKey)}) • Jadwal Sen–Jum`;
+  }
+
+  document.getElementById('lunchBannerBox').innerHTML = (lunch.bannerEnabled && lunch.bannerText)
+    ? `<div class="weekly-callout"><span class="weekly-callout-ico">🍮</span><div><strong>Catatan Mingguan:</strong> ${escapeHtml(lunch.bannerText)}</div></div>` : '';
+
+  const adminWa = normalizeWa(getActiveScheduleAdmin().wa);
+  const rowsHtml = lunch.days.map((d) => {
+    const isToday = d.key === todayKey, isLibur = d.status === 'libur';
+    const cartId = `hemat-${d.key}`, qty = getCartQty(cartId);
+    const waHref = (adminWa && !isLibur) ? `https://wa.me/${adminWa}?text=${encodeURIComponent(buildLunchWaMessage(d))}` : '#';
+    return `
+      <div class="lunch-row ${isToday ? 'is-today' : ''} ${isLibur ? 'is-libur' : ''}">
+        <div class="lunch-day-col">
+          <span class="lunch-day-name">${escapeHtml(d.label)}</span>
+          ${isToday ? '<span class="badge-today">HARI INI</span>' : ''}
+          ${isLibur ? '<span class="badge-libur">LIBUR</span>' : ''}
+        </div>
+        <div class="lunch-thumb">${renderMenuMedia({ name: d.menu || d.label, imageUrl: d.imageUrl, svgType: d.svgType })}</div>
+        <div class="lunch-info">
+          <div class="lunch-day-mobile">
+            <strong class="lunch-day-name" style="font-size:0.9rem;">${escapeHtml(d.label)}</strong>
+            ${isToday ? '<span class="badge-today">HARI INI</span>' : ''}
+            ${isLibur ? '<span class="badge-libur">LIBUR</span>' : ''}
+          </div>
+          <div class="lunch-menu-title">${isLibur ? 'LIBUR (Tidak berjualan)' : escapeHtml(d.menu || 'Menu Makan Siang')}</div>
+          ${d.description ? `<div class="lunch-menu-desc">${escapeHtml(d.description)}</div>` : ''}
+        </div>
+        <div class="lunch-price">${isLibur ? '–' : escapeHtml(formatRupiah(lunch.price))}</div>
+        <div class="lunch-actions">
+          ${isLibur
+            ? `<button type="button" class="btn btn-outline btn-sm" disabled>Libur</button>`
+            : `${qty > 0
+                ? `<div class="stepper"><button type="button" data-dec="${escapeHtml(cartId)}">−</button><span>${qty}</span><button type="button" data-inc="${escapeHtml(cartId)}">+</button></div>`
+                : `<button type="button" class="btn btn-primary btn-sm" data-inc="${escapeHtml(cartId)}">+ Tambah</button>`}
+               <a class="btn btn-outline btn-sm" href="${escapeHtml(waHref)}" target="_blank" rel="noopener noreferrer">💬 Pesan WA</a>`}
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  document.getElementById('lunchScheduleContainer').innerHTML = `
+    <div class="lunch-list">
+      <div class="lunch-head-row"><span>Hari</span><span>Foto</span><span>Menu Makan Siang</span><span>Harga</span><span style="text-align:right;">Pesan</span></div>
+      ${rowsHtml}
+    </div>
+  `;
+  document.getElementById('lunchCheckoutBar').innerHTML = buildScheduleCheckoutBarHtml();
+}
+
+// Event delegation khusus Tab Mode, Porsi, Day Pills, dan Pilihan Admin
+document.body.addEventListener('click', (e) => {
+  const modeBtn = e.target.closest('[data-mode]');
+  if (modeBtn) { state.menuMode = modeBtn.dataset.mode; renderModeVisibility(); return; }
+  const gpBtn = e.target.closest('[data-global-portion]');
+  if (gpBtn) { state.cateringGlobalSize = gpBtn.dataset.globalPortion === 'sedang' ? 'sedang' : 'kecil'; state.cateringDaySizes = {}; renderCateringView(); return; }
+  const dpBtn = e.target.closest('[data-day-portion]');
+  if (dpBtn) { state.cateringDaySizes[dpBtn.dataset.dayPortion] = dpBtn.dataset.size === 'sedang' ? 'sedang' : 'kecil'; renderCateringView(); return; }
+  const cdayBtn = e.target.closest('[data-cday-tab]');
+  if (cdayBtn) { state.cateringActiveDay = cdayBtn.dataset.cdayTab; renderCateringView(); return; }
+  const saBtn = e.target.closest('[data-sched-admin]');
+  if (saBtn) { state.selectedScheduleAdminWa = normalizeWa(saBtn.dataset.schedAdmin); renderCateringView(); renderLunchView(); return; }
+});
+
+// Hook Tab Admin "Jadwal Mingguan" tanpa menimpa tab Tema & Moderasi Ulasan
+function weeklySvgOptions(selected) {
+  return [
+    ['ayambumbu', 'Lauk Rumahan'], ['sambal', 'Pedas / Cabe Ijo'], ['segobuntel', 'Sego Buntel'],
+    ['nasikuning', 'Nasi Kuning'], ['jumatberkat', "Jum'at Berkat"], ['tumpeng', 'Acara / Tumpeng'],
+    ['minuman', 'Minuman Segar'], ['defaultbox', 'Default DBL']
+  ].map(([v, lbl]) => `<option value="${v}" ${selected === v ? 'selected' : ''}>${lbl}</option>`).join('');
+}
+
+const _origRenderAdminPanelBeforeWeekly = renderAdminPanel;
+renderAdminPanel = function () {
+  _origRenderAdminPanelBeforeWeekly();
+  if (!isOwnerActive() || state.adminTab !== 'weekly') return;
+
+  const body = document.getElementById('adminBody');
+  const foot = document.getElementById('adminFoot');
+  const ws = getWeeklySchedules();
+  const cat = ws.catering, lunch = ws.lunch;
+
+  const catSlotsHtml = cat.days.map((d) => {
+    const isLib = d.status === 'libur';
+    return `
+      <div class="admin-day-slot ${isLib ? 'libur-state' : ''}" data-wcat-day="${escapeHtml(d.key)}">
+        <div class="admin-day-slot-head">
+          <strong>${escapeHtml(d.label)}</strong>
+          <button type="button" class="slot-toggle-btn ${isLib ? 'is-libur' : ''}" data-toggle-libur="catering" data-status="${isLib ? 'libur' : 'open'}">${isLib ? '⚫ Status: LIBUR (klik ubah)' : '🟢 Status: BUKA (klik ubah)'}</button>
+        </div>
+        <div class="field" style="margin-bottom:8px;">
+          <label>Daftar Lauk (1 lauk per baris untuk bullet)</label>
+          <textarea class="wc-items" rows="3" style="min-height:66px;">${escapeHtml((d.items || []).join('\n'))}</textarea>
+        </div>
+        <div class="upload-row" style="align-items:center;">
+          <div class="admin-slot-preview">${renderMenuMedia({ name: d.label, imageUrl: d.imageUrl, svgType: d.svgType })}</div>
+          <div style="flex:1;min-width:180px;display:grid;gap:6px;">
+            <input type="text" class="wc-img" value="${escapeHtml(d.imageUrl || '')}" placeholder="URL foto https://... (opsional)" style="padding:6px 10px;border:1px solid var(--border-strong);border-radius:9px;font-size:0.8rem;" />
+            <div style="display:flex;flex-wrap:wrap;gap:6px;">
+              <label class="btn btn-soft btn-sm" style="cursor:pointer;padding:4px 10px;font-size:0.75rem;">📷 Upload<input type="file" class="wc-file hidden" accept="image/jpeg,image/png,image/webp,image/gif" /></label>
+              <select class="wc-svg" style="padding:4px 8px;border:1px solid var(--border-strong);border-radius:8px;font-size:0.75rem;">${weeklySvgOptions(d.svgType)}</select>
+              <button type="button" class="btn btn-outline btn-xs wc-clear">SVG</button>
+            </div>
+          </div>
+        </div>
+      </div>`;
+  }).join('');
+
+  const lunchSlotsHtml = lunch.days.map((d) => {
+    const isLib = d.status === 'libur';
+    return `
+      <div class="admin-day-slot ${isLib ? 'libur-state' : ''}" data-wlunch-day="${escapeHtml(d.key)}">
+        <div class="admin-day-slot-head">
+          <strong>${escapeHtml(d.label)}</strong>
+          <button type="button" class="slot-toggle-btn ${isLib ? 'is-libur' : ''}" data-toggle-libur="lunch" data-status="${isLib ? 'libur' : 'open'}">${isLib ? '⚫ Status: LIBUR (klik ubah)' : '🟢 Status: BUKA (klik ubah)'}</button>
+        </div>
+        <div class="grid-2" style="gap:8px;margin-bottom:8px;">
+          <div class="field" style="margin:0;"><label>Nama Menu</label><input type="text" class="wl-menu" value="${escapeHtml(d.menu || '')}" /></div>
+          <div class="field" style="margin:0;"><label>Keterangan Singkat</label><input type="text" class="wl-desc" value="${escapeHtml(d.description || '')}" /></div>
+        </div>
+        <div class="upload-row" style="align-items:center;">
+          <div class="admin-slot-preview">${renderMenuMedia({ name: d.label, imageUrl: d.imageUrl, svgType: d.svgType })}</div>
+          <div style="flex:1;min-width:180px;display:grid;gap:6px;">
+            <input type="text" class="wl-img" value="${escapeHtml(d.imageUrl || '')}" placeholder="URL foto https://... (opsional)" style="padding:6px 10px;border:1px solid var(--border-strong);border-radius:9px;font-size:0.8rem;" />
+            <div style="display:flex;flex-wrap:wrap;gap:6px;">
+              <label class="btn btn-soft btn-sm" style="cursor:pointer;padding:4px 10px;font-size:0.75rem;">📷 Upload<input type="file" class="wl-file hidden" accept="image/jpeg,image/png,image/webp,image/gif" /></label>
+              <select class="wl-svg" style="padding:4px 8px;border:1px solid var(--border-strong);border-radius:8px;font-size:0.75rem;">${weeklySvgOptions(d.svgType)}</select>
+              <button type="button" class="btn btn-outline btn-xs wl-clear">SVG</button>
+            </div>
+          </div>
+        </div>
+      </div>`;
+  }).join('');
+
+  body.innerHTML = `
+    <div class="alert-box alert-info"><strong>Rotasi Mingguan:</strong> Tersimpan di dalam <code>store.weeklySchedules</code> (sinkron Firebase tanpa mengubah Firestore Rules).</div>
+    <h3 style="margin:0 0 8px;">1. Harga Global Paket</h3>
+    <div class="grid-3" style="background:var(--bg);border:1px solid var(--border);border-radius:var(--radius-sm);padding:12px;margin-bottom:14px;">
+      <div>
+        <div class="field"><label for="wkCatKecilLabel">Label Porsi Kecil</label><input id="wkCatKecilLabel" type="text" value="${escapeHtml(cat.portions.kecil.label)}" /></div>
+        <div class="field" style="margin:0;"><label for="wkCatKecilPrice">Harga Kecil (Rp)</label><input id="wkCatKecilPrice" type="number" min="0" step="1000" value="${Number(cat.portions.kecil.price) || 0}" /></div>
+      </div>
+      <div>
+        <div class="field"><label for="wkCatSedangLabel">Label Porsi Sedang</label><input id="wkCatSedangLabel" type="text" value="${escapeHtml(cat.portions.sedang.label)}" /></div>
+        <div class="field" style="margin:0;"><label for="wkCatSedangPrice">Harga Sedang (Rp)</label><input id="wkCatSedangPrice" type="number" min="0" step="1000" value="${Number(cat.portions.sedang.price) || 0}" /></div>
+      </div>
+      <div>
+        <div class="field"><label for="wkLunchPrice">Harga Paket Hemat Siang (Rp)</label><input id="wkLunchPrice" type="number" min="0" step="500" value="${Number(lunch.price) || 0}" /></div>
+      </div>
+    </div>
+    <h3 style="margin:0 0 8px;">2. Banner Info Mingguan</h3>
+    <div class="grid-2" style="margin-bottom:14px;">
+      <div style="background:var(--bg);border:1px solid var(--border);border-radius:var(--radius-sm);padding:11px;">
+        <label class="day-check" style="margin-bottom:6px;font-weight:700;"><input type="checkbox" id="wkCatBannerOn" ${cat.bannerEnabled ? 'checked' : ''} /> Tampilkan Banner Katering</label>
+        <textarea id="wkCatBannerText" style="width:100%;min-height:58px;">${escapeHtml(cat.bannerText || '')}</textarea>
+      </div>
+      <div style="background:var(--bg);border:1px solid var(--border);border-radius:var(--radius-sm);padding:11px;">
+        <label class="day-check" style="margin-bottom:6px;font-weight:700;"><input type="checkbox" id="wkLunchBannerOn" ${lunch.bannerEnabled ? 'checked' : ''} /> Tampilkan Banner Paket Hemat</label>
+        <textarea id="wkLunchBannerText" style="width:100%;min-height:58px;">${escapeHtml(lunch.bannerText || '')}</textarea>
+      </div>
+    </div>
+    <h3 style="margin:0 0 8px;">3. Slot Katering Masakan Rumahan (Senin – Jum'at)</h3>${catSlotsHtml}
+    <hr style="border:none;border-top:1px solid var(--border);margin:18px 0;" />
+    <h3 style="margin:0 0 8px;">4. Slot Paket Hemat Makan Siang (Senin – Jum'at)</h3>${lunchSlotsHtml}
+  `;
+
+  body.querySelectorAll('[data-toggle-libur]').forEach((btn) => {
+    btn.onclick = () => {
+      const next = btn.dataset.status === 'libur' ? 'open' : 'libur';
+      btn.dataset.status = next;
+      const isLib = next === 'libur';
+      btn.classList.toggle('is-libur', isLib);
+      btn.textContent = isLib ? '⚫ Status: LIBUR (klik ubah)' : '🟢 Status: BUKA (klik ubah)';
+      btn.closest('.admin-day-slot').classList.toggle('libur-state', isLib);
+    };
+  });
+
+  const bindMedia = (sel, imgCls, svgCls, fileCls, clearCls) => {
+    body.querySelectorAll(sel).forEach((slot) => {
+      const imgIn = slot.querySelector(imgCls), svgIn = slot.querySelector(svgCls), prev = slot.querySelector('.admin-slot-preview');
+      const refresh = () => { prev.innerHTML = renderMenuMedia({ name: 'Preview', imageUrl: imgIn.value.trim(), svgType: svgIn.value }); };
+      imgIn.oninput = refresh; svgIn.onchange = refresh;
+      slot.querySelector(clearCls).onclick = () => { imgIn.value = ''; refresh(); };
+      slot.querySelector(fileCls).onchange = async (e) => {
+        const file = e.target.files[0]; if (!file) return;
+        try { const url = await compressImageFile(file, 640, 0.78); imgIn.value = url; refresh(); showToast('Foto slot dikompres!'); }
+        catch (err) { showToast(err.message); }
+      };
+    });
+  };
+  bindMedia('[data-wcat-day]', '.wc-img', '.wc-svg', '.wc-file', '.wc-clear');
+  bindMedia('[data-wlunch-day]', '.wl-img', '.wl-svg', '.wl-file', '.wl-clear');
+
+    foot.innerHTML = `<button class="btn btn-outline btn-sm" type="button" id="adminLogoutBtn">Keluar</button><button class="btn btn-primary" type="button" id="saveWeeklyBtn">Simpan Jadwal Mingguan</button>`;
+  const wkLogout = document.getElementById('adminLogoutBtn');
+  if (wkLogout) {
+    wkLogout.onclick = async () => {
+      state.draftTheme = null;
+      if (isFirebaseConfigured() && state.firebaseAuth && state.firebaseAuth.currentUser) {
+        await state.firebaseMod.authMod.signOut(state.firebaseAuth);
+      }
+      state.currentUser = null;
+      state.lastAuthError = '';
+      clearOrdersState();
+      updateOwnerButtonLabel();
+      applyTheme();
+      showToast('Berhasil keluar dari Panel Pemilik.');
+      renderAdminPanel();
+    };
+  }
+    const saveWeeklyBtn = document.getElementById('saveWeeklyBtn');
+  saveWeeklyBtn.onclick = async () => {
+    saveWeeklyBtn.disabled = true;
+    try {
+      const catDays = [...body.querySelectorAll('[data-wcat-day]')].map((slot) => {
+        const key = slot.dataset.wcatDay;
+        const wk = WEEKDAY_KEYS.find((d) => d.key === key) || { key, label: key };
+        const status = slot.querySelector('[data-toggle-libur]').dataset.status === 'libur' ? 'libur' : 'open';
+        const items = slot.querySelector('.wc-items').value
+          .split('\n')
+          .map((s) => s.trim())
+          .filter(Boolean);
+        return {
+          key: wk.key,
+          label: wk.label,
+          status,
+          items,
+          svgType: sanitizeSvgType(slot.querySelector('.wc-svg').value),
+          imageUrl: slot.querySelector('.wc-img').value.trim()
+        };
+      });
+
+      const lunchDays = [...body.querySelectorAll('[data-wlunch-day]')].map((slot) => {
+        const key = slot.dataset.wlunchDay;
+        const wk = WEEKDAY_KEYS.find((d) => d.key === key) || { key, label: key };
+        const status = slot.querySelector('[data-toggle-libur]').dataset.status === 'libur' ? 'libur' : 'open';
+        return {
+          key: wk.key,
+          label: wk.label,
+          status,
+          menu: slot.querySelector('.wl-menu').value.trim(),
+          description: slot.querySelector('.wl-desc').value.trim(),
+          svgType: sanitizeSvgType(slot.querySelector('.wl-svg').value),
+          imageUrl: slot.querySelector('.wl-img').value.trim()
+        };
+      });
+
+      const badImg = [...catDays, ...lunchDays].find((d) => d.imageUrl && !safeUrl(d.imageUrl, true));
+      if (badImg) {
+        showToast(`URL foto pada hari ${badImg.label} tidak valid. Gunakan foto upload atau https://`);
+        return;
+      }
+
+      state.data.store.weeklySchedules = sanitizeWeeklySchedules({
+        catering: {
+          bannerEnabled: document.getElementById('wkCatBannerOn').checked,
+          bannerText: document.getElementById('wkCatBannerText').value.trim(),
+          portions: {
+            kecil: {
+              label: document.getElementById('wkCatKecilLabel').value.trim(),
+              price: Number(document.getElementById('wkCatKecilPrice').value)
+            },
+            sedang: {
+              label: document.getElementById('wkCatSedangLabel').value.trim(),
+              price: Number(document.getElementById('wkCatSedangPrice').value)
+            }
+          },
+          days: catDays
+        },
+        lunch: {
+          bannerEnabled: document.getElementById('wkLunchBannerOn').checked,
+          bannerText: document.getElementById('wkLunchBannerText').value.trim(),
+          price: Number(document.getElementById('wkLunchPrice').value),
+          days: lunchDays
+        }
+      });
+
+      await persistChanges('Jadwal mingguan & harga global disimpan!');
+      renderCateringView();
+      renderLunchView();
+      const lunchHint = document.getElementById('lunchTabPriceHint');
+      if (lunchHint) lunchHint.textContent = `Personal ${formatRupiah(state.data.store.weeklySchedules.lunch.price)}`;
+    } finally {
+      if (document.body.contains(saveWeeklyBtn)) saveWeeklyBtn.disabled = false;
+    }
+  };
+};
     // Boot
     loadInitialState();
     bindEvents();
@@ -6710,8 +8499,12 @@ service cloud.firestore {
     setInterval(() => {
       const openNow = isStoreOpenWIB();
       const openBadge = document.getElementById('openStatusBadge');
-      openBadge.className = 'status-dot ' + (openNow ? 'status-open' : 'status-closed');
-      openBadge.textContent = openNow ? 'Buka (WIB)' : 'Tutup (WIB)';
+      if (openBadge) {
+        openBadge.className = 'status-dot ' + (openNow ? 'status-open' : 'status-closed');
+        openBadge.textContent = openNow ? 'Buka (WIB)' : 'Tutup (WIB)';
+      }
+      renderCateringView();
+      renderLunchView();
     }, 60000);
   </script>
 </body>
