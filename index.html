@@ -65,7 +65,7 @@
       height: 100%;
       display: block;
     }
-    . > :not(.hero-ornament) {
+    .hero-card > :not(.hero-ornament) {
       position: relative;
       z-index: 1;
     }
@@ -235,6 +235,25 @@
     [data-theme="dark"] .menu-price { color: #F28B8B; }
     [data-theme="dark"] .stepper { border-color: #3A573E; }
     [data-theme="dark"] .stepper button:hover { background: #2D4430; }
+    [data-theme="dark"] { color-scheme: dark; }
+    [data-theme="dark"] .btn-soft,
+    [data-theme="dark"] .stepper button,
+    [data-theme="dark"] .radio-pill.active,
+    [data-theme="dark"] .cat-chip:hover,
+    [data-theme="dark"] .order-badge.selesai,
+    [data-theme="dark"] .review-badge.approved,
+    [data-theme="dark"] .shipping-pill.ok,
+    [data-theme="dark"] .order-received-icon,
+    [data-theme="dark"] .order-received-meta,
+    [data-theme="dark"] .kpi-value {
+      color: #9DE2AC;
+    }
+    [data-theme="dark"] .btn-soft:hover { background: #2D4430; color: #C5F0CD; }
+    [data-theme="dark"] .shipping-pill.ok { border-color: #38593E; }
+    [data-theme="dark"] .shipping-pill.warn { border-color: #69521E; color: #F7CF79; }
+    [data-theme="dark"] .shipping-pill.err { border-color: #6F3538; color: #F8A5A9; }
+    [data-theme="dark"] .order-received-icon { border-color: #38593E; }
+    [data-theme="dark"] .btn-danger-soft { color: #FBC7C9; border-color: #6F3538; }
 
     /* Grid pemilih tema di Panel Pemilik */
     .theme-grid {
@@ -336,7 +355,7 @@
       color: var(--ink);
       font-family: var(--font-sans);
       line-height: 1.5;
-      padding-bottom: 92px;
+      padding-bottom: calc(92px + env(safe-area-inset-bottom, 0px));
     }
     img { max-width: 100%; display: block; }
     button, input, textarea, select { font: inherit; color: inherit; }
@@ -936,7 +955,7 @@
       position: fixed;
       left: 14px;
       right: 14px;
-      bottom: 14px;
+      bottom: calc(14px + env(safe-area-inset-bottom, 0px));
       z-index: 45;
       max-width: 520px;
       margin: 0 auto;
@@ -952,8 +971,9 @@
       border: 1px solid rgba(255,255,255,0.14);
     }
     .floating-cart.show { display: flex; }
-    .fc-meta { font-size: 0.82rem; line-height: 1.25; }
-    .fc-meta strong { display: block; font-size: 0.96rem; }
+    .fc-meta { font-size: 0.82rem; line-height: 1.25; min-width: 0; overflow: hidden; }
+.fc-meta span, .fc-meta strong { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fc-meta strong { font-size: 0.96rem; }
     .fc-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
     .fc-detail-btn {
       background: rgba(255,255,255,0.14);
@@ -1614,58 +1634,6 @@
       color: var(--ink);
       font-weight: 600;
     }
-        /* ===== FLOATING BAR KERANJANG (MOBILE) ===== */
-    .floating-cart-bar {
-      position: fixed;
-      left: 14px;
-      right: 14px;
-      bottom: 14px;
-      z-index: 60;
-      background: var(--green-dark);
-      color: #FFFFFF;
-      border-radius: 16px;
-      padding: 12px 16px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.28);
-      transform: translateY(130%);
-      opacity: 0;
-      pointer-events: none;
-      transition: transform 0.25s ease, opacity 0.25s ease;
-    }
-    .floating-cart-bar.show {
-      transform: translateY(0);
-      opacity: 1;
-      pointer-events: auto;
-    }
-    .floating-cart-info {
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-      min-width: 0;
-    }
-    .floating-cart-count {
-      font-size: 0.78rem;
-      opacity: 0.9;
-    }
-    .floating-cart-total {
-      font-size: 1rem;
-      font-weight: 800;
-    }
-    .floating-cart-btn {
-      background: #FFFFFF;
-      color: var(--green-dark);
-      border: none;
-      border-radius: 999px;
-      padding: 8px 16px;
-      font-weight: 800;
-      font-size: 0.85rem;
-      cursor: pointer;
-      white-space: nowrap;
-      flex-shrink: 0;
-    }
     /* ===== ANIMASI SALJU TIPIS (KHUSUS TEMA NATAL) ===== */
     [data-theme="natal"] .hero-ornament::after {
       content: "";
@@ -1698,9 +1666,18 @@
       .menu-body {
         padding: 10px !important;
       }
-      .menu-title {
+      .menu-name {
         font-size: 0.9rem !important;
         line-height: 1.25;
+      }
+      .menu-foot {
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+      .stepper button {
+        width: 26px;
+        height: 26px;
+        font-size: 0.92rem;
       }
       .menu-desc {
         font-size: 0.74rem !important;
@@ -1763,6 +1740,62 @@
       line-height: 1.4;
       color: var(--ink-soft);
     }
+    .order-received-icon {
+  width: 60px;
+  height: 60px;
+  margin: 0 auto 12px;
+  border-radius: 50%;
+  background: var(--green-soft);
+  color: var(--green-dark);
+  border: 2px solid #B9D4BA;
+  font-size: 1.85rem;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.order-received-title {
+  margin: 0 0 6px;
+  font-family: var(--font-serif);
+  font-size: 1.25rem;
+  color: var(--ink);
+}
+.order-received-text {
+  margin: 0 0 10px;
+  font-size: 0.9rem;
+  color: var(--ink-muted);
+}
+.order-received-meta {
+  display: inline-block;
+  margin: 2px auto 4px;
+  padding: 5px 12px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-soft);
+  border: 1px solid var(--border-strong);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--green-dark);
+}
+.order-received-foot {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+}
+.order-received-primary {
+  width: 100%;
+  background: var(--green);
+  color: #FFFFFF;
+  min-height: 44px;
+  font-weight: 700;
+}
+.order-received-primary:hover {
+  background: var(--green-dark);
+}
+.order-received-resend {
+  width: 100%;
+  text-align: center;
+}
 
   </style>
 </head>
@@ -2151,15 +2184,6 @@
         </a>
       </div>
     </div>
-  </div>
-
-  <!-- Floating Bar Keranjang Bawah -->
-  <div id="floatingCartBar" class="floating-cart-bar" role="region" aria-label="Ringkasan Keranjang">
-    <div class="floating-cart-info">
-      <span id="floatingCartCount" class="floating-cart-count">0 Menu</span>
-      <span id="floatingCartTotal" class="floating-cart-total">Rp0</span>
-    </div>
-    <button type="button" id="floatingCartBtn" class="floating-cart-btn">Lihat Pesanan</button>
   </div>
   <script>
     /* =====================================================================
@@ -3684,7 +3708,10 @@
         btnEl.style.opacity = '0.65';
         const labelTarget = btnEl.querySelector('span') || btnEl;
         const origLabel = restoreLabel || labelTarget.textContent;
-        labelTarget.textContent = `Membuka WhatsApp (${payload ? payload.orderCode : ''})...`;
+                labelTarget.textContent =
+          btnEl.id === 'fcWaBtn'
+            ? 'Membuka WA...'
+            : `Membuka WhatsApp (${payload ? payload.orderCode : ''})...`;
         setTimeout(() => {
           if (document.body.contains(btnEl) && Date.now() >= state.checkoutCooldownUntil) {
             btnEl.style.opacity = '';
@@ -5035,11 +5062,11 @@
           state.data.store.heroSubtitle = safeText(document.getElementById('edHeroDesc').value.trim(), 400);
           state.data.store.address = safeText(document.getElementById('edAddress').value.trim(), 240);
           state.data.store.mapsUrl = rawMaps ? safeUrl(rawMaps) : '';
-          state.data.store.hoursLabel = document.getElementById('edHoursLabel').value.trim();
+          state.data.store.hoursLabel = safeText(document.getElementById('edHoursLabel').value.trim(), 100);
           state.data.store.openTime = document.getElementById('edOpenTime').value || '07:00';
           state.data.store.closeTime = document.getElementById('edCloseTime').value || '18:00';
           state.data.store.openDays = [...body.querySelectorAll('.open-day-cb:checked')].map((cb) => Number(cb.value));
-          state.data.store.deliveryNote = document.getElementById('edDeliveryNote').value.trim();
+          state.data.store.deliveryNote = safeText(document.getElementById('edDeliveryNote').value.trim(), 500);
           state.data.store.contacts = newContacts;
           const rawLat = Number(document.getElementById('edShipLat').value);
           const rawLng = Number(document.getElementById('edShipLng').value);
@@ -5147,7 +5174,8 @@
             };
           });
         };
-        const collectTesti = () => [...tWrap.querySelectorAll('[data-tidx]')].map((row) => ({
+        const collectTesti = () => [...tWrap.querySelectorAll('[data-tidx]')].map((row, idx) => ({
+          id: 't-' + (idx + 1),
           author: row.querySelector('.t-author').value.trim(),
           quote: row.querySelector('.t-quote').value.trim()
         })).filter((t) => t.quote);
@@ -5183,7 +5211,104 @@
           .map((e) => `'${String(e || '').trim().toLowerCase().replace(/[^a-z0-9@._+\-]/g, '')}'`)
           .filter((e) => e.length > 2)
           .join(', ') || `'GANTI_DENGAN_EMAIL_PEMILIK@gmail.com'`;
-        const rulesText = `rules_version = '2';\nservice cloud.firestore {\n  match /databases/{database}/documents {\n    function isOwner() {\n      return request.auth != null\n        && request.auth.token.email_verified == true\n        && request.auth.token.email is string\n        && request.auth.token.email.lower() in [${allowListRules}];\n    }\n    function validCatalog() {\n      let d = request.resource.data;\n      return d.keys().hasOnly(['store', 'menus', 'updatedAt', 'updatedBy'])\n        && d.keys().hasAll(['store', 'menus', 'updatedAt', 'updatedBy'])\n        && d.store is map\n        && d.menus is list\n        && d.menus.size() <= 200\n        && d.updatedAt is string\n        && d.updatedBy is string\n        && d.updatedBy.lower() == request.auth.token.email.lower();\n    }\n    function validOrderCreate(orderId) {\n      let d = request.resource.data;\n      return orderId.matches('^DBL-[0-9]{6}-[A-Z0-9]{4}$')\n        && d.keys().hasOnly(['orderCode', 'items', 'subtotal', 'total', 'orderType', 'note', 'status', 'createdAt'])\n        && d.keys().hasAll(['orderCode', 'items', 'subtotal', 'total', 'orderType', 'note', 'status', 'createdAt'])\n        && d.orderCode is string\n        && d.orderCode == orderId\n        && d.items is list\n        && d.items.size() >= 1\n        && d.items.size() <= 50\n        && d.subtotal is number\n        && d.subtotal >= 0\n        && d.subtotal <= 100000000\n        && d.total is number\n        && d.total >= 0\n        && d.total <= 100000000\n        && d.total == d.subtotal\n        && d.orderType is string\n        && d.orderType in ['Jasa Antar Makanan', 'Ambil di Depot']\n        && d.note is string\n        && d.note.size() <= 300\n        && d.status == 'pending'\n        && d.createdAt == request.time;\n    }\n    function validOrderUpdate() {\n      let d = request.resource.data;\n      return d.diff(resource.data).affectedKeys().hasOnly(['status', 'updatedAt', 'updatedBy'])\n        && d.status in ['pending', 'selesai', 'batal']\n        && d.updatedAt == request.time\n        && d.updatedBy is string\n        && d.updatedBy.lower() == request.auth.token.email.lower();\n    }\n    match /catalog/main {\n      allow read: if true;\n      allow write: if isOwner() && validCatalog();\n    }\n    match /orders/{orderId} {\n      allow read, delete: if isOwner();\n      allow create: if validOrderCreate(orderId);\n      allow update: if isOwner() && validOrderUpdate();\n    }\n    match /{document=**} {\n      allow read, write: if false;\n    }\n  }\n}`;
+        const rulesText = `rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isOwner() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && request.auth.token.email is string
+        && request.auth.token.email.lower() in [${allowListRules}];
+    }
+    function validCatalog() {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['store', 'menus', 'updatedAt', 'updatedBy'])
+        && d.keys().hasAll(['store', 'menus', 'updatedAt', 'updatedBy'])
+        && d.store is map
+        && d.menus is list
+        && d.menus.size() <= 200
+        && d.updatedAt is string
+        && d.updatedBy is string
+        && d.updatedBy.lower() == request.auth.token.email.lower();
+    }
+    function validOrderCreate(orderId) {
+      let d = request.resource.data;
+      return orderId.matches('^DBL-[0-9]{6}-[A-Z0-9]{4}$')
+        && d.keys().hasOnly(['orderCode', 'items', 'subtotal', 'total', 'orderType', 'note', 'status', 'createdAt'])
+        && d.keys().hasAll(['orderCode', 'items', 'subtotal', 'total', 'orderType', 'note', 'status', 'createdAt'])
+        && d.orderCode is string
+        && d.orderCode == orderId
+        && d.items is list
+        && d.items.size() >= 1
+        && d.items.size() <= 50
+        && d.subtotal is number
+        && d.subtotal >= 0
+        && d.subtotal <= 100000000
+        && d.total is number
+        && d.total >= 0
+        && d.total <= 100000000
+        && d.total == d.subtotal
+        && d.orderType is string
+        && d.orderType in ['Jasa Antar Makanan', 'Ambil di Depot']
+        && d.note is string
+        && d.note.size() <= 300
+        && d.status == 'pending'
+        && d.createdAt == request.time;
+    }
+    function validOrderUpdate() {
+      let d = request.resource.data;
+      return d.diff(resource.data).affectedKeys().hasOnly(['status', 'updatedAt', 'updatedBy'])
+        && d.status in ['pending', 'selesai', 'batal']
+        && d.updatedAt == request.time
+        && d.updatedBy is string
+        && d.updatedBy.lower() == request.auth.token.email.lower();
+    }
+    function validReviewCreate() {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['author', 'rating', 'menuName', 'comment', 'status', 'createdAt'])
+        && d.keys().hasAll(['author', 'rating', 'menuName', 'comment', 'status', 'createdAt'])
+        && d.author is string
+        && d.author.size() >= 2
+        && d.author.size() <= 60
+        && d.rating is int
+        && d.rating >= 1
+        && d.rating <= 5
+        && d.menuName is string
+        && d.menuName.size() <= 80
+        && d.comment is string
+        && d.comment.size() >= 3
+        && d.comment.size() <= 500
+        && d.status == 'pending'
+        && d.createdAt == request.time;
+    }
+    function validReviewUpdate() {
+      let d = request.resource.data;
+      return d.diff(resource.data).affectedKeys().hasOnly(['status', 'updatedAt', 'updatedBy'])
+        && d.status in ['pending', 'approved', 'hidden']
+        && d.updatedAt == request.time
+        && d.updatedBy is string
+        && d.updatedBy.lower() == request.auth.token.email.lower();
+    }
+    match /catalog/main {
+      allow read: if true;
+      allow write: if isOwner() && validCatalog();
+    }
+    match /orders/{orderId} {
+      allow read, delete: if isOwner();
+      allow create: if validOrderCreate(orderId);
+      allow update: if isOwner() && validOrderUpdate();
+    }
+    match /reviews/{reviewId} {
+      allow read: if resource.data.status == 'approved' || isOwner();
+      allow create: if validReviewCreate();
+      allow update: if isOwner() && validReviewUpdate();
+      allow delete: if isOwner();
+    }
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}`;
         body.innerHTML = verifyBanner + `
           <div class="alert-box alert-info">
             <strong>Status Data Saat Ini:</strong> sumber aktif <code>${escapeHtml(state.syncSource)}</code> · ${navigator.onLine ? 'Online' : 'Offline'}.
@@ -5716,8 +5841,11 @@
           openModal('adminOverlay');
         }
         if (e.key === 'Escape') {
-          const topOpen = ['orderAccOverlay', 'menuEditOverlay', 'reviewOverlay', 'detailOverlay', 'cartOverlay', 'adminOverlay']
-            .find((id) => document.getElementById(id).classList.contains('open'));
+                    const topOpen = ['orderReceivedOverlay', 'orderAccOverlay', 'menuEditOverlay', 'reviewOverlay', 'detailOverlay', 'cartOverlay', 'adminOverlay']
+            .find((id) => {
+              const el = document.getElementById(id);
+              return el && el.classList.contains('open');
+            });
           if (topOpen) document.getElementById(topOpen).classList.remove('open');
         }
       });
@@ -6020,10 +6148,7 @@
       }
     };
 
-    bindReviewEvents();
-    loadPublicReviews();
-    
-        /* =====================================================================
+    /* =====================================================================
      * SISTEM 9 TEMA MUSIMAN & TAMPILAN (KHUSUS PEMILIK / ADMIN)
      * ===================================================================== */
     const THEME_LIST = [
@@ -6350,259 +6475,238 @@
         }, 0);
       }
     });
-    /* =====================================================================
-     * FLOATING BAR KERANJANG (MOBILE)
-     * ===================================================================== */
-    function updateFloatingCartBar() {
-      const bar = document.getElementById('floatingCartBar');
-      const countEl = document.getElementById('floatingCartCount');
-      const totalEl = document.getElementById('floatingCartTotal');
-      if (!bar || !countEl || !totalEl) return;
-
-      const cartEntries = Object.entries(state.cart || {}).filter(([, qty]) => qty > 0);
-      let totalQty = 0;
-      let totalPrice = 0;
-      const menus = (state.data && Array.isArray(state.data.menus)) ? state.data.menus : [];
-      const menuMap = new Map(menus.map((m) => [m.id, m]));
-
-      for (const [id, qty] of cartEntries) {
-        const m = menuMap.get(id);
-        if (!m) continue;
-        totalQty += qty;
-        totalPrice += (Number(m.price) || 0) * qty;
-      }
-
-      if (totalQty > 0) {
-        const prefix = (state.data && state.data.store && state.data.store.currencyPrefix) || 'Rp';
-                countEl.textContent = `${totalQty} item dipilih`;
-        totalEl.textContent = `${prefix}${totalPrice.toLocaleString('id-ID')}`;
-        bar.classList.add('show');
-      } else {
-        bar.classList.remove('show');
-      }
-    }
-
-    (function bindFloatingCartBar() {
-      const btn = document.getElementById('floatingCartBtn');
-      if (btn) {
-        btn.addEventListener('click', () => {
-          const topCartBtn = document.getElementById('openCartBtn') || document.querySelector('[data-open="cartOverlay"]');
-          if (topCartBtn) {
-            topCartBtn.click();
-          } else {
-            const ov = document.getElementById('cartOverlay');
-            if (ov) ov.classList.add('open');
-          }
-        });
-      }
-      document.addEventListener('click', () => setTimeout(updateFloatingCartBar, 30));
-    })();
         /* =====================================================================
      * POP-UP PESANAN DITERIMA & BERSIHKAN KERANJANG (SETELAH DARI WA)
      * ===================================================================== */
     (function setupWaOrderReturn() {
-      var PENDING_KEY = 'dbl_pending_wa_order_v1';
+  var PENDING_KEY = 'dbl_pending_wa_order_v1';
 
-      function readPending() {
-        try {
-          var raw = localStorage.getItem(PENDING_KEY);
-          return raw ? JSON.parse(raw) : null;
-        } catch (e) {
-          return null;
-        }
+  function readPending() {
+    try {
+      var raw = localStorage.getItem(PENDING_KEY);
+      return raw ? JSON.parse(raw) : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function savePending(obj) {
+    try {
+      localStorage.setItem(PENDING_KEY, JSON.stringify(obj));
+    } catch (e) {}
+  }
+
+  function clearPending() {
+    try {
+      localStorage.removeItem(PENDING_KEY);
+    } catch (e) {}
+  }
+
+  function extractOrderCode(text) {
+    if (!text) return '';
+    var decoded = String(text);
+    try { decoded = decodeURIComponent(decoded); } catch (e) {}
+    var m = decoded.match(/DBL-[A-Z0-9-]+/i);
+    return m ? m[0].toUpperCase() : '';
+  }
+
+  function hasCartItems() {
+    if (typeof state === 'undefined' || !state || !state.cart) return false;
+    if (Array.isArray(state.cart)) {
+      return state.cart.some(function (entry) {
+        return entry && Number(entry.qty) > 0;
+      });
+    }
+    var keys = Object.keys(state.cart);
+    for (var i = 0; i < keys.length; i++) {
+      if (Number(state.cart[keys[i]]) > 0) return true;
+    }
+    return false;
+  }
+
+  function isWaUrl(url) {
+    var s = String(url || '').trim().toLowerCase();
+    return s.indexOf('https://wa.me/') === 0 ||
+           s.indexOf('https://api.whatsapp.com/send') === 0 ||
+           s.indexOf('whatsapp://send') === 0;
+  }
+
+  function markPending(url, extraText) {
+    if (!hasCartItems()) return;
+    if (typeof state !== 'undefined' && state.checkoutCooldownUntil && Date.now() < state.checkoutCooldownUntil) {
+      return;
+    }
+    var prev = readPending();
+    var previewEl = document.getElementById('cartOverlay');
+    var code = extractOrderCode(url) ||
+               extractOrderCode(extraText) ||
+               (typeof state !== 'undefined' && state.currentOrderCode ? state.currentOrderCode : '') ||
+               extractOrderCode(previewEl ? previewEl.textContent : '') ||
+               (prev && prev.code ? prev.code : '');
+    savePending({
+      ts: Date.now(),
+      leftAt: 0,
+      url: url || (prev && prev.url ? prev.url : ''),
+      code: code
+    });
+  }
+
+  function clearCartNow() {
+    if (typeof state !== 'undefined' && state) {
+      state.cart = [];
+      if ('currentOrderCode' in state) state.currentOrderCode = '';
+      if ('lastCartSignature' in state) state.lastCartSignature = '';
+      state.checkoutCooldownUntil = 0;
+    }
+    var heroWaBtn = document.getElementById('heroWaBtn');
+    if (heroWaBtn) heroWaBtn.style.opacity = '';
+    var fcWaBtn = document.getElementById('fcWaBtn');
+    if (fcWaBtn) {
+      fcWaBtn.style.opacity = '';
+      fcWaBtn.textContent = '💬 Pesan WA';
+    }
+    if (typeof saveCart === 'function') saveCart();
+
+    var cartOv = document.getElementById('cartOverlay');
+    if (cartOv) cartOv.classList.remove('open');
+
+    if (typeof renderAll === 'function') renderAll();
+  }
+
+  function showOrderReceivedPopup(order) {
+    var ov = document.getElementById('orderReceivedOverlay');
+    if (!ov) return;
+
+    var metaEl = document.getElementById('orderReceivedMeta');
+    if (metaEl) {
+      if (order && order.code) {
+        metaEl.textContent = 'Kode Pesanan: ' + order.code;
+        metaEl.style.display = 'inline-block';
+      } else {
+        metaEl.style.display = 'none';
       }
+    }
 
-      function savePending(obj) {
-        try {
-          localStorage.setItem(PENDING_KEY, JSON.stringify(obj));
-        } catch (e) {}
+    var resendBtn = document.getElementById('orderReceivedResendBtn');
+    if (resendBtn) {
+      if (order && order.url && isWaUrl(order.url)) {
+        resendBtn.href = order.url;
+        resendBtn.style.display = 'block';
+      } else {
+        resendBtn.removeAttribute('href');
+        resendBtn.style.display = 'none';
       }
+    }
 
-      function clearPending() {
-        try {
-          localStorage.removeItem(PENDING_KEY);
-        } catch (e) {}
-      }
+    ov.classList.add('open');
+  }
 
-      function extractOrderCode(text) {
-        if (!text) return '';
-        var decoded = String(text);
-        try { decoded = decodeURIComponent(decoded); } catch (e) {}
-        var m = decoded.match(/DBL-[A-Z0-9-]+/i);
-        return m ? m[0].toUpperCase() : '';
-      }
+  function markLeftIfPending() {
+    var pending = readPending();
+    if (!pending || pending.leftAt) return;
+    if (Date.now() - pending.ts < 60000) {
+      pending.leftAt = Date.now();
+      savePending(pending);
+    }
+  }
 
-      function hasCartItems() {
-        if (typeof state === 'undefined' || !state || !state.cart) return false;
-        var keys = Object.keys(state.cart);
-        for (var i = 0; i < keys.length; i++) {
-          if (Number(state.cart[keys[i]]) > 0) return true;
-        }
-        return false;
-      }
+  function checkReturnedFromWa() {
+    var pending = readPending();
+    if (!pending || !pending.leftAt) return;
+    var now = Date.now();
+    if (now - pending.ts > 600000) {
+      clearPending();
+      return;
+    }
+    if (now - pending.leftAt < 400) return;
 
-      function isWaUrl(url) {
-        var s = String(url || '').toLowerCase();
-        return s.indexOf('wa.me/') !== -1 ||
-               s.indexOf('api.whatsapp.com/send') !== -1 ||
-               s.indexOf('whatsapp://send') !== -1;
-      }
+    clearPending();
+    clearCartNow();
+    showOrderReceivedPopup(pending);
+  }
 
-      function markPending(url, extraText) {
-        if (!hasCartItems()) return;
+  // Tangkap klik tombol/link kirim pesanan ke WA
+  document.addEventListener('click', function (e) {
+    var target = e.target;
+    if (!target || !target.closest) return;
+    if (target.closest('#orderReceivedOverlay')) return;
+
+    var el = target.closest('a, button');
+    if (!el) return;
+
+    var href = el.tagName === 'A' ? (el.getAttribute('href') || '') : '';
+    var label = (el.textContent || '').trim().toLowerCase();
+
+    var isKnownWaBtn =
+      el.id === 'sendWaOrderBtn' ||
+      el.id === 'fcWaBtn' ||
+      el.id === 'heroWaBtn' ||
+      el.hasAttribute('data-wa-num');
+
+    var isOrderWaClick =
+      isKnownWaBtn ||
+      (isWaUrl(href) && (!!el.closest('#cartOverlay') || !!extractOrderCode(href))) ||
+      label.indexOf('kirim pesanan via whatsapp') !== -1 ||
+      label.indexOf('pesan wa') !== -1 ||
+      label.indexOf('membuka wa') !== -1;
+
+    if (isOrderWaClick) {
+      markPending(isWaUrl(href) ? href : '', el.textContent || '');
+    }
+  }, true);
+
+  // Cadangan untuk window.open(...)
+  if (typeof window.open === 'function') {
+    var originalWindowOpen = window.open;
+    window.open = function (url) {
+      var s = String(url || '');
+      if (isWaUrl(s)) {
         var prev = readPending();
-        var previewEl = document.getElementById('cartOverlay');
-        var code = extractOrderCode(url) ||
-                   extractOrderCode(extraText) ||
-                   extractOrderCode(previewEl ? previewEl.textContent : '') ||
-                   (prev && prev.code ? prev.code : '');
-        savePending({
-          ts: Date.now(),
-          leftAt: 0,
-          url: url || (prev && prev.url ? prev.url : ''),
-          code: code
-        });
-      }
-
-      function clearCartNow() {
-        if (typeof state !== 'undefined' && state) {
-          state.cart = {};
-        }
-        if (typeof saveCart === 'function') saveCart();
-        else if (typeof persistCart === 'function') persistCart();
-        else if (typeof saveState === 'function') saveState();
-
-        var cartOv = document.getElementById('cartOverlay');
-        if (cartOv) cartOv.classList.remove('open');
-
-        if (typeof renderAll === 'function') renderAll();
-        if (typeof updateFloatingCartBar === 'function') updateFloatingCartBar();
-      }
-
-      function showOrderReceivedPopup(order) {
-        var ov = document.getElementById('orderReceivedOverlay');
-        if (!ov) return;
-
-        var metaEl = document.getElementById('orderReceivedMeta');
-        if (metaEl) {
-          if (order && order.code) {
-            metaEl.textContent = 'Kode Pesanan: ' + order.code;
-            metaEl.style.display = 'block';
-          } else {
-            metaEl.style.display = 'none';
-          }
-        }
-
-        var resendBtn = document.getElementById('orderReceivedResendBtn');
-        if (resendBtn) {
-          if (order && order.url) {
-            resendBtn.href = order.url;
-            resendBtn.style.display = 'block';
-          } else {
-            resendBtn.style.display = 'none';
-          }
-        }
-
-        ov.classList.add('open');
-      }
-
-      function markLeftIfPending() {
-        var pending = readPending();
-        if (!pending || pending.leftAt) return;
-        if (Date.now() - pending.ts < 60000) {
-          pending.leftAt = Date.now();
-          savePending(pending);
+        var hasFreshClick = prev && (Date.now() - prev.ts < 15000);
+        if (hasFreshClick || extractOrderCode(s)) {
+          markPending(s, '');
         }
       }
+      return originalWindowOpen.apply(this, arguments);
+    };
+  }
 
-      function checkReturnedFromWa() {
-        var pending = readPending();
-        if (!pending || !pending.leftAt) return;
-        var now = Date.now();
-        if (now - pending.ts > 600000) {
-          clearPending();
-          return;
-        }
-        if (now - pending.leftAt < 500) return;
+  // Deteksi keluar ke WA lalu kembali ke browser
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) {
+      markLeftIfPending();
+    } else {
+      checkReturnedFromWa();
+    }
+  });
+  window.addEventListener('blur', markLeftIfPending);
+  window.addEventListener('pagehide', markLeftIfPending);
+  window.addEventListener('pageshow', checkReturnedFromWa);
+  window.addEventListener('focus', checkReturnedFromWa);
 
-        clearPending();
-        clearCartNow();
-        showOrderReceivedPopup(pending);
-      }
+  // Tutup pop-up saat tombol tutup / area luar diklik
+  document.addEventListener('click', function (e) {
+    var ov = document.getElementById('orderReceivedOverlay');
+    if (!ov || !ov.classList.contains('open')) return;
+    if (e.target === ov || (e.target.closest && e.target.closest('[data-close="orderReceivedOverlay"]'))) {
+      ov.classList.remove('open');
+    }
+  });
 
-      // Tangkap klik tombol/link kirim pesanan ke WA
-      document.addEventListener('click', function (e) {
-        var target = e.target;
-        if (!target || !target.closest) return;
-        if (target.closest('#orderReceivedOverlay')) return;
-
-        var el = target.closest('a, button');
-        if (!el) return;
-
-        var href = el.tagName === 'A' ? (el.getAttribute('href') || '') : '';
-        var label = (el.textContent || '').trim().toLowerCase();
-
-        var isOrderWaClick =
-          (isWaUrl(href) && (!!el.closest('#cartOverlay') || !!extractOrderCode(href))) ||
-          label.indexOf('kirim pesanan via whatsapp') !== -1 ||
-          label === 'pesan wa' ||
-          label.indexOf('membuka whatsapp') !== -1;
-
-        if (isOrderWaClick) {
-          markPending(isWaUrl(href) ? href : '', el.textContent || '');
-        }
-      }, true);
-
-      // Tangkap URL WA yang dibuka lewat window.open(...)
-      if (typeof window.open === 'function') {
-        var originalWindowOpen = window.open;
-        window.open = function (url) {
-          var s = String(url || '');
-          if (isWaUrl(s)) {
-            var prev = readPending();
-            var hasFreshClick = prev && (Date.now() - prev.ts < 15000);
-            if (hasFreshClick || extractOrderCode(s)) {
-              markPending(s, '');
-            }
-          }
-          return originalWindowOpen.apply(this, arguments);
-        };
-      }
-
-      // Deteksi keluar ke WA lalu kembali ke Chrome
-      document.addEventListener('visibilitychange', function () {
-        if (document.hidden) {
-          markLeftIfPending();
-        } else {
-          checkReturnedFromWa();
-        }
-      });
-      window.addEventListener('pagehide', markLeftIfPending);
-      window.addEventListener('pageshow', checkReturnedFromWa);
-      window.addEventListener('focus', checkReturnedFromWa);
-
-      // Tutup pop-up saat tombol tutup / area luar diklik
-      document.addEventListener('click', function (e) {
-        var ov = document.getElementById('orderReceivedOverlay');
-        if (!ov || !ov.classList.contains('open')) return;
-        if (e.target === ov || (e.target.closest && e.target.closest('[data-close="orderReceivedOverlay"]'))) {
-          ov.classList.remove('open');
-        }
-      });
-
-      // Cadangan jika halaman sempat reload otomatis saat kembali dari WA
-      window.addEventListener('load', function () {
-        setTimeout(checkReturnedFromWa, 300);
-      });
-    })();
-
+  // Cadangan jika halaman sempat reload otomatis saat kembali dari WA
+  window.addEventListener('load', function () {
+    setTimeout(checkReturnedFromWa, 300);
+  });
+})();
 
     // Boot
     loadInitialState();
     bindEvents();
+    bindReviewEvents();
     renderAll();
     registerServiceWorker();
     initFirebaseIfConfigured();
+    loadPublicReviews();
     setInterval(() => {
       const openNow = isStoreOpenWIB();
       const openBadge = document.getElementById('openStatusBadge');
