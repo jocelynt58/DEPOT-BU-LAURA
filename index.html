@@ -1614,6 +1614,156 @@
       color: var(--ink);
       font-weight: 600;
     }
+        /* ===== FLOATING BAR KERANJANG (MOBILE) ===== */
+    .floating-cart-bar {
+      position: fixed;
+      left: 14px;
+      right: 14px;
+      bottom: 14px;
+      z-index: 60;
+      background: var(--green-dark);
+      color: #FFFFFF;
+      border-radius: 16px;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.28);
+      transform: translateY(130%);
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.25s ease, opacity 0.25s ease;
+    }
+    .floating-cart-bar.show {
+      transform: translateY(0);
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .floating-cart-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+    .floating-cart-count {
+      font-size: 0.78rem;
+      opacity: 0.9;
+    }
+    .floating-cart-total {
+      font-size: 1rem;
+      font-weight: 800;
+    }
+    .floating-cart-btn {
+      background: #FFFFFF;
+      color: var(--green-dark);
+      border: none;
+      border-radius: 999px;
+      padding: 8px 16px;
+      font-weight: 800;
+      font-size: 0.85rem;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    /* ===== ANIMASI SALJU TIPIS (KHUSUS TEMA NATAL) ===== */
+    [data-theme="natal"] .hero-ornament::after {
+      content: "";
+      position: absolute;
+      inset: -100% 0 0 0;
+      background-image:
+        radial-gradient(2px 2px at 15% 20%, rgba(255,255,255,0.75) 50%, transparent 100%),
+        radial-gradient(3px 3px at 40% 60%, rgba(255,255,255,0.55) 50%, transparent 100%),
+        radial-gradient(2px 2px at 70% 30%, rgba(255,255,255,0.7) 50%, transparent 100%),
+        radial-gradient(2.5px 2.5px at 88% 80%, rgba(255,255,255,0.6) 50%, transparent 100%),
+        radial-gradient(2px 2px at 30% 85%, rgba(255,255,255,0.65) 50%, transparent 100%);
+      background-size: 100% 50%;
+      animation: heroSnowFall 14s linear infinite;
+      pointer-events: none;
+    }
+    @keyframes heroSnowFall {
+      from { transform: translateY(0); }
+      to { transform: translateY(50%); }
+    }
+
+    /* ===== GRID 2 KOLOM DI LAYAR HP ===== */
+    @media (max-width: 600px) {
+      .menu-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 10px !important;
+      }
+      .menu-card {
+        border-radius: 14px;
+      }
+      .menu-body {
+        padding: 10px !important;
+      }
+      .menu-title {
+        font-size: 0.9rem !important;
+        line-height: 1.25;
+      }
+      .menu-desc {
+        font-size: 0.74rem !important;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+      }
+      .menu-price {
+        font-size: 0.88rem !important;
+      }
+      .menu-foot .btn {
+        padding: 6px 10px !important;
+        font-size: 0.76rem !important;
+      }
+    }
+    .order-steps {
+      list-style: none;
+      counter-reset: step;
+      margin: 12px 0;
+      padding: 12px 14px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .order-steps li {
+      counter-increment: step;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 0.85rem;
+      line-height: 1.45;
+      color: var(--ink-muted);
+    }
+    .order-steps li::before {
+      content: counter(step);
+      flex-shrink: 0;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--green);
+      color: #FFFFFF;
+      font-size: 0.75rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 1px;
+    }
+    .order-steps strong {
+      color: var(--ink);
+    }
+    .order-received-note {
+      margin: 8px 0 0;
+      font-size: 0.8rem;
+      line-height: 1.4;
+      color: var(--ink-soft);
+    }
+
   </style>
 </head>
 <body>
@@ -1968,7 +2118,49 @@
   </div>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  
+    <!-- Pop-up Pesanan Diterima (Setelah Kirim ke WA) -->
+  <div id="orderReceivedOverlay" class="overlay popup-center top-layer" role="dialog" aria-modal="true" aria-labelledby="orderReceivedTitle">
+    <div class="modal" style="max-width: 400px; text-align: center;">
+      <div class="modal-head" style="justify-content: flex-end; border-bottom: none; padding-bottom: 0;">
+        <button class="btn btn-outline btn-icon" type="button" data-close="orderReceivedOverlay" aria-label="Tutup">×</button>
+      </div>
+      <div class="modal-body" style="padding-top: 4px;">
+        <div class="order-received-icon">✓</div>
+        <h2 id="orderReceivedTitle" class="order-received-title">Pesananmu Sudah Diterima!</h2>
+        <p class="order-received-text">
+          Terima kasih sudah memesan di <strong>Depot Bu Laura</strong>.
+        </p>
 
+        <div id="orderReceivedMeta" class="order-received-meta" style="display: none;"></div>
+
+        <ol class="order-steps">
+          <li><span><strong>Tunggu chat dari admin</strong> — Kami segera konfirmasi pesanan &amp; total bayar lewat WhatsApp.</span></li>
+          <li><span><strong>Pesanan dibuat</strong> — Makanan langsung disiapkan setelah terkonfirmasi.</span></li>
+          <li><span><strong>Siap diantar / diambil</strong> — Info lengkap kami kirim lewat WA.</span></li>
+        </ol>
+
+        <p class="order-received-note">
+          Jika tadi belum sempat tekan <strong>Kirim</strong> di WhatsApp, pakai tombol di bawah ya.
+        </p>
+      </div>
+      <div class="modal-foot order-received-foot">
+        <button type="button" class="btn order-received-primary" data-close="orderReceivedOverlay">Oke, Kembali ke Menu</button>
+        <a id="orderReceivedResendBtn" class="btn btn-outline order-received-resend" href="#" target="_blank" rel="noopener noreferrer" style="display: none;">
+          Belum Terkirim? Kirim Ulang ke WA
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Floating Bar Keranjang Bawah -->
+  <div id="floatingCartBar" class="floating-cart-bar" role="region" aria-label="Ringkasan Keranjang">
+    <div class="floating-cart-info">
+      <span id="floatingCartCount" class="floating-cart-count">0 Menu</span>
+      <span id="floatingCartTotal" class="floating-cart-total">Rp0</span>
+    </div>
+    <button type="button" id="floatingCartBtn" class="floating-cart-btn">Lihat Pesanan</button>
+  </div>
   <script>
     /* =====================================================================
      * KONFIGURASI FIREBASE (OPSIONAL — UNTUK EDIT REAL-TIME DARI HP)
@@ -6158,7 +6350,53 @@
         }, 0);
       }
     });
+    /* =====================================================================
+     * FLOATING BAR KERANJANG (MOBILE)
+     * ===================================================================== */
+    function updateFloatingCartBar() {
+      const bar = document.getElementById('floatingCartBar');
+      const countEl = document.getElementById('floatingCartCount');
+      const totalEl = document.getElementById('floatingCartTotal');
+      if (!bar || !countEl || !totalEl) return;
 
+      const cartEntries = Object.entries(state.cart || {}).filter(([, qty]) => qty > 0);
+      let totalQty = 0;
+      let totalPrice = 0;
+      const menus = (state.data && Array.isArray(state.data.menus)) ? state.data.menus : [];
+      const menuMap = new Map(menus.map((m) => [m.id, m]));
+
+      for (const [id, qty] of cartEntries) {
+        const m = menuMap.get(id);
+        if (!m) continue;
+        totalQty += qty;
+        totalPrice += (Number(m.price) || 0) * qty;
+      }
+
+      if (totalQty > 0) {
+        const prefix = (state.data && state.data.store && state.data.store.currencyPrefix) || 'Rp';
+                countEl.textContent = `${totalQty} item dipilih`;
+        totalEl.textContent = `${prefix}${totalPrice.toLocaleString('id-ID')}`;
+        bar.classList.add('show');
+      } else {
+        bar.classList.remove('show');
+      }
+    }
+
+    (function bindFloatingCartBar() {
+      const btn = document.getElementById('floatingCartBtn');
+      if (btn) {
+        btn.addEventListener('click', () => {
+          const topCartBtn = document.getElementById('openCartBtn') || document.querySelector('[data-open="cartOverlay"]');
+          if (topCartBtn) {
+            topCartBtn.click();
+          } else {
+            const ov = document.getElementById('cartOverlay');
+            if (ov) ov.classList.add('open');
+          }
+        });
+      }
+      document.addEventListener('click', () => setTimeout(updateFloatingCartBar, 30));
+    })();
 
     // Boot
     loadInitialState();
