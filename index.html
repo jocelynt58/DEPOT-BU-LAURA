@@ -10402,16 +10402,14 @@ renderAdminPanel = function () {
       overlay.setAttribute('aria-hidden', 'false');
       document.body.classList.add('welcome-lock');
 
-      try {
-        sessionStorage.setItem(SESSION_KEY, '1');
-      } catch (_) {}
-
-      function closeWelcomePopup(targetMode) {
-        if (isClosing || !overlay.classList.contains('open')) return;
-        isClosing = true;
-        overlay.classList.add('closing');
-        document.body.classList.remove('welcome-lock');
-
+          function closeWelcomePopup(targetMode) {
+    if (isClosing || !overlay.classList.contains('open')) return;
+    isClosing = true;
+    try {
+      sessionStorage.setItem(SESSION_KEY, '1');
+    } catch (_) {}
+    overlay.classList.add('closing');
+    document.body.classList.remove('welcome-lock');
         window.setTimeout(() => {
           overlay.classList.remove('open', 'closing');
           overlay.setAttribute('aria-hidden', 'true');
@@ -10420,8 +10418,6 @@ renderAdminPanel = function () {
           if (targetMode && typeof renderModeVisibility === 'function') {
             state.menuMode = targetMode;
             renderModeVisibility();
-            const targetSection = document.getElementById('daftar-menu');
-            if (targetSection) targetSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
           }
         }, 200);
       }
