@@ -368,7 +368,7 @@
     }
     .review-badge.pending { background: #FEF3C7; color: #92400E; }
     .review-badge.approved { background: var(--green-soft); color: var(--green-dark); }
-    .review-badge.hidden { background: var(--red-soft); color: var(--red-dark); }
+    .review-badge.is-hidden { background: var(--red-soft); color: var(--red-dark); }
 
 
     *, *::before, *::after { box-sizing: border-box; }
@@ -1861,7 +1861,7 @@
 }
 .lunch-row:last-child { border-bottom: none; }
 .lunch-row.is-today { background: #F4F9F3; box-shadow: inset 4px 0 0 var(--green); }
-.lunch-row.is-libur { background: #F4F1ED; color: var(--ink-soft); }
+.lunch-row:not(.is-libur{ background: #F4F1ED; color: var(--ink-soft); }
 @media (min-width: 780px) {
   .lunch-row { grid-template-columns: 112px 72px 1fr 110px 220px; grid-template-areas: "day thumb info price actions"; padding: 12px 16px; }
 }
@@ -3980,6 +3980,248 @@ body.welcome-lock {
     animation: none !important;
   }
 }
+/* =========================================================
+   PATCH RAPI: TAB MODE, HIGHLIGHT PUDING & HARGA MAKAN SIANG
+   ========================================================= */
+
+/* 1. Header & Tab Jenis Pesanan lebih jelas */
+.mode-tabs-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 7px;
+  padding: 0 2px;
+}
+.mode-tabs-label {
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: var(--ink);
+  letter-spacing: 0.01em;
+}
+.mode-tabs-note {
+  font-size: 0.72rem;
+  color: var(--ink-soft);
+}
+.mode-tabs {
+  gap: 6px;
+  padding: 5px;
+  margin-bottom: 0;
+}
+.mode-tab {
+  padding: 9px 5px;
+  gap: 3px;
+  min-width: 0;
+}
+.mode-tab-ico {
+  font-size: 1.15rem;
+  line-height: 1;
+}
+.mode-tab-title {
+  font-size: 0.78rem;
+  font-weight: 800;
+  line-height: 1.18;
+}
+.mode-tab-scope {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--surface-soft);
+  color: var(--ink-muted);
+  font-size: 0.62rem;
+  font-weight: 700;
+  line-height: 1.35;
+  white-space: nowrap;
+}
+.mode-tab.active .mode-tab-scope {
+  background: rgba(255, 255, 255, 0.22);
+  color: #FFFDF9;
+}
+.mode-tab-sub {
+  display: block;
+  font-size: 0.64rem;
+  line-height: 1.22;
+  font-weight: 600;
+  opacity: 0.9;
+}
+@media (min-width: 640px) {
+  .mode-tab { padding: 11px 12px; gap: 4px; }
+  .mode-tab-ico { font-size: 1.3rem; }
+  .mode-tab-title { font-size: 0.92rem; }
+  .mode-tab-scope { font-size: 0.68rem; padding: 2px 9px; }
+  .mode-tab-sub { font-size: 0.73rem; }
+}
+/* Pemisah jelas antara tab Jenis Pesanan & filter kategori Menu Harian */
+#regularControlsBar {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--border-strong);
+}
+
+/* 2. Highlight tambahan Puding / Kudapan di Makan Siang */
+.pudding-highlight-card {
+  display: grid;
+  grid-template-columns: 46px minmax(0, 1fr);
+  grid-template-areas:
+    "ico body"
+    "btn btn";
+  gap: 10px 12px;
+  align-items: center;
+  margin: -4px 0 16px;
+  padding: 13px 14px;
+  border-radius: 16px;
+  background: linear-gradient(125deg, #FFF7E8 0%, #FDEEEB 100%);
+  border: 1.5px solid #E9B97A;
+  box-shadow: var(--shadow-sm);
+}
+@media (min-width: 680px) {
+  .pudding-highlight-card {
+    grid-template-columns: 48px minmax(0, 1fr) auto;
+    grid-template-areas: "ico body btn";
+    padding: 14px 16px;
+  }
+}
+.pudding-hl-ico {
+  grid-area: ico;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: #FFFFFF;
+  border: 1.5px solid #E9B97A;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.45rem;
+  box-shadow: 0 3px 10px rgba(200, 138, 22, 0.16);
+}
+.pudding-hl-body {
+  grid-area: body;
+  min-width: 0;
+}
+.pudding-hl-top {
+  margin-bottom: 3px;
+}
+.pudding-hl-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--red, #B91C1C);
+  color: #FFFFFF;
+  font-size: 0.66rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+.pudding-hl-body strong {
+  display: block;
+  font-size: 0.94rem;
+  color: #4A2506;
+  line-height: 1.25;
+}
+.pudding-hl-body p {
+  margin: 3px 0 0;
+  font-size: 0.8rem;
+  line-height: 1.4;
+  color: #6B4728;
+}
+.pudding-hl-btn {
+  grid-area: btn;
+  justify-self: stretch;
+  text-align: center;
+}
+@media (min-width: 680px) {
+  .pudding-hl-btn {
+    justify-self: end;
+    white-space: nowrap;
+  }
+}
+[data-theme="dark"] .pudding-highlight-card {
+  background: linear-gradient(125deg, #2D2418 0%, #2F1F22 100%);
+  border-color: #7A5A2B;
+}
+[data-theme="dark"] .pudding-hl-ico {
+  background: #1B201D;
+  border-color: #7A5A2B;
+}
+[data-theme="dark"] .pudding-hl-body strong { color: #FCE2B0; }
+[data-theme="dark"] .pudding-hl-body p { color: #DFCBB0; }
+
+/* 3. Perbaiki posisi harga & garis putus-putus di grid Makan Siang */
+#lunchScheduleContainer .lunch-row:not(.is-libur),
+#lunchScheduleContainer .lunch-row:last-child:not(.is-libur) {
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: auto 1fr auto;
+  grid-template-areas:
+    "thumb thumb"
+    "info info"
+    "price actions";
+  gap: 0;
+  padding: 0;
+  align-items: stretch;
+}
+#lunchScheduleContainer .lunch-row:not(.is-libur) .lunch-info {
+  grid-area: info;
+  margin: 0 16px 12px;
+  padding: 14px 0 12px;
+  border-bottom: 1px dashed var(--border, #E8DDD0);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+#lunchScheduleContainer .lunch-row:not(.is-libur) .lunch-price {
+  grid-area: price;
+  justify-self: start;
+  align-self: center;
+  margin: 0 0 14px 16px;
+  padding: 4px 10px;
+  border-top: none;
+  border-radius: 10px;
+  background: rgba(var(--price-rgb), 0.08);
+  color: var(--red-dark, #8F1515);
+  font-size: 1rem;
+  font-weight: 800;
+  line-height: 1.25;
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+[data-theme="dark"] #lunchScheduleContainer .lunch-row:not(.is-libur) .lunch-price {
+  background: rgba(242, 139, 139, 0.14);
+  color: #F8A5A5;
+}
+#lunchScheduleContainer .lunch-row:not(.is-libur) .lunch-actions {
+  grid-area: actions;
+  justify-self: end;
+  align-self: center;
+  margin: 0 16px 14px 8px;
+  padding: 0;
+  border-top: none;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: nowrap;
+}
+
+/* 4. Seragamkan pil harga di Lauk Katering + hover Dark Mode pop-up */
+#cateringGrid .catering-card:not(.is-libur) .catering-price {
+  padding: 3px 9px;
+  border-radius: 10px;
+  background: rgba(var(--price-rgb), 0.08);
+  color: var(--red-dark, #8F1515);
+  font-size: 0.94rem;
+  line-height: 1.25;
+}
+[data-theme="dark"] #cateringGrid .catering-card:not(.is-libur) .catering-price {
+  background: rgba(242, 139, 139, 0.14);
+  color: #F8A5A5;
+}
+[data-theme="dark"] .welcome-shortcut:hover {
+  background: var(--green-soft);
+  color: #9DE2AC;
+}
 
   </style>
 </head>
@@ -4091,17 +4333,28 @@ body.welcome-lock {
 
     <!-- Sub-Kategori / Tab Khusus + Search & Category Filters -->
 <section id="daftar-menu" class="controls">
+  <div class="mode-tabs-head">
+    <span class="mode-tabs-label">Pilih Jenis Pesanan</span>
+    <span class="mode-tabs-note">Ketuk tab sesuai kebutuhanmu</span>
+  </div>
+
   <div class="mode-tabs" role="tablist" aria-label="Jenis daftar menu">
     <button type="button" class="mode-tab active" data-mode="regular" role="tab" aria-selected="true">
+      <span class="mode-tab-ico" aria-hidden="true">🍱</span>
       <span class="mode-tab-title">Menu Harian</span>
+      <span class="mode-tab-scope">Satuan</span>
       <span class="mode-tab-sub" id="regularTabHint">Tiap hari • Serba 15rb</span>
     </button>
     <button type="button" class="mode-tab" data-mode="catering" role="tab" aria-selected="false">
+      <span class="mode-tab-ico" aria-hidden="true">🥘</span>
       <span class="mode-tab-title">Lauk Katering</span>
+      <span class="mode-tab-scope">Lauk saja</span>
       <span class="mode-tab-sub" id="cateringTabHint">2–4 org • 65–85rb</span>
     </button>
     <button type="button" class="mode-tab" data-mode="lunch" role="tab" aria-selected="false">
+      <span class="mode-tab-ico" aria-hidden="true">🍽️</span>
       <span class="mode-tab-title">Makan Siang</span>
+      <span class="mode-tab-scope">Nasi + Lauk</span>
       <span class="mode-tab-sub" id="lunchTabPriceHint">Sen–Rab • 15rb</span>
     </button>
   </div>
@@ -4114,6 +4367,7 @@ body.welcome-lock {
     </div>
   </div>
 </section>
+
 
 <!-- View 1: Menu Harian -->
 <section id="regularView">
@@ -4154,6 +4408,17 @@ body.welcome-lock {
     <span class="status-dot status-open" id="lunchTodayPill">WIB</span>
   </div>
   <div id="lunchBannerBox"></div>
+    <div id="lunchPuddingHighlight" class="pudding-highlight-card">
+    <div class="pudding-hl-ico" aria-hidden="true">🍮</div>
+    <div class="pudding-hl-body">
+      <div class="pudding-hl-top">
+        <span class="pudding-hl-badge">Catatan Mingguan • Jum'at</span>
+      </div>
+      <strong>Tersedia Puding &amp; Kudapan Segar!</strong>
+      <p>Khusus hari Jum'at tidak ada paket nasi siang, tapi tersedia info menu puding/kudapan. Tanya stok &amp; varian minggu ini langsung ke admin.</p>
+    </div>
+    <a id="askPuddingWaBtn" class="btn btn-primary btn-sm pudding-hl-btn" href="#" target="_blank" rel="noopener noreferrer">💬 Tanya Puding</a>
+  </div>
   <div id="lunchScheduleContainer"></div>
   <div id="lunchCheckoutBar"></div>
 </section>
@@ -4416,6 +4681,48 @@ body.welcome-lock {
         <a id="orderReceivedResendBtn" class="btn btn-outline order-received-resend" href="#" target="_blank" rel="noopener noreferrer" style="display: none;">
           Belum Terkirim? Kirim Ulang ke WA
         </a>
+      </div>
+    </div>
+  </div>
+    <!-- Pop-up Sambutan Awal -->
+  <div id="welcomeOverlay" class="welcome-overlay" role="dialog" aria-modal="true" aria-labelledby="welcomeTitle">
+    <div class="welcome-card">
+      <button type="button" class="welcome-close" id="welcomeCloseBtn" aria-label="Tutup sambutan">✕</button>
+      <div class="welcome-hero">
+        <span class="welcome-sparkle s1" aria-hidden="true">✨</span>
+        <span class="welcome-sparkle s2" aria-hidden="true">🍃</span>
+        <span class="welcome-sparkle s3" aria-hidden="true">⭐</span>
+        <span class="welcome-sparkle s4" aria-hidden="true">🍮</span>
+        <span class="welcome-sparkle s5" aria-hidden="true">✨</span>
+        <div class="welcome-avatar" id="welcomeAvatarBox">🍱</div>
+        <div class="welcome-pill" id="welcomeStatusPill">👋 Selamat Datang</div>
+        <h2 class="welcome-title" id="welcomeTitle">Halo, Mau Makan Apa Hari Ini?</h2>
+      </div>
+      <div class="welcome-body">
+        <p class="welcome-desc">
+          Masakan rumahan hangat dari <strong>Depot Bu Laura</strong>. Pilih langsung jenis pesananmu di bawah:
+        </p>
+        <div class="welcome-shortcuts">
+          <button type="button" class="welcome-shortcut" data-welcome-mode="regular">
+            <span>🍱</span>
+            <span>Harian</span>
+            <small>Satuan 15rb</small>
+          </button>
+          <button type="button" class="welcome-shortcut" data-welcome-mode="catering">
+            <span>🥘</span>
+            <span>Katering</span>
+            <small>Lauk 2–4 org</small>
+          </button>
+          <button type="button" class="welcome-shortcut" data-welcome-mode="lunch">
+            <span>🍽️</span>
+            <span>Siang</span>
+            <small>Ada Puding!</small>
+          </button>
+        </div>
+        <button type="button" class="welcome-cta" id="welcomeStartBtn">Mulai Lihat Menu</button>
+        <div>
+          <button type="button" class="welcome-skip" id="welcomeSkipBtn">Tutup &amp; jelajahi sendiri</button>
+        </div>
       </div>
     </div>
   </div>
@@ -10377,58 +10684,92 @@ renderAdminPanel = function () {
     }, 60000);
     
              // Pop-up Sambutan Awal
-    (function initWelcomePopup() {
-      const overlay = document.getElementById('welcomeOverlay');
-      if (!overlay) return;
+    // Tautan WA Puding + Pop-up Sambutan (1 sumber, ID benar)
+(function initWelcomeAndPudding() {
+  const WELCOME_KEY = 'dbl_welcome_seen_v1';
 
-      let isClosing = false;
-      overlay.classList.remove('closing');
-      overlay.classList.add('open');
-      overlay.setAttribute('aria-hidden', 'false');
-      document.body.classList.add('welcome-lock');
+    function bindPuddingWaLink() {
+    const btn = document.getElementById('askPuddingWaBtn');
+    if (!btn) return;
+    const s = state.data && state.data.store ? state.data.store : null;
+    const contacts = s && Array.isArray(s.contacts) ? s.contacts : [];
+    const rawWa = contacts[0] && contacts[0].wa ? normalizeWa(contacts[0].wa) : '';
+    const firstWa = rawWa || '6287817236688';
+    const storeName = (s && s.name) ? s.name : 'Depot Bu Laura';
+    const msg = encodeURIComponent(`Halo ${storeName}, saya mau tanya info menu puding / kudapan untuk minggu ini.`);
+    btn.href = `https://wa.me/${firstWa}?text=${msg}`;
+  }
+ function setup() {
+    bindPuddingWaLink();
 
-      function closeWelcomePopup(targetMode) {
-        if (isClosing || !overlay.classList.contains('open')) return;
-        isClosing = true;
-        overlay.classList.add('closing');
-        document.body.classList.remove('welcome-lock');
+    const overlay = document.getElementById('welcomeOverlay');
+    if (!overlay) return;
 
-        window.setTimeout(() => {
-          overlay.classList.remove('open', 'closing');
-          overlay.setAttribute('aria-hidden', 'true');
-          isClosing = false;
+    const avatarBox = document.getElementById('welcomeAvatarBox');
+    const pillEl = document.getElementById('welcomeStatusPill');
+    if (avatarBox && state.data && state.data.store) {
+      renderLogoInto(avatarBox, state.data.store.logoUrl, state.data.store.name);
+    }
+    if (pillEl) {
+      pillEl.textContent = isStoreOpenWIB()
+        ? '🟢 Sedang Buka (WIB) • Selamat Datang'
+        : '👋 Selamat Datang • Pre-Order Dibuka';
+    }
 
-          if (targetMode && typeof renderModeVisibility === 'function') {
-            state.menuMode = targetMode;
-            renderModeVisibility();
-            const targetSection = document.getElementById('daftar-menu');
-            if (targetSection) targetSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
-          }
-        }, 200);
-      }
+    let isClosing = false;
+    function closeWelcome(targetMode) {
+      if (isClosing || !overlay.classList.contains('open')) return;
+      isClosing = true;
+      try { sessionStorage.setItem(WELCOME_KEY, '1'); } catch (_) {}
 
-      const closeBtn = document.getElementById('welcomeCloseBtn');
-      const ctaBtn = document.getElementById('welcomeCtaBtn');
-      const skipBtn = document.getElementById('welcomeSkipBtn');
+      overlay.classList.add('closing');
+      document.body.classList.remove('welcome-lock');
+      window.setTimeout(() => {
+        overlay.classList.remove('open', 'closing');
+        overlay.setAttribute('aria-hidden', 'true');
+        isClosing = false;
 
-      if (closeBtn) closeBtn.addEventListener('click', () => closeWelcomePopup());
-      if (ctaBtn) ctaBtn.addEventListener('click', () => closeWelcomePopup());
-      if (skipBtn) skipBtn.addEventListener('click', () => closeWelcomePopup());
-
-      overlay.addEventListener('click', (e) => {
-        if (e.target === overlay) closeWelcomePopup();
-      });
-
-      overlay.querySelectorAll('[data-welcome-mode]').forEach((btn) => {
-        btn.addEventListener('click', () => closeWelcomePopup(btn.dataset.welcomeMode));
-      });
-
-      document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape' && overlay.classList.contains('open')) {
-          closeWelcomePopup();
+        if (targetMode) {
+          state.menuMode = targetMode;
+          renderModeVisibility();
+          const section = document.getElementById('daftar-menu');
+          if (section) section.scrollIntoView({ behavior: 'smooth', block: 'start' });
         }
-      });
-    })();
+      }, 200);
+    }
+
+    const closeBtn = document.getElementById('welcomeCloseBtn');
+    const startBtn = document.getElementById('welcomeStartBtn'); // <-- ID yang benar
+    const skipBtn = document.getElementById('welcomeSkipBtn');
+
+    if (closeBtn) closeBtn.addEventListener('click', () => closeWelcome(''));
+    if (startBtn) startBtn.addEventListener('click', () => closeWelcome(''));
+    if (skipBtn) skipBtn.addEventListener('click', () => closeWelcome(''));
+    overlay.addEventListener('click', (e) => {
+      if (e.target === overlay) closeWelcome('');
+    });
+    overlay.querySelectorAll('[data-welcome-mode]').forEach((btn) => {
+      btn.addEventListener('click', () => closeWelcome(btn.dataset.welcomeMode));
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && overlay.classList.contains('open')) closeWelcome('');
+    });
+
+    const forceShow = /[?&]welcome=1(?:&|$)/.test(window.location.search);
+    let alreadySeen = false;
+    try { alreadySeen = sessionStorage.getItem(WELCOME_KEY) === '1'; } catch (_) {}
+
+    if (forceShow || !alreadySeen) {
+      window.setTimeout(() => {
+        if (document.querySelector('.overlay.open')) return;
+        overlay.classList.add('open');
+        overlay.setAttribute('aria-hidden', 'false');
+        document.body.classList.add('welcome-lock');
+      }, 350);
+    }
+  }
+  setup();
+})();
   </script>
 </body>
 </html>
