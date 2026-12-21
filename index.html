@@ -10375,39 +10375,21 @@ renderAdminPanel = function () {
       renderCateringView();
       renderLunchView();
     }, 60000);
-        // Pop-up Sambutan Awal (sekali per sesi browser)
+    
+         // Pop-up Sambutan Awal
     (function initWelcomePopup() {
       const overlay = document.getElementById('welcomeOverlay');
       if (!overlay) return;
 
-      const SESSION_KEY = 'welcome_popup_shown_v1';
-      let alreadyShown = false;
-
-      try {
-        alreadyShown = sessionStorage.getItem(SESSION_KEY) === '1';
-      } catch (_) {
-        // Fallback jika mode privat/storage diblokir
-      }
-
-      if (alreadyShown) {
-        overlay.classList.remove('open', 'closing');
-        overlay.setAttribute('aria-hidden', 'true');
-        document.body.classList.remove('welcome-lock');
-        return;
-      }
-
       let isClosing = false;
-      overlay.classList.add('open');
-      overlay.classList.remove('closing');
-      overlay.setAttribute('aria-hidden', 'false');
       document.body.classList.add('welcome-lock');
 
-          function closeWelcomePopup(targetMode) {
-    if (isClosing || !overlay.classList.contains('open')) return;
-    isClosing = true;
-    try {
-    overlay.classList.add('closing');
-    document.body.classList.remove('welcome-lock');
+      function closeWelcomePopup(targetMode) {
+        if (isClosing || !overlay.classList.contains('open')) return;
+        isClosing = true;
+        overlay.classList.add('closing');
+        document.body.classList.remove('welcome-lock');
+
         window.setTimeout(() => {
           overlay.classList.remove('open', 'closing');
           overlay.setAttribute('aria-hidden', 'true');
@@ -10416,6 +10398,8 @@ renderAdminPanel = function () {
           if (targetMode && typeof renderModeVisibility === 'function') {
             state.menuMode = targetMode;
             renderModeVisibility();
+            const targetSection = document.getElementById('daftar-menu');
+            if (targetSection) targetSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
           }
         }, 200);
       }
