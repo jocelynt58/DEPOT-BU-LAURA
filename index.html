@@ -2879,6 +2879,520 @@
   color: #F2EFEA;
   background: #1B201D;
 }
+/* =====================================================================
+ * PATCH KULINER: LEBIH MENGGUGAH SELERA & SINKRON 9 TEMA
+ * ===================================================================== */
+:root {
+  --theme-rgb: 49, 81, 52;
+  --accent-rgb: 200, 138, 22;
+  --price-rgb: 143, 21, 21;
+  --bundle-grad: linear-gradient(135deg, #213823 0%, #315134 58%, #476E4A 100%);
+  --today-bg: #F1F7F0;
+  --libur-bg: #F3EEE8;
+  --card-glow: rgba(49, 81, 52, 0.08);
+  --food-shadow: 0 8px 20px -10px rgba(31, 26, 23, 0.24);
+  --card-elev: 0 3px 12px rgba(31, 26, 23, 0.055), 0 1px 2px rgba(31, 26, 23, 0.04);
+  --card-elev-hover: 0 14px 30px -12px rgba(var(--theme-rgb), 0.22), 0 3px 10px rgba(31, 26, 23, 0.06);
+}
+[data-theme="natal"] {
+  --theme-rgb: 30, 70, 49;
+  --accent-rgb: 166, 28, 36;
+  --price-rgb: 126, 19, 25;
+  --bundle-grad: linear-gradient(135deg, #143122 0%, #1E4631 54%, #7E1319 100%);
+  --today-bg: #EDF4EE;
+  --libur-bg: #EFF2EE;
+  --card-glow: rgba(166, 28, 36, 0.08);
+}
+[data-theme="tahun_baru"] {
+  --theme-rgb: 28, 42, 74;
+  --accent-rgb: 212, 160, 23;
+  --price-rgb: 139, 95, 10;
+  --bundle-grad: linear-gradient(135deg, #0E172A 0%, #1C2A4A 60%, #2D406D 100%);
+  --today-bg: #ECF0F9;
+  --libur-bg: #ECEFF6;
+  --card-glow: rgba(212, 160, 23, 0.10);
+}
+[data-theme="ramadhan"] {
+  --theme-rgb: 17, 94, 73;
+  --accent-rgb: 200, 155, 43;
+  --price-rgb: 140, 99, 10;
+  --bundle-grad: linear-gradient(135deg, #0A4233 0%, #115E49 58%, #1A755B 100%);
+  --today-bg: #EBF6F1;
+  --libur-bg: #ECF2EE;
+  --card-glow: rgba(200, 155, 43, 0.09);
+}
+[data-theme="imlek"] {
+  --theme-rgb: 139, 21, 27;
+  --accent-rgb: 212, 154, 26;
+  --price-rgb: 134, 17, 23;
+  --bundle-grad: linear-gradient(135deg, #630C10 0%, #8B151B 58%, #B22228 100%);
+  --today-bg: #FDF0EB;
+  --libur-bg: #F6ECE6;
+  --card-glow: rgba(212, 154, 26, 0.11);
+}
+[data-theme="kemerdekaan"] {
+  --theme-rgb: 158, 27, 30;
+  --accent-rgb: 185, 28, 28;
+  --price-rgb: 140, 19, 19;
+  --bundle-grad: linear-gradient(135deg, #751113 0%, #9E1B1E 60%, #C8282E 100%);
+  --today-bg: #FDF0F0;
+  --libur-bg: #F5ECEC;
+  --card-glow: rgba(185, 28, 28, 0.08);
+}
+[data-theme="valentine"] {
+  --theme-rgb: 157, 43, 79;
+  --accent-rgb: 217, 119, 141;
+  --price-rgb: 147, 12, 46;
+  --bundle-grad: linear-gradient(135deg, #6E1B36 0%, #9D2B4F 58%, #BC4469 100%);
+  --today-bg: #FCEFF4;
+  --libur-bg: #F6ECF0;
+  --card-glow: rgba(217, 119, 141, 0.12);
+}
+[data-theme="terracotta"] {
+  --theme-rgb: 140, 63, 40;
+  --accent-rgb: 200, 123, 40;
+  --price-rgb: 135, 59, 6;
+  --bundle-grad: linear-gradient(135deg, #5D2717 0%, #8C3F28 58%, #B35838 100%);
+  --today-bg: #F8EFE7;
+  --libur-bg: #F1E8E0;
+  --card-glow: rgba(200, 123, 40, 0.10);
+}
+[data-theme="dark"] {
+  --theme-rgb: 78, 138, 85;
+  --accent-rgb: 229, 169, 59;
+  --price-rgb: 242, 139, 139;
+  --bundle-grad: linear-gradient(135deg, #19261C 0%, #243927 60%, #314C34 100%);
+  --today-bg: #1D2D21;
+  --libur-bg: #171B18;
+  --card-glow: rgba(229, 169, 59, 0.08);
+  --card-elev: 0 4px 14px rgba(0, 0, 0, 0.34);
+  --card-elev-hover: 0 14px 28px -10px rgba(0, 0, 0, 0.55);
+}
+
+/* 1. Tombol sekunder di Hero jadi glass lembut (tidak kotak putih berat) */
+.hero-card .btn-outline {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.34);
+  color: #FFFDF9;
+  backdrop-filter: blur(6px);
+}
+.hero-card .btn-outline:hover {
+  background: rgba(255, 255, 255, 0.24);
+  border-color: rgba(255, 255, 255, 0.52);
+}
+
+/* 2. Tab Mode & Filter Chip lebih hidup & responsif */
+.mode-tabs {
+  background: var(--surface);
+  border: 1px solid rgba(var(--theme-rgb), 0.14);
+  border-radius: 18px;
+  padding: 5px;
+  box-shadow: var(--card-elev);
+}
+.mode-tab {
+  border-radius: 13px;
+  transition: background 0.2s ease, color 0.2s ease, transform 0.12s ease, box-shadow 0.2s ease;
+}
+.mode-tab.active {
+  background: var(--bundle-grad);
+  box-shadow: 0 6px 16px -6px rgba(var(--theme-rgb), 0.52);
+}
+.mode-tab:active { transform: scale(0.97); }
+.cat-chip.active {
+  background: var(--bundle-grad);
+  border-color: transparent;
+  box-shadow: 0 4px 12px -4px rgba(var(--theme-rgb), 0.48);
+}
+.search-box input:focus {
+  border-color: var(--green);
+  box-shadow: 0 0 0 3px rgba(var(--theme-rgb), 0.14);
+}
+
+/* 3. Heading kategori ala katalog kuliner editorial */
+.section-title {
+  letter-spacing: -0.015em;
+}
+.menu-group-heading {
+  position: relative;
+  border-bottom: none;
+  padding: 0 0 9px;
+  margin-bottom: 12px;
+}
+.menu-group-heading::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background: linear-gradient(90deg, rgba(var(--theme-rgb), 0.34) 0%, var(--border) 60%, transparent 100%);
+}
+.menu-group-heading h3 {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 1.12rem;
+  letter-spacing: -0.01em;
+}
+.menu-group-heading h3::before {
+  content: "";
+  width: 5px;
+  height: 18px;
+  border-radius: 99px;
+  background: linear-gradient(180deg, var(--gold) 0%, var(--red) 100%);
+}
+.menu-group-heading span {
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+  padding: 2px 9px;
+  border-radius: var(--radius-pill);
+  font-size: 0.7rem;
+  color: var(--ink-muted);
+}
+
+/* 4. Kartu Menu Harian: lebih hangat, berdimensi & menggugah selera */
+.menu-card {
+  position: relative;
+  border-radius: 20px;
+  border: 1px solid rgba(var(--theme-rgb), 0.11);
+  background:
+    radial-gradient(circle at 100% 0%, var(--card-glow) 0%, transparent 56%),
+    var(--surface);
+  box-shadow: var(--card-elev);
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease, border-color 0.2s ease;
+}
+.menu-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--card-elev-hover);
+  border-color: rgba(var(--theme-rgb), 0.28);
+}
+
+/* Vignette tipis & saturasi hangat pada foto/ilustrasi makanan */
+.menu-media,
+.catering-media,
+.lunch-thumb {
+  position: relative;
+  isolation: isolate;
+}
+.menu-media::after,
+.catering-media::after,
+.lunch-thumb::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(20, 14, 10, 0.04) 0%, transparent 45%, rgba(20, 14, 10, 0.22) 100%);
+  opacity: 0.85;
+  transition: opacity 0.22s ease;
+}
+.menu-card:hover .menu-media::after,
+.catering-card:hover .catering-media::after {
+  opacity: 0.6;
+}
+.menu-media img,
+.menu-media svg,
+.catering-media img,
+.catering-media svg,
+.lunch-thumb img,
+.lunch-thumb svg {
+  transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.menu-media img,
+.catering-media img,
+.lunch-thumb img {
+  filter: saturate(1.13) contrast(1.04) brightness(1.01);
+}
+.menu-card:hover .menu-media img,
+.menu-card:hover .menu-media svg,
+.catering-card:not(.is-libur):hover .catering-media img,
+.catering-card:not(.is-libur):hover .catering-media svg,
+.lunch-row:not(.is-libur):hover .lunch-thumb img,
+.lunch-row:not(.is-libur):hover .lunch-thumb svg {
+  transform: scale(1.06);
+}
+.catering-card.is-libur .catering-media::after,
+.lunch-row.is-libur .lunch-thumb::after {
+  display: none;
+}
+
+/* Badge & Tag lebih tajam di atas foto */
+.menu-badge {
+  z-index: 2;
+  letter-spacing: 0.02em;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.22);
+}
+.menu-cat-tag {
+  z-index: 2;
+  backdrop-filter: blur(6px);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.14);
+}
+
+/* Harga & Footer kartu lebih menggugah (tanpa garis dashed kaku) */
+.menu-body {
+  padding: 14px 15px 15px;
+}
+.menu-name {
+  font-family: var(--font-serif);
+  font-size: 1.05rem;
+  letter-spacing: -0.01em;
+}
+.menu-desc {
+  line-height: 1.48;
+}
+.menu-foot {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(var(--theme-rgb), 0.10);
+}
+.menu-price,
+.catering-price,
+.lunch-price {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+.menu-price {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: 10px;
+  background: rgba(var(--price-rgb), 0.08);
+  color: var(--red-dark);
+  font-size: 0.98rem;
+}
+[data-theme="dark"] .menu-price {
+  background: rgba(242, 139, 139, 0.14);
+  color: #F8A5A5;
+}
+.menu-foot .btn-primary,
+.catering-actions .btn-primary,
+.lunch-actions .btn-primary {
+  background: var(--bundle-grad);
+  box-shadow: 0 5px 14px -5px rgba(var(--theme-rgb), 0.56);
+  transition: transform 0.14s ease, box-shadow 0.16s ease, filter 0.16s ease;
+}
+.menu-foot .btn-primary:hover,
+.catering-actions .btn-primary:hover,
+.lunch-actions .btn-primary:hover {
+  filter: brightness(1.06);
+  box-shadow: 0 8px 18px -6px rgba(var(--theme-rgb), 0.62);
+}
+
+/* Stepper sinkron 9 tema (hapus border hijau hardcoded) */
+.stepper {
+  border-color: rgba(var(--theme-rgb), 0.28);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5);
+}
+.stepper button:hover {
+  background: rgba(var(--theme-rgb), 0.16);
+}
+[data-theme="dark"] .stepper {
+  border-color: rgba(var(--theme-rgb), 0.42);
+}
+
+/* 5. Kartu Lauk Katering & Hari Aktif sinkron tema */
+.portion-global-bar {
+  border-radius: 16px;
+  border-color: rgba(var(--theme-rgb), 0.16);
+  background:
+    linear-gradient(120deg, var(--surface) 0%, var(--surface-soft) 100%);
+}
+.portion-btn.active {
+  background: var(--bundle-grad);
+  border-color: transparent;
+  box-shadow: 0 4px 12px -4px rgba(var(--theme-rgb), 0.45);
+}
+.catering-card {
+  border-radius: 18px;
+  border: 1px solid rgba(var(--theme-rgb), 0.12);
+  box-shadow: var(--card-elev);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+.catering-card:not(.is-libur):hover {
+  transform: translateY(-3px);
+  box-shadow: var(--card-elev-hover);
+}
+.catering-card.is-today {
+  border: 2px solid var(--green);
+  background:
+    radial-gradient(circle at 100% 0%, var(--card-glow) 0%, transparent 55%),
+    var(--today-bg);
+  box-shadow: 0 10px 26px -10px rgba(var(--theme-rgb), 0.34);
+}
+.catering-card.is-libur {
+  background: var(--libur-bg);
+  border-color: var(--border);
+}
+.catering-list {
+  list-style: none;
+  padding-left: 0;
+}
+.catering-card:not(.is-libur) .catering-list li {
+  position: relative;
+  padding-left: 14px;
+}
+.catering-card:not(.is-libur) .catering-list li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.56em;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--gold);
+}
+
+/* 6. Banner Paket Hemat 1 Minggu sekarang ikut 9 tema! */
+.weekly-bundle-card {
+  position: relative;
+  overflow: hidden;
+  background: var(--bundle-grad);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 20px;
+  box-shadow: 0 14px 34px -14px rgba(var(--theme-rgb), 0.62);
+}
+.weekly-bundle-card::before {
+  content: "";
+  position: absolute;
+  inset: -45% -15% auto auto;
+  width: 240px;
+  height: 240px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(253, 230, 138, 0.24) 0%, transparent 70%);
+  pointer-events: none;
+}
+.weekly-bundle-card > * { position: relative; z-index: 1; }
+
+/* 7. Callout Mingguan & Makan Siang lebih bersih dan sinkron */
+.weekly-callout {
+  background:
+    linear-gradient(120deg, var(--gold-soft) 0%, rgba(var(--accent-rgb), 0.11) 100%);
+  border-color: rgba(var(--accent-rgb), 0.34);
+  border-left-color: var(--gold);
+  border-radius: 14px;
+}
+.lunch-list {
+  border-radius: 20px;
+  border-color: rgba(var(--theme-rgb), 0.14);
+  box-shadow: var(--card-elev);
+}
+.lunch-row {
+  transition: background 0.18s ease;
+}
+.lunch-row:not(.is-libur):hover {
+  background: var(--today-bg);
+}
+.lunch-row.is-today {
+  background: var(--today-bg);
+  box-shadow: inset 4px 0 0 var(--green);
+}
+.lunch-row.is-libur {
+  background: var(--libur-bg);
+}
+.lunch-thumb {
+  border-radius: 14px;
+  border: 1px solid rgba(var(--theme-rgb), 0.12);
+  box-shadow: var(--food-shadow);
+}
+
+/* 8. Penataan kartu menu di layar HP (lebih fokus ke foto & harga) */
+@media (max-width: 600px) {
+  .menu-card {
+    grid-template-columns: 104px minmax(0, 1fr);
+    gap: 12px;
+    padding: 11px;
+    border-radius: 18px;
+  }
+  .menu-media {
+    width: 104px;
+    height: 104px;
+    border-radius: 14px;
+    box-shadow: var(--food-shadow);
+  }
+  .menu-foot {
+    margin-top: 7px;
+    padding-top: 7px;
+  }
+  .menu-price {
+    padding: 2px 8px;
+    font-size: 0.9rem !important;
+  }
+  .menu-foot .btn {
+    border-radius: var(--radius-pill);
+    padding: 6px 13px !important;
+  }
+}
+@media (max-width: 959px) {
+  .catering-card:not(.is-libur) {
+    grid-template-columns: 96px minmax(0, 1fr);
+    gap: 12px;
+    padding: 11px;
+    border-radius: 18px;
+  }
+  .catering-card:not(.is-libur) .catering-media {
+    width: 96px;
+    height: 96px;
+    border-radius: 14px;
+    box-shadow: var(--food-shadow);
+  }
+}
+/* Makan Siang Mobile: satukan harga & tombol Tambah di 1 baris */
+@media (max-width: 779px) {
+  .lunch-row:not(.is-libur) {
+    grid-template-columns: 84px minmax(0, 1fr) auto;
+    grid-template-areas:
+      "thumb info info"
+      "thumb price actions";
+    gap: 6px 11px;
+    padding: 12px;
+  }
+  .lunch-row:not(.is-libur) .lunch-thumb {
+    width: 84px;
+    height: 84px;
+  }
+  .lunch-row:not(.is-libur) .lunch-price {
+    text-align: left;
+    align-self: center;
+    font-size: 0.92rem;
+    padding: 2px 8px;
+    border-radius: 9px;
+    background: rgba(var(--price-rgb), 0.08);
+    display: inline-flex;
+    justify-self: start;
+  }
+  [data-theme="dark"] .lunch-row:not(.is-libur) .lunch-price {
+    background: rgba(242, 139, 139, 0.14);
+  }
+  .lunch-row:not(.is-libur) .lunch-actions {
+    justify-content: flex-end;
+    align-self: center;
+    flex-wrap: nowrap;
+  }
+}
+
+/* 9. Uap hangat tipis untuk ilustrasi SVG makanan */
+@keyframes foodSteamRise {
+  0%, 100% { transform: translateY(0); opacity: 0.25; }
+  50% { transform: translateY(-5px); opacity: 0.72; }
+}
+.food-steam {
+  animation: foodSteamRise 3.2s ease-in-out infinite;
+}
+.food-steam-delay {
+  animation: foodSteamRise 3.2s ease-in-out 1.1s infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .food-steam,
+  .food-steam-delay,
+  .menu-card,
+  .catering-card,
+  .menu-media img,
+  .menu-media svg {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
 
   </style>
 </head>
@@ -4271,108 +4785,230 @@ selectedScheduleAdminWa: '',
     }
 
     function getFoodSvg(type) {
-      const svgs = {
-        segobuntel: `<svg viewBox="0 0 400 250" xmlns="http://www.w3.org/2000/svg">
-          <defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E7F0DF"/><stop offset="1" stop-color="#CFE0C3"/></linearGradient></defs>
-          <rect width="400" height="250" fill="url(#g1)"/>
-          <ellipse cx="200" cy="186" rx="126" ry="30" fill="#B9C9AE"/>
-          <path d="M74 148 Q200 72 326 148 Q304 202 200 202 Q96 202 74 148Z" fill="#3B6D38"/>
-          <path d="M98 144 Q200 88 302 144 Q282 184 200 184 Q118 184 98 144Z" fill="#528A48"/>
-          <ellipse cx="200" cy="136" rx="82" ry="38" fill="#FAF5EA"/>
-          <ellipse cx="170" cy="130" rx="28" ry="18" fill="#B86B2F"/>
-          <circle cx="232" cy="128" r="17" fill="#DC2626"/>
-          <circle cx="232" cy="128" r="8" fill="#FCA5A5"/>
-          <path d="M180 152 Q205 140 228 154" stroke="#EAB308" stroke-width="5" fill="none" stroke-linecap="round"/>
-          <path d="M150 144 Q165 136 178 146" stroke="#15803D" stroke-width="4" fill="none" stroke-linecap="round"/>
-          <text x="200" y="38" text-anchor="middle" fill="#294827" font-family="Georgia,serif" font-size="18" font-weight="bold">SEGO BUNTEL</text>
-        </svg>`,
-        nasikuning: `<svg viewBox="0 0 400 250" xmlns="http://www.w3.org/2000/svg">
-          <defs><linearGradient id="g2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FEF6DB"/><stop offset="1" stop-color="#F8E2A1"/></linearGradient></defs>
-          <rect width="400" height="250" fill="url(#g2)"/>
-          <ellipse cx="200" cy="184" rx="122" ry="32" fill="#E3CE93"/>
-          <ellipse cx="200" cy="150" rx="112" ry="52" fill="#FFFFFF" stroke="#D5C2A2" stroke-width="4"/>
-          <ellipse cx="200" cy="148" rx="96" ry="42" fill="#528A48"/>
-          <path d="M148 146 Q200 72 252 146 Z" fill="#F4B41A"/>
-          <path d="M148 146 Q200 162 252 146 Z" fill="#DFA00D"/>
-          <ellipse cx="144" cy="149" rx="22" ry="13" fill="#B45309"/>
-          <circle cx="252" cy="148" r="14" fill="#FFFDF5" stroke="#E5E7EB" stroke-width="2"/>
-          <circle cx="252" cy="148" r="7" fill="#F59E0B"/>
-          <circle cx="176" cy="166" r="9" fill="#16A34A"/>
-          <circle cx="222" cy="166" r="8" fill="#DC2626"/>
-          <text x="200" y="38" text-anchor="middle" fill="#7B4C04" font-family="Georgia,serif" font-size="18" font-weight="bold">NASI KUNING</text>
-        </svg>`,
-        tumpeng: `<svg viewBox="0 0 400 250" xmlns="http://www.w3.org/2000/svg">
-          <defs><linearGradient id="g3" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFF2E8"/><stop offset="1" stop-color="#FCD9BD"/></linearGradient></defs>
-          <rect width="400" height="250" fill="url(#g3)"/>
-          <ellipse cx="200" cy="188" rx="124" ry="30" fill="#B47C48"/>
-          <ellipse cx="200" cy="176" rx="116" ry="32" fill="#467A40"/>
-          <polygon points="200,56 138,176 262,176" fill="#F5B719"/>
-          <ellipse cx="200" cy="176" rx="62" ry="16" fill="#D99807"/>
-          <rect x="195" y="42" width="10" height="18" rx="2" fill="#B91C1C"/>
-          <polygon points="200,32 206,44 194,44" fill="#EF4444"/>
-          <circle cx="122" cy="178" r="14" fill="#A14B1A"/>
-          <circle cx="278" cy="176" r="14" fill="#FDE68A" stroke="#D97706" stroke-width="2"/>
-          <circle cx="152" cy="192" r="9" fill="#DC2626"/>
-          <circle cx="246" cy="192" r="9" fill="#15803D"/>
-          <text x="200" y="26" text-anchor="middle" fill="#8C2D12" font-family="Georgia,serif" font-size="15" font-weight="bold">SPESIAL ACARA / ULTAH</text>
-        </svg>`,
-        jumatberkat: `<svg viewBox="0 0 400 250" xmlns="http://www.w3.org/2000/svg">
-          <defs><linearGradient id="g4" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E6F2EB"/><stop offset="1" stop-color="#C6E1D1"/></linearGradient></defs>
-          <rect width="400" height="250" fill="url(#g4)"/>
-          <rect x="108" y="88" width="184" height="110" rx="18" fill="#FFFFFF" stroke="#315134" stroke-width="4"/>
-          <rect x="108" y="88" width="184" height="36" rx="14" fill="#315134"/>
-          <path d="M168 124 Q200 100 232 124" stroke="#F5C542" stroke-width="6" fill="none" stroke-linecap="round"/>
-          <path d="M200 144 C188 134 172 146 184 162 L200 178 L216 162 C228 146 212 134 200 144 Z" fill="#B91C1C"/>
-          <text x="200" y="54" text-anchor="middle" fill="#213823" font-family="Georgia,serif" font-size="18" font-weight="bold">JUM'AT BERKAT</text>
-          <text x="200" y="224" text-anchor="middle" fill="#315134" font-family="sans-serif" font-size="13" font-weight="bold">PAKET BERBAGI PRAKTIS</text>
-        </svg>`,
-        sambal: `<svg viewBox="0 0 400 250" xmlns="http://www.w3.org/2000/svg">
-          <defs><linearGradient id="g5" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#EEF5E2"/><stop offset="1" stop-color="#D4E8B6"/></linearGradient></defs>
-          <rect width="400" height="250" fill="url(#g5)"/>
-          <ellipse cx="200" cy="180" rx="116" ry="30" fill="#B9CE9D"/>
-          <ellipse cx="200" cy="144" rx="102" ry="48" fill="#3B6D38"/>
-          <ellipse cx="182" cy="136" rx="58" ry="30" fill="#FAF5EA"/>
-          <circle cx="242" cy="142" r="24" fill="#1F2937"/>
-          <circle cx="242" cy="142" r="18" fill="#65A30D"/>
-          <circle cx="236" cy="138" r="5" fill="#A3E635"/>
-          <circle cx="250" cy="148" r="4" fill="#DC2626"/>
-          <text x="200" y="38" text-anchor="middle" fill="#2B5218" font-family="Georgia,serif" font-size="18" font-weight="bold">PEDAS CABE IJO</text>
-        </svg>`,
-        ayambumbu: `<svg viewBox="0 0 400 250" xmlns="http://www.w3.org/2000/svg">
-          <defs><linearGradient id="g6" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FDEEE4"/><stop offset="1" stop-color="#F5D3BE"/></linearGradient></defs>
-          <rect width="400" height="250" fill="url(#g6)"/>
-          <ellipse cx="200" cy="184" rx="122" ry="30" fill="#DEBC9E"/>
-          <ellipse cx="200" cy="150" rx="108" ry="48" fill="#FFFFFF" stroke="#DFCBB8" stroke-width="4"/>
-          <ellipse cx="184" cy="146" rx="50" ry="26" fill="#9A3412"/>
-          <ellipse cx="176" cy="138" rx="30" ry="14" fill="#C2410C"/>
-          <rect x="224" y="138" width="44" height="12" rx="6" transform="rotate(-12 224 138)" fill="#FDE68A" stroke="#D97706" stroke-width="2"/>
-          <circle cx="152" cy="172" r="8" fill="#16A34A"/>
-          <circle cx="222" cy="174" r="9" fill="#B91C1C"/>
-          <text x="200" y="38" text-anchor="middle" fill="#7C2D12" font-family="Georgia,serif" font-size="18" font-weight="bold">LAUK RUMAHAN</text>
-        </svg>`,
-        minuman: `<svg viewBox="0 0 400 250" xmlns="http://www.w3.org/2000/svg">
-          <defs><linearGradient id="g7" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FDF0E2"/><stop offset="1" stop-color="#F2D2B4"/></linearGradient></defs>
-          <rect width="400" height="250" fill="url(#g7)"/>
-          <polygon points="156,74 244,74 230,204 170,204" fill="#9A3412" opacity="0.9"/>
-          <polygon points="156,74 244,74 238,118 162,118" fill="#FDE68A" opacity="0.72"/>
-          <rect x="150" y="64" width="100" height="14" rx="7" fill="#FFFFFF"/>
-          <line x1="210" y1="30" x2="196" y2="112" stroke="#B91C1C" stroke-width="7" stroke-linecap="round"/>
-          <rect x="176" y="128" width="20" height="20" rx="4" fill="#FFFFFF" opacity="0.5"/>
-          <rect x="204" y="146" width="18" height="18" rx="4" fill="#FFFFFF" opacity="0.45"/>
-          <text x="200" y="232" text-anchor="middle" fill="#7C2D12" font-family="Georgia,serif" font-size="17" font-weight="bold">MINUMAN SEGAR</text>
-        </svg>`,
-        defaultbox: `<svg viewBox="0 0 400 250" xmlns="http://www.w3.org/2000/svg">
-          <defs><linearGradient id="g8" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F5EDE2"/><stop offset="1" stop-color="#E7D8C5"/></linearGradient></defs>
-          <rect width="400" height="250" fill="url(#g8)"/>
-          <ellipse cx="200" cy="172" rx="92" ry="26" fill="#C9B7A2"/>
-          <ellipse cx="200" cy="150" rx="88" ry="38" fill="#FFFFFF" stroke="#B9A690" stroke-width="4"/>
-          <circle cx="200" cy="144" r="30" fill="#315134"/>
-          <text x="200" y="151" text-anchor="middle" fill="#FDE68A" font-family="Georgia,serif" font-size="18" font-weight="bold">DBL</text>
-          <text x="200" y="42" text-anchor="middle" fill="#3F3227" font-family="Georgia,serif" font-size="17" font-weight="bold">MENU PILIHAN</text>
-        </svg>`
-      };
-      return svgs[type] || svgs.defaultbox;
-    }
+  const svgs = {
+    segobuntel: `<svg viewBox="0 0 400 250" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Sego Buntel">
+      <defs>
+        <linearGradient id="dbl-sb-bg" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#F6EEDC"/><stop offset="100%" stop-color="#DFCCB0"/>
+        </linearGradient>
+        <linearGradient id="dbl-sb-leaf" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#5F9E50"/><stop offset="100%" stop-color="#2D5A2A"/>
+        </linearGradient>
+        <radialGradient id="dbl-sb-rice" cx="45%" cy="38%" r="60%">
+          <stop offset="0%" stop-color="#FFFDF7"/><stop offset="100%" stop-color="#EDE2C8"/>
+        </radialGradient>
+      </defs>
+      <rect width="400" height="250" fill="url(#dbl-sb-bg)"/>
+      <circle cx="200" cy="134" r="98" fill="#C9B290" opacity="0.45"/>
+      <ellipse cx="200" cy="186" rx="108" ry="26" fill="#6E553A" opacity="0.24"/>
+      <!-- Daun pisang alas -->
+      <path d="M92 142 Q198 66 308 138 Q290 202 200 204 Q112 204 92 142Z" fill="url(#dbl-sb-leaf)"/>
+      <path d="M108 140 Q200 84 292 138 Q274 186 200 186 Q126 186 108 140Z" fill="#4B8340"/>
+      <path d="M116 144 Q200 160 284 144" stroke="#76B067" stroke-width="1.5" fill="none" opacity="0.5"/>
+      <!-- Nasi pulen hangat -->
+      <ellipse cx="200" cy="138" rx="74" ry="42" fill="url(#dbl-sb-rice)"/>
+      <g fill="#E4D7BC" opacity="0.85">
+        <ellipse cx="182" cy="126" rx="6" ry="3"/><ellipse cx="198" cy="118" rx="6" ry="3"/>
+        <ellipse cx="218" cy="122" rx="5" ry="3"/><ellipse cx="168" cy="138" rx="5" ry="3"/>
+        <ellipse cx="192" cy="134" rx="6" ry="3"/><ellipse cx="208" cy="140" rx="5" ry="3"/>
+      </g>
+      <!-- Lauk ayam/kering tempe cokelat keemasan -->
+      <ellipse cx="165" cy="144" rx="28" ry="18" fill="#8C4118"/>
+      <ellipse cx="162" cy="138" rx="22" ry="11" fill="#C26425"/>
+      <ellipse cx="155" cy="134" rx="10" ry="4" fill="#F6B97A" opacity="0.65"/>
+      <!-- Mie/bihun gurih -->
+      <path d="M188 158 Q208 146 226 160 Q242 150 250 158" stroke="#EAB308" stroke-width="5.5" fill="none" stroke-linecap="round"/>
+      <path d="M192 165 Q212 155 232 166" stroke="#D97706" stroke-width="4" fill="none" stroke-linecap="round"/>
+      <!-- Sambal merah mengilap & timun segar -->
+      <circle cx="236" cy="134" r="18" fill="#B91C1C"/>
+      <circle cx="233" cy="130" r="12" fill="#E12D2D"/>
+      <ellipse cx="229" cy="125" rx="5" ry="2.5" fill="#FCA5A5" opacity="0.7"/>
+      <circle cx="210" cy="110" r="11" fill="#86EFAC" stroke="#15803D" stroke-width="2.2"/>
+      <circle cx="210" cy="110" r="5" fill="#DCFCE7"/>
+      <!-- Taburan bawang goreng & uap -->
+      <g fill="#78350F"><circle cx="176" cy="128" r="2"/><circle cx="190" cy="123" r="1.8"/><circle cx="158" cy="146" r="1.8"/><circle cx="204" cy="133" r="1.6"/></g>
+      <path class="food-steam" d="M178 86 Q172 72 180 58" stroke="#FFFFFF" stroke-width="3.2" fill="none" stroke-linecap="round" opacity="0.65"/>
+      <path class="food-steam-delay" d="M214 82 Q220 66 212 52" stroke="#FFFFFF" stroke-width="3.2" fill="none" stroke-linecap="round" opacity="0.6"/>
+    </svg>`,
+
+    nasikuning: `<svg viewBox="0 0 400 250" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Nasi Kuning">
+      <defs>
+        <linearGradient id="dbl-nk-bg" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#FFF4D4"/><stop offset="100%" stop-color="#F2D38B"/>
+        </linearGradient>
+        <linearGradient id="dbl-nk-cone" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#FCD34D"/><stop offset="55%" stop-color="#F59E0B"/><stop offset="100%" stop-color="#D97706"/>
+        </linearGradient>
+      </defs>
+      <rect width="400" height="250" fill="url(#dbl-nk-bg)"/>
+      <ellipse cx="200" cy="186" rx="112" ry="28" fill="#8C6214" opacity="0.22"/>
+      <!-- Piring keramik + alas daun pisang -->
+      <ellipse cx="200" cy="150" rx="108" ry="52" fill="#FFFDF9" stroke="#E0CFAF" stroke-width="4"/>
+      <ellipse cx="200" cy="148" rx="90" ry="42" fill="#3E7A39"/>
+      <ellipse cx="200" cy="146" rx="84" ry="37" fill="#529149"/>
+      <!-- Kerucut nasi kuning -->
+      <path d="M150 146 Q200 58 250 146 Z" fill="url(#dbl-nk-cone)"/>
+      <path d="M150 146 Q200 162 250 146 Z" fill="#C97E06"/>
+      <path d="M180 112 Q194 88 202 74" stroke="#FEF08A" stroke-width="4" fill="none" stroke-linecap="round" opacity="0.65"/>
+      <!-- Lauk komplit -->
+      <ellipse cx="144" cy="152" rx="22" ry="13" fill="#9A3412"/>
+      <ellipse cx="142" cy="148" rx="16" ry="8" fill="#C2410C"/>
+      <circle cx="250" cy="150" r="16" fill="#FFFDF5" stroke="#E5DDD0" stroke-width="2"/>
+      <circle cx="250" cy="150" r="8.5" fill="#F59E0B"/>
+      <ellipse cx="248" cy="147" rx="3" ry="1.8" fill="#FEF08A"/>
+      <circle cx="174" cy="170" r="10" fill="#86EFAC" stroke="#15803D" stroke-width="2"/>
+      <circle cx="218" cy="170" r="9.5" fill="#DC2626"/>
+      <circle cx="216" cy="167" r="4" fill="#FCA5A5" opacity="0.65"/>
+      <!-- Taburan bawang goreng -->
+      <g fill="#78350F" opacity="0.85"><circle cx="195" cy="108" r="2"/><circle cx="206" cy="116" r="2"/><circle cx="188" cy="126" r="1.8"/><circle cx="212" cy="130" r="1.8"/></g>
+      <path class="food-steam" d="M186 64 Q180 50 188 38" stroke="#FFFFFF" stroke-width="3" fill="none" stroke-linecap="round" opacity="0.7"/>
+      <path class="food-steam-delay" d="M214 60 Q220 46 212 34" stroke="#FFFFFF" stroke-width="3" fill="none" stroke-linecap="round" opacity="0.6"/>
+    </svg>`,
+
+    tumpeng: `<svg viewBox="0 0 400 250" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Tumpeng dan Hampers">
+      <defs>
+        <linearGradient id="dbl-tp-bg" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#FFEFE2"/><stop offset="100%" stop-color="#F8CEAA"/>
+        </linearGradient>
+        <linearGradient id="dbl-tp-rice" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#FDE047"/><stop offset="60%" stop-color="#F59E0B"/><stop offset="100%" stop-color="#B45309"/>
+        </linearGradient>
+      </defs>
+      <rect width="400" height="250" fill="url(#dbl-tp-bg)"/>
+      <circle cx="200" cy="125" r="96" fill="#FFFFFF" opacity="0.28"/>
+      <ellipse cx="200" cy="192" rx="112" ry="26" fill="#7C3F17" opacity="0.24"/>
+      <ellipse cx="200" cy="174" rx="108" ry="34" fill="#A1622C"/>
+      <ellipse cx="200" cy="168" rx="98" ry="28" fill="#3F7A3B"/>
+      <polygon points="200,48 142,168 258,168" fill="url(#dbl-tp-rice)"/>
+      <ellipse cx="200" cy="168" rx="58" ry="15" fill="#C97E06"/>
+      <!-- Hiasan puncak cabai merah -->
+      <path d="M200 32 C194 40 194 48 200 52 C206 48 206 40 200 32 Z" fill="#DC2626"/>
+      <path d="M192 48 L200 38 L208 48" stroke="#15803D" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+      <!-- Lauk melingkar -->
+      <ellipse cx="128" cy="168" rx="17" ry="12" fill="#9A3412"/>
+      <circle cx="272" cy="166" r="14" fill="#FEF3C7" stroke="#D97706" stroke-width="2"/>
+      <circle cx="272" cy="166" r="6" fill="#F59E0B"/>
+      <circle cx="156" cy="184" r="10" fill="#DC2626"/>
+      <circle cx="244" cy="184" r="10" fill="#16A34A"/>
+      <circle cx="200" cy="188" r="10" fill="#FBBF24"/>
+      <g fill="#FEF08A" opacity="0.9">
+        <circle cx="130" cy="68" r="3"/><circle cx="268" cy="62" r="3.5"/><circle cx="288" cy="96" r="2.2"/><circle cx="114" cy="102" r="2.2"/>
+      </g>
+    </svg>`,
+
+    jumatberkat: `<svg viewBox="0 0 400 250" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Paket Jum'at Berkat">
+      <defs>
+        <linearGradient id="dbl-jb-bg" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#E7F5EC"/><stop offset="100%" stop-color="#C3E2CE"/>
+        </linearGradient>
+        <linearGradient id="dbl-jb-box" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#FFFDF8"/><stop offset="100%" stop-color="#EFE6D6"/>
+        </linearGradient>
+      </defs>
+      <rect width="400" height="250" fill="url(#dbl-jb-bg)"/>
+      <ellipse cx="200" cy="194" rx="98" ry="20" fill="#1F4D32" opacity="0.18"/>
+      <!-- Kotak makan kraft bersih dengan pita emas & hati -->
+      <rect x="114" y="74" width="172" height="114" rx="20" fill="url(#dbl-jb-box)" stroke="#315134" stroke-width="3.5"/>
+      <path d="M114 96 Q114 74 134 74 H266 Q286 74 286 96 V112 H114 Z" fill="#315134"/>
+      <rect x="188" y="74" width="24" height="114" fill="#F59E0B" opacity="0.22"/>
+      <path d="M172 112 Q200 84 228 112" stroke="#FCD34D" stroke-width="5" fill="none" stroke-linecap="round"/>
+      <circle cx="200" cy="148" r="24" fill="#FDECEC"/>
+      <path d="M200 138 C191 129 178 140 188 154 L200 166 L212 154 C222 140 209 129 200 138 Z" fill="#B91C1C"/>
+      <path class="food-steam" d="M168 62 Q162 48 170 36" stroke="#FFFFFF" stroke-width="3.2" fill="none" stroke-linecap="round" opacity="0.72"/>
+      <path class="food-steam-delay" d="M232 62 Q238 48 230 36" stroke="#FFFFFF" stroke-width="3.2" fill="none" stroke-linecap="round" opacity="0.72"/>
+    </svg>`,
+
+    sambal: `<svg viewBox="0 0 400 250" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Sego Buntel Cabe Ijo">
+      <defs>
+        <linearGradient id="dbl-sm-bg" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#EEF5DF"/><stop offset="100%" stop-color="#CBE3A6"/>
+        </linearGradient>
+      </defs>
+      <rect width="400" height="250" fill="url(#dbl-sm-bg)"/>
+      <ellipse cx="200" cy="186" rx="108" ry="25" fill="#466824" opacity="0.22"/>
+      <ellipse cx="200" cy="146" rx="96" ry="48" fill="#2F6630"/>
+      <ellipse cx="200" cy="144" rx="88" ry="41" fill="#4A8A45"/>
+      <!-- Nasi hangat -->
+      <ellipse cx="176" cy="138" rx="52" ry="30" fill="#FFFDF6"/>
+      <ellipse cx="172" cy="148" rx="22" ry="12" fill="#9A3412"/>
+      <!-- Mangkuk sambal cabe ijo mengilap -->
+      <circle cx="242" cy="142" r="28" fill="#1F2937"/>
+      <circle cx="242" cy="142" r="22" fill="#4D7C0F"/>
+      <circle cx="236" cy="136" r="6" fill="#A3E635" opacity="0.75"/>
+      <ellipse cx="250" cy="146" rx="6" ry="3.5" fill="#84CC16"/>
+      <circle cx="238" cy="150" r="3" fill="#DC2626"/>
+      <circle cx="250" cy="135" r="2.5" fill="#FEF08A"/>
+      <!-- Jeruk nipis -->
+      <circle cx="144" cy="122" r="13" fill="#84CC16" stroke="#365314" stroke-width="2"/>
+      <circle cx="144" cy="122" r="8" fill="#ECFCCB"/>
+      <path class="food-steam" d="M180 92 Q174 78 182 64" stroke="#FFFFFF" stroke-width="3" fill="none" stroke-linecap="round" opacity="0.65"/>
+    </svg>`,
+
+    ayambumbu: `<svg viewBox="0 0 400 250" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Lauk Rumahan">
+      <defs>
+        <linearGradient id="dbl-ay-bg" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#FDEEE2"/><stop offset="100%" stop-color="#F2C9AF"/>
+        </linearGradient>
+        <radialGradient id="dbl-ay-glaze" cx="40%" cy="35%" r="65%">
+          <stop offset="0%" stop-color="#EA580C"/><stop offset="55%" stop-color="#9A3412"/><stop offset="100%" stop-color="#6C2109"/>
+        </radialGradient>
+      </defs>
+      <rect width="400" height="250" fill="url(#dbl-ay-bg)"/>
+      <ellipse cx="200" cy="186" rx="110" ry="26" fill="#7C2D12" opacity="0.22"/>
+      <ellipse cx="200" cy="148" rx="104" ry="48" fill="#FFFDF9" stroke="#DEC7B4" stroke-width="4"/>
+      <ellipse cx="200" cy="146" rx="88" ry="38" fill="#FBF3E8"/>
+      <!-- Lauk glazed kecap/bumbu bakar -->
+      <ellipse cx="182" cy="144" rx="48" ry="25" fill="url(#dbl-ay-glaze)"/>
+      <ellipse cx="170" cy="134" rx="18" ry="6" fill="#FDBA74" opacity="0.58"/>
+      <path d="M150 144 Q182 136 214 146" stroke="#451A03" stroke-width="3" fill="none" stroke-linecap="round" opacity="0.5"/>
+      <!-- Tahu/tempe & garnish -->
+      <rect x="226" y="132" width="40" height="16" rx="7" transform="rotate(-14 226 132)" fill="#FDE68A" stroke="#D97706" stroke-width="2.2"/>
+      <circle cx="152" cy="170" r="9" fill="#86EFAC" stroke="#15803D" stroke-width="2"/>
+      <circle cx="226" cy="170" r="8" fill="#DC2626"/>
+      <g fill="#16A34A"><circle cx="176" cy="132" r="2.2"/><circle cx="192" cy="140" r="2"/><circle cx="164" cy="148" r="2"/></g>
+      <path class="food-steam" d="M180 96 Q174 80 182 66" stroke="#FFFFFF" stroke-width="3.2" fill="none" stroke-linecap="round" opacity="0.68"/>
+      <path class="food-steam-delay" d="M212 94 Q218 78 210 64" stroke="#FFFFFF" stroke-width="3.2" fill="none" stroke-linecap="round" opacity="0.58"/>
+    </svg>`,
+
+    minuman: `<svg viewBox="0 0 400 250" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Minuman Segar">
+      <defs>
+        <linearGradient id="dbl-mn-bg" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#FDF1E0"/><stop offset="100%" stop-color="#F0CFA9"/>
+        </linearGradient>
+        <linearGradient id="dbl-mn-tea" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#D97706"/><stop offset="100%" stop-color="#7C2D12"/>
+        </linearGradient>
+      </defs>
+      <rect width="400" height="250" fill="url(#dbl-mn-bg)"/>
+      <ellipse cx="200" cy="202" rx="54" ry="12" fill="#7C2D12" opacity="0.22"/>
+      <line x1="216" y1="28" x2="198" y2="122" stroke="#B91C1C" stroke-width="7.5" stroke-linecap="round"/>
+      <polygon points="154,66 246,66 232,198 168,198" fill="url(#dbl-mn-tea)"/>
+      <polygon points="156,74 244,74 238,118 162,118" fill="#FDE68A" opacity="0.45"/>
+      <rect x="148" y="56" width="104" height="14" rx="7" fill="#FFFFFF" opacity="0.95"/>
+      <rect x="174" y="120" width="22" height="22" rx="5" fill="#FFFFFF" opacity="0.45" transform="rotate(-10 185 131)"/>
+      <rect x="204" y="142" width="20" height="20" rx="5" fill="#FFFFFF" opacity="0.4" transform="rotate(14 214 152)"/>
+      <circle cx="242" cy="68" r="18" fill="#FACC15" stroke="#CA8A04" stroke-width="2.5"/>
+      <circle cx="242" cy="68" r="12" fill="#FEF9C3"/>
+    </svg>`,
+
+    defaultbox: `<svg viewBox="0 0 400 250" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Menu Depot Bu Laura">
+      <defs>
+        <linearGradient id="dbl-df-bg" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#F6EEE3"/><stop offset="100%" stop-color="#E4D3BE"/>
+        </linearGradient>
+      </defs>
+      <rect width="400" height="250" fill="url(#dbl-df-bg)"/>
+      <ellipse cx="200" cy="182" rx="92" ry="22" fill="#6F5B47" opacity="0.18"/>
+      <ellipse cx="200" cy="144" rx="86" ry="42" fill="#FFFDF9" stroke="#CBB7A0" stroke-width="4"/>
+      <ellipse cx="200" cy="142" rx="68" ry="30" fill="#4B8340" opacity="0.22"/>
+      <circle cx="200" cy="138" r="30" fill="#315134"/>
+      <text x="200" y="145" text-anchor="middle" fill="#FDE68A" font-family="Georgia,serif" font-size="16" font-weight="bold">DBL</text>
+      <path class="food-steam" d="M186 86 Q180 72 188 60" stroke="#FFFFFF" stroke-width="3" fill="none" stroke-linecap="round" opacity="0.7"/>
+      <path class="food-steam-delay" d="M214 84 Q220 70 212 58" stroke="#FFFFFF" stroke-width="3" fill="none" stroke-linecap="round" opacity="0.6"/>
+    </svg>`
+  };
+  return svgs[type] || svgs.defaultbox;
+}
 
     function renderMenuMedia(item) {
       const fallbackType = sanitizeSvgType(item.svgType);
