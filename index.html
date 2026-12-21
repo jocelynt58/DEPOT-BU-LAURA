@@ -3376,7 +3376,610 @@
 .menu-card.featured .menu-media {
   aspect-ratio: 16 / 9;
 }
+/* =========================================================
+   GRID BESAR: LAUK KATERING & MAKAN SIANG (SERAGAM MENU HARIAN)
+   ========================================================= */
+#cateringGrid,
+#lunchScheduleContainer .lunch-list {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 18px;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  overflow: visible;
+}
 
+@media (min-width: 640px) {
+  #cateringGrid,
+  #lunchScheduleContainer .lunch-list {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 18px;
+  }
+}
+
+@media (min-width: 980px) {
+  #cateringGrid,
+  #lunchScheduleContainer .lunch-list {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+  }
+}
+
+/* --- Kartu Lauk Katering --- */
+#cateringGrid .catering-card:not(.is-libur) {
+  display: flex !important;
+  flex-direction: column;
+  grid-template-columns: none;
+  gap: 0;
+  padding: 0;
+  align-items: stretch;
+  border-radius: var(--radius, 18px);
+  overflow: hidden;
+  background: var(--surface, #FFFFFF);
+  border: 1px solid var(--border, #E8DDD0);
+  box-shadow: var(--shadow-sm, 0 2px 8px rgba(31, 26, 23, 0.06));
+}
+
+#cateringGrid .catering-card.is-today:not(.is-libur) {
+  border: 2px solid var(--green);
+  box-shadow: 0 8px 24px rgba(49, 81, 52, 0.15);
+}
+
+#cateringGrid .catering-card:not(.is-libur) .catering-media {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  border-radius: 0;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+#cateringGrid .catering-card:not(.is-libur) .catering-media img,
+#cateringGrid .catering-card:not(.is-libur) .catering-media svg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.25s ease;
+}
+
+#cateringGrid .catering-card:not(.is-libur):hover .catering-media img {
+  transform: scale(1.03);
+}
+
+#cateringGrid .catering-card:not(.is-libur) .day-badges-top {
+  display: flex !important;
+  top: 12px;
+  left: 12px;
+  right: 12px;
+}
+
+#cateringGrid .catering-card:not(.is-libur) .catering-body {
+  padding: 14px 16px 16px;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  gap: 8px;
+}
+
+#cateringGrid .catering-card:not(.is-libur) .catering-day-title {
+  font-size: 1.08rem;
+  line-height: 1.28;
+}
+
+#cateringGrid .catering-card:not(.is-libur) .catering-day-left .badge-today {
+  display: none; /* sudah tampil rapi di pojok atas foto */
+}
+
+#cateringGrid .catering-card:not(.is-libur) .catering-price {
+  font-size: 1.06rem;
+}
+
+[data-theme="dark"] #cateringGrid .catering-price {
+  color: #F28B8B;
+}
+
+#cateringGrid .catering-card:not(.is-libur) .catering-list {
+  font-size: 0.85rem;
+  line-height: 1.48;
+  gap: 3px;
+  flex: 1;
+}
+
+#cateringGrid .catering-card:not(.is-libur) .catering-actions {
+  margin-top: auto;
+  padding-top: 10px;
+  border-top: 1px dashed var(--border, #E8DDD0);
+  display: flex;
+  justify-content: stretch;
+}
+
+#cateringGrid .catering-card:not(.is-libur) .catering-actions .btn {
+  width: 100%;
+  min-width: 0;
+  padding: 9px 14px;
+  font-size: 0.84rem;
+}
+
+#cateringGrid .catering-card:not(.is-libur) .catering-actions .stepper {
+  width: 100%;
+  justify-content: space-between;
+}
+
+/* Hari libur katering tetap ringkas selebar baris */
+#cateringGrid .catering-card.is-libur {
+  grid-column: 1 / -1;
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  border-radius: 14px;
+  opacity: 0.88;
+}
+
+#cateringGrid .catering-card.is-libur .catering-media {
+  display: none !important;
+}
+
+#cateringGrid .catering-card.is-libur .catering-body {
+  padding: 0;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+}
+
+#cateringGrid .catering-card.is-libur .catering-list {
+  margin: 0;
+  flex: 1;
+  text-align: right;
+  font-size: 0.82rem;
+}
+
+/* --- Kartu Paket Makan Siang (ubah dari tabel jadi grid kartu) --- */
+#lunchScheduleContainer .lunch-head-row {
+  display: none !important;
+}
+
+#lunchScheduleContainer .lunch-row:not(.is-libur),
+#lunchScheduleContainer .lunch-row:last-child:not(.is-libur) {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: auto 1fr auto;
+  grid-template-areas:
+    "thumb thumb"
+    "info info"
+    "price actions";
+  gap: 0;
+  padding: 0;
+  align-items: stretch;
+  background: var(--surface, #FFFFFF);
+  border: 1px solid var(--border, #E8DDD0);
+  border-radius: var(--radius, 18px);
+  overflow: hidden;
+  box-shadow: var(--shadow-sm, 0 2px 8px rgba(31, 26, 23, 0.06));
+}
+
+#lunchScheduleContainer .lunch-row.is-today:not(.is-libur) {
+  background: var(--surface, #FFFFFF);
+  border: 2px solid var(--green);
+  box-shadow: 0 8px 24px rgba(49, 81, 52, 0.15);
+}
+
+[data-theme="dark"] #lunchScheduleContainer .lunch-row.is-today:not(.is-libur) {
+  background: var(--surface);
+  border-color: var(--green);
+}
+
+#lunchScheduleContainer .lunch-row:not(.is-libur) .lunch-day-col {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 2;
+  display: flex !important;
+  flex-direction: row;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  pointer-events: none;
+}
+
+#lunchScheduleContainer .lunch-row:not(.is-libur) .lunch-day-name {
+  background: rgba(255, 255, 255, 0.94);
+  color: var(--ink, #1F1A17);
+  border: 1px solid rgba(31, 26, 23, 0.08);
+  padding: 4px 11px;
+  border-radius: 999px;
+  font-family: var(--font-sans);
+  font-size: 0.74rem;
+  font-weight: 800;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.18);
+}
+
+[data-theme="dark"] #lunchScheduleContainer .lunch-row:not(.is-libur) .lunch-day-name {
+  background: rgba(27, 32, 29, 0.92);
+  color: var(--ink);
+  border-color: var(--border-strong);
+}
+
+#lunchScheduleContainer .lunch-row:not(.is-libur) .lunch-thumb {
+  grid-area: thumb;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  border: none;
+  border-radius: 0;
+  overflow: hidden;
+}
+
+#lunchScheduleContainer .lunch-row:not(.is-libur) .lunch-thumb img,
+#lunchScheduleContainer .lunch-row:not(.is-libur) .lunch-thumb svg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.25s ease;
+}
+
+#lunchScheduleContainer .lunch-row:not(.is-libur):hover .lunch-thumb img {
+  transform: scale(1.03);
+}
+
+#lunchScheduleContainer .lunch-row:not(.is-libur) .lunch-info {
+  grid-area: info;
+  padding: 14px 16px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+#lunchScheduleContainer .lunch-row:not(.is-libur) .lunch-day-mobile {
+  display: none !important;
+}
+
+#lunchScheduleContainer .lunch-row:not(.is-libur) .lunch-menu-title {
+  font-family: var(--font-serif);
+  font-size: 1.06rem;
+  line-height: 1.28;
+  font-weight: 700;
+}
+
+#lunchScheduleContainer .lunch-row:not(.is-libur) .lunch-menu-desc {
+  font-size: 0.85rem;
+  line-height: 1.45;
+  margin-top: 0;
+  color: var(--ink-muted);
+}
+
+#lunchScheduleContainer .lunch-row:not(.is-libur) .lunch-price {
+  grid-area: price;
+  margin: 0;
+  padding: 11px 8px 16px 16px;
+  border-top: 1px dashed var(--border, #E8DDD0);
+  display: flex;
+  align-items: center;
+  text-align: left;
+  font-size: 1.1rem;
+  font-weight: 800;
+  color: var(--red-dark, #8F1515);
+}
+
+[data-theme="dark"] #lunchScheduleContainer .lunch-row:not(.is-libur) .lunch-price {
+  color: #F28B8B;
+}
+
+#lunchScheduleContainer .lunch-row:not(.is-libur) .lunch-actions {
+  grid-area: actions;
+  margin: 0;
+  padding: 11px 16px 16px 8px;
+  border-top: 1px dashed var(--border, #E8DDD0);
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+/* Hari libur makan siang tetap ringkas selebar baris */
+#lunchScheduleContainer .lunch-row.is-libur,
+#lunchScheduleContainer .lunch-row.is-libur:last-child {
+  grid-column: 1 / -1;
+  display: flex !important;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  border: 1px solid var(--border, #E8DDD0);
+  border-radius: 14px;
+  background: var(--surface-soft, #F7EFE4);
+}
+
+[data-theme="dark"] #lunchScheduleContainer .lunch-row.is-libur,
+[data-theme="dark"] #lunchScheduleContainer .lunch-row.is-libur:last-child {
+  background: #171B18;
+  border-color: #353D38;
+}
+
+/* =========================================================
+   POP-UP SAMBUTAN AWAL (FUN & RESPONSIF)
+   ========================================================= */
+body.welcome-lock {
+  overflow: hidden;
+}
+
+.welcome-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  background: rgba(20, 16, 13, 0.62);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+}
+
+.welcome-overlay.open {
+  display: flex;
+  animation: welcomeFadeIn 0.22s ease both;
+}
+
+.welcome-overlay.closing {
+  animation: welcomeFadeOut 0.2s ease both;
+}
+
+.welcome-card {
+  position: relative;
+  width: 100%;
+  max-width: 440px;
+  max-height: 92vh;
+  overflow-y: auto;
+  border-radius: 26px;
+  background: var(--surface, #FFFFFF);
+  border: 1px solid var(--border, #E8DDD0);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.30);
+  text-align: center;
+  transform-origin: center;
+}
+
+.welcome-overlay.open .welcome-card {
+  animation: welcomePopIn 0.42s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+.welcome-overlay.closing .welcome-card {
+  animation: welcomePopOut 0.18s ease both;
+}
+
+.welcome-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 5;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.48);
+  background: rgba(0, 0, 0, 0.30);
+  color: #FFFFFF;
+  font-size: 1.1rem;
+  font-weight: 700;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform 0.18s ease, background 0.18s ease;
+}
+
+.welcome-close:hover {
+  background: rgba(0, 0, 0, 0.50);
+  transform: scale(1.08) rotate(90deg);
+}
+
+.welcome-hero {
+  position: relative;
+  padding: 28px 22px 24px;
+  color: #FFFDF9;
+  background: linear-gradient(135deg, var(--green-dark, #223A24) 0%, var(--green, #315134) 68%, var(--gold, #C88A16) 145%);
+  border-radius: 0 0 36px 36px / 0 0 20px 20px;
+  overflow: hidden;
+}
+
+.welcome-sparkle {
+  position: absolute;
+  font-size: 1.15rem;
+  opacity: 0.9;
+  pointer-events: none;
+  animation: welcomeFloat 3.4s ease-in-out infinite;
+}
+
+.welcome-sparkle.s1 { top: 18px; left: 22px; animation-delay: 0s; }
+.welcome-sparkle.s2 { top: 58px; left: 48px; font-size: 0.9rem; animation-delay: 0.7s; }
+.welcome-sparkle.s3 { top: 44px; right: 56px; font-size: 0.95rem; animation-delay: 1.1s; }
+.welcome-sparkle.s4 { bottom: 20px; right: 24px; animation-delay: 1.5s; }
+.welcome-sparkle.s5 { bottom: 18px; left: 28px; font-size: 0.95rem; animation-delay: 0.4s; }
+
+.welcome-avatar {
+  position: relative;
+  z-index: 2;
+  width: 84px;
+  height: 84px;
+  margin: 0 auto 12px;
+  border-radius: 50%;
+  background: #FFFDF9;
+  border: 3px solid var(--gold, #C88A16);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.22);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  font-size: 2.35rem;
+  animation: welcomeBounce 2.6s ease-in-out infinite;
+}
+
+.welcome-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.welcome-pill {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 13px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.18);
+  border: 1px solid rgba(255, 255, 255, 0.34);
+  color: #FFFDF7;
+  font-size: 0.76rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  margin-bottom: 10px;
+}
+
+.welcome-title {
+  position: relative;
+  z-index: 2;
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 1.5rem;
+  line-height: 1.22;
+  color: #FFFFFF;
+}
+
+.welcome-body {
+  padding: 20px 22px 22px;
+}
+
+.welcome-desc {
+  margin: 0 0 16px;
+  font-size: 0.91rem;
+  line-height: 1.52;
+  color: var(--ink-muted, #665B52);
+}
+
+.welcome-shortcuts {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 9px;
+  margin-bottom: 18px;
+}
+
+.welcome-shortcut {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 11px 6px;
+  border-radius: 14px;
+  border: 1px solid var(--border-strong, #D5C5B2);
+  background: var(--surface-soft, #F7EFE4);
+  color: var(--ink, #1F1A17);
+  font-size: 0.76rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform 0.16s ease, border-color 0.16s ease, background 0.16s ease;
+}
+
+.welcome-shortcut span:first-child {
+  font-size: 1.25rem;
+  line-height: 1;
+}
+
+.welcome-shortcut:hover {
+  transform: translateY(-2px);
+  border-color: var(--green);
+  background: var(--green-soft, #E9F1E9);
+}
+
+.welcome-shortcut small {
+  font-size: 0.67rem;
+  font-weight: 600;
+  color: var(--ink-muted, #665B52);
+}
+
+.welcome-cta {
+  width: 100%;
+  padding: 12px 18px;
+  border: none;
+  border-radius: 999px;
+  background: var(--red, #B91C1C);
+  color: #FFFFFF;
+  font-size: 0.96rem;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 8px 20px rgba(185, 28, 28, 0.28);
+  transition: transform 0.16s ease, background 0.16s ease;
+}
+
+.welcome-cta:hover {
+  background: var(--red-dark, #8F1515);
+  transform: translateY(-1px);
+}
+
+.welcome-skip {
+  margin-top: 10px;
+  padding: 4px 10px;
+  border: none;
+  background: transparent;
+  color: var(--ink-soft, #8A7D72);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.welcome-skip:hover {
+  color: var(--ink, #1F1A17);
+}
+
+@keyframes welcomeFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes welcomeFadeOut {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+@keyframes welcomePopIn {
+  from { opacity: 0; transform: scale(0.84) translateY(20px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+@keyframes welcomePopOut {
+  from { opacity: 1; transform: scale(1); }
+  to { opacity: 0; transform: scale(0.92) translateY(10px); }
+}
+@keyframes welcomeBounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
+}
+@keyframes welcomeFloat {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-8px) rotate(12deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .welcome-overlay.open,
+  .welcome-overlay.closing,
+  .welcome-overlay.open .welcome-card,
+  .welcome-overlay.closing .welcome-card,
+  .welcome-avatar,
+  .welcome-sparkle {
+    animation: none !important;
+  }
+}
 
   </style>
 </head>
@@ -9772,6 +10375,79 @@ renderAdminPanel = function () {
       renderCateringView();
       renderLunchView();
     }, 60000);
+        // Pop-up Sambutan Awal (sekali per sesi browser)
+    (function initWelcomePopup() {
+      const overlay = document.getElementById('welcomeOverlay');
+      if (!overlay) return;
+
+      const SESSION_KEY = 'welcome_popup_shown_v1';
+      let alreadyShown = false;
+
+      try {
+        alreadyShown = sessionStorage.getItem(SESSION_KEY) === '1';
+      } catch (_) {
+        // Fallback jika mode privat/storage diblokir
+      }
+
+      if (alreadyShown) {
+        overlay.classList.remove('open', 'closing');
+        overlay.setAttribute('aria-hidden', 'true');
+        document.body.classList.remove('welcome-lock');
+        return;
+      }
+
+      let isClosing = false;
+      overlay.classList.add('open');
+      overlay.classList.remove('closing');
+      overlay.setAttribute('aria-hidden', 'false');
+      document.body.classList.add('welcome-lock');
+
+      try {
+        sessionStorage.setItem(SESSION_KEY, '1');
+      } catch (_) {}
+
+      function closeWelcomePopup(targetMode) {
+        if (isClosing || !overlay.classList.contains('open')) return;
+        isClosing = true;
+        overlay.classList.add('closing');
+        document.body.classList.remove('welcome-lock');
+
+        window.setTimeout(() => {
+          overlay.classList.remove('open', 'closing');
+          overlay.setAttribute('aria-hidden', 'true');
+          isClosing = false;
+
+          if (targetMode && typeof renderModeVisibility === 'function') {
+            state.menuMode = targetMode;
+            renderModeVisibility();
+            const targetSection = document.getElementById('daftar-menu');
+            if (targetSection) targetSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }
+        }, 200);
+      }
+
+      const closeBtn = document.getElementById('welcomeCloseBtn');
+      const ctaBtn = document.getElementById('welcomeCtaBtn');
+      const skipBtn = document.getElementById('welcomeSkipBtn');
+
+      if (closeBtn) closeBtn.addEventListener('click', () => closeWelcomePopup());
+      if (ctaBtn) ctaBtn.addEventListener('click', () => closeWelcomePopup());
+      if (skipBtn) skipBtn.addEventListener('click', () => closeWelcomePopup());
+
+      overlay.addEventListener('click', (e) => {
+        if (e.target === overlay) closeWelcomePopup();
+      });
+
+      overlay.querySelectorAll('[data-welcome-mode]').forEach((btn) => {
+        btn.addEventListener('click', () => closeWelcomePopup(btn.dataset.welcomeMode));
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && overlay.classList.contains('open')) {
+          closeWelcomePopup();
+        }
+      });
+    })();
   </script>
 </body>
 </html>
