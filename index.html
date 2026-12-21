@@ -10406,8 +10406,6 @@ renderAdminPanel = function () {
     if (isClosing || !overlay.classList.contains('open')) return;
     isClosing = true;
     try {
-      sessionStorage.setItem(SESSION_KEY, '1');
-    } catch (_) {}
     overlay.classList.add('closing');
     document.body.classList.remove('welcome-lock');
         window.setTimeout(() => {
