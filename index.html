@@ -3786,7 +3786,13 @@ body.welcome-lock {
   position: relative;
   padding: 28px 22px 24px;
   color: #FFFDF9;
-  background: linear-gradient(135deg, var(--green-dark, #223A24) 0%, var(--green, #315134) 68%, var(--gold, #C88A16) 145%);
+  /* Warna mengikuti palet tema aktif: hijau/navy/merah/burgundy/terracotta. */
+  background: linear-gradient(
+    125deg,
+    var(--green-dark, #223A24) 0%,
+    var(--green, #315134) 56%,
+    var(--red-dark, #8F1515) 100%
+  );
   border-radius: 0 0 36px 36px / 0 0 20px 20px;
   overflow: hidden;
 }
@@ -4719,6 +4725,78 @@ input, textarea, select { max-width: 100%; }
   .hero-card { padding-left: 16px; padding-right: 16px; }
 }
 
+</style>
+
+
+<style id="depot-warm-homemade-food-design">
+/* Warm Homemade Food: penyegaran visual tanpa mengubah palet tema yang ada. */
+.hero-card {
+  isolation: isolate;
+  position: relative;
+  border-radius: 26px;
+  box-shadow: 0 18px 44px rgba(38, 32, 24, .16);
+}
+.hero-card::before {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  width: clamp(150px, 25vw, 250px);
+  aspect-ratio: 1;
+  right: -34px;
+  bottom: -58px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 248, 230, .28);
+  background:
+    radial-gradient(circle, transparent 0 37%, rgba(255,248,230,.13) 38% 40%, transparent 41% 48%, rgba(255,248,230,.10) 49% 51%, transparent 52%),
+    radial-gradient(circle, rgba(255,248,230,.10), rgba(255,248,230,.025) 66%, transparent 68%);
+  box-shadow: 0 0 0 12px rgba(255,248,230,.035), 0 0 0 26px rgba(255,248,230,.025);
+  pointer-events: none;
+}
+.hero-card > * { position: relative; z-index: 1; }
+.hero-desc { max-width: 48ch; line-height: 1.7; }
+.hero-info-panel {
+  border-radius: 20px;
+  background: rgba(255, 250, 239, .14);
+  backdrop-filter: blur(8px);
+}
+
+/* Foto menu menjadi fokus utama, tanpa mengganti gambar atau data katalog. */
+.menu-card {
+  border-radius: 20px;
+  background: var(--surface);
+  box-shadow: 0 7px 22px rgba(48, 39, 27, .075);
+}
+.menu-media {
+  aspect-ratio: 4 / 3;
+  background: linear-gradient(145deg, var(--surface-soft), var(--surface));
+}
+.menu-media img { transition: transform .45s cubic-bezier(.2,.65,.3,1), filter .3s ease; }
+.menu-card:hover .menu-media img { transform: scale(1.045); }
+.menu-body { padding: 15px 16px 17px; gap: 8px; }
+.menu-body h3, .menu-body .menu-name { line-height: 1.3; letter-spacing: -.01em; }
+.menu-badge { top: 12px; left: 12px; padding: 6px 11px; }
+.menu-cat-tag { bottom: 12px; right: 12px; }
+
+/* Header kategori terasa seperti bagian dari katalog depot. */
+.section-head { margin-top: 24px; margin-bottom: 14px; }
+.section-title { letter-spacing: -.025em; }
+.menu-filter-heading {
+  border-radius: 17px;
+  box-shadow: 0 5px 16px rgba(49, 42, 31, .045);
+}
+.hl-card { border-radius: 18px; }
+
+@media (max-width: 600px) {
+  .hero-card { gap: 17px; }
+  .hero-card::before { width: 150px; right: -44px; bottom: -46px; opacity: .75; }
+  .hero-desc { font-size: .93rem; }
+  .menu-card { border-radius: 18px; }
+  .menu-media { aspect-ratio: 4 / 3; }
+  .menu-body { padding: 13px 14px 15px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .menu-media img { transition: none !important; }
+}
 </style>
 
 </head>
@@ -11520,7 +11598,8 @@ renderAdminPanel = function () {
   const audio = new Audio();
   audio.preload = 'none';
   audio.loop = true;
-  audio.volume = 0.58;
+  // Musik latar dibuat lembut agar tidak mengganggu proses pemesanan.
+  audio.volume = 0.18;
   let playing = false;
   let activeTheme = '';
 
