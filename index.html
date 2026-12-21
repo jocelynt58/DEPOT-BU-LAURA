@@ -10376,12 +10376,15 @@ renderAdminPanel = function () {
       renderLunchView();
     }, 60000);
     
-         // Pop-up Sambutan Awal
+             // Pop-up Sambutan Awal
     (function initWelcomePopup() {
       const overlay = document.getElementById('welcomeOverlay');
       if (!overlay) return;
 
       let isClosing = false;
+      overlay.classList.remove('closing');
+      overlay.classList.add('open');
+      overlay.setAttribute('aria-hidden', 'false');
       document.body.classList.add('welcome-lock');
 
       function closeWelcomePopup(targetMode) {
