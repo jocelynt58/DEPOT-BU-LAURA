@@ -2393,6 +2393,493 @@
   text-align: center;
 }
 
+
+/* =====================================================================
+ * OPTIMASI TAMPILAN MENU, KATERING, MAKAN SIANG & KONTAK (RAPI & JELAS)
+ * ===================================================================== */
+#daftar-menu {
+  scroll-margin-top: 64px;
+}
+@media (max-width: 779px) {
+  /* Jangan kunci filter setinggi 30% layar HP saat scroll membaca menu */
+  .controls {
+    position: static;
+    padding: 10px 0 6px;
+    background: transparent;
+    backdrop-filter: none;
+  }
+  .section-head {
+    margin: 12px 0 10px;
+  }
+}
+.section-head-wrap {
+  flex-wrap: wrap;
+  align-items: center;
+}
+.section-hint-pill {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--ink-soft);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* Tab utama: tampilkan subjudul singkat & harga bahkan di HP */
+.mode-tabs {
+  gap: 5px;
+  padding: 4px;
+  margin-bottom: 10px;
+}
+.mode-tab {
+  padding: 8px 5px;
+  gap: 2px;
+}
+.mode-tab-title {
+  font-size: 0.8rem;
+  line-height: 1.18;
+}
+.mode-tab-sub {
+  display: block;
+  font-size: 0.65rem;
+  line-height: 1.2;
+  opacity: 0.88;
+  font-weight: 600;
+}
+@media (min-width: 640px) {
+  .mode-tab { padding: 10px 12px; gap: 3px; }
+  .mode-tab-title { font-size: 0.9rem; }
+  .mode-tab-sub { font-size: 0.73rem; }
+}
+
+/* Pengelompokan kategori di tab Menu Harian */
+.menu-group {
+  margin-bottom: 20px;
+}
+.menu-group:last-child {
+  margin-bottom: 0;
+}
+.menu-group-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 0 0 10px;
+  padding-bottom: 6px;
+  border-bottom: 1.5px solid var(--border-strong);
+}
+.menu-group-heading h3 {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 1.06rem;
+  color: var(--ink);
+}
+.menu-group-heading span {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--ink-soft);
+  white-space: nowrap;
+}
+
+/* Kartu Menu Harian: Horizontal ala aplikasi pesan antar di layar HP */
+@media (max-width: 600px) {
+  #menuGrid .menu-grid,
+  .menu-grid {
+    grid-template-columns: 1fr !important;
+    gap: 10px !important;
+  }
+  .menu-card {
+    display: grid !important;
+    grid-template-columns: 94px minmax(0, 1fr);
+    gap: 11px;
+    padding: 10px;
+    align-items: stretch;
+    border-radius: 14px;
+  }
+  .menu-card:hover {
+    transform: none;
+  }
+  .menu-media {
+    width: 94px;
+    height: 94px;
+    aspect-ratio: 1 / 1;
+    border-radius: 11px;
+    align-self: center;
+  }
+  .menu-cat-tag {
+    display: none;
+  }
+  .menu-badge {
+    top: 6px;
+    left: 6px;
+    font-size: 0.63rem;
+    padding: 2px 7px;
+  }
+  .menu-body {
+    padding: 0 !important;
+    gap: 4px;
+    min-width: 0;
+  }
+  .menu-name {
+    font-size: 0.94rem !important;
+    line-height: 1.24;
+  }
+  .menu-desc {
+    font-size: 0.77rem !important;
+    line-height: 1.38;
+    -webkit-line-clamp: 3;
+    flex: 1;
+  }
+  .menu-foot {
+    margin-top: 6px;
+    padding-top: 7px;
+    flex-wrap: nowrap;
+    gap: 8px;
+  }
+  .menu-price {
+    font-size: 0.95rem !important;
+    white-space: nowrap;
+  }
+  .menu-foot .btn {
+    padding: 6px 12px !important;
+    font-size: 0.77rem !important;
+    min-height: 32px;
+  }
+  .stepper button {
+    width: 30px;
+    height: 30px;
+    font-size: 0.96rem;
+  }
+}
+
+/* Bar Porsi Global Katering (1 pemilih porsi yang jelas) */
+.portion-global-left {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.portion-global-label {
+  font-size: 0.85rem;
+  font-weight: 800;
+  color: var(--ink);
+}
+.portion-global-sub {
+  font-size: 0.74rem;
+  color: var(--ink-muted);
+}
+.catering-portion-pill {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+  background: var(--green-soft);
+  color: var(--green-dark);
+  font-size: 0.69rem;
+  font-weight: 700;
+}
+.catering-price {
+  font-family: var(--font-sans);
+  font-size: 0.86rem;
+  font-weight: 800;
+  color: var(--red-dark);
+  white-space: nowrap;
+}
+.catering-card.is-libur .catering-price {
+  color: var(--ink-soft);
+}
+.catering-day-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.catering-media {
+  cursor: pointer;
+}
+.catering-card.is-libur .catering-media {
+  cursor: default;
+}
+
+/* Tampilkan semua hari Senin–Jum'at di HP dengan kartu horizontal ringkas */
+.day-pills-mobile {
+  display: none !important;
+}
+.catering-card.mobile-hidden {
+  display: flex !important;
+}
+@media (max-width: 959px) {
+  .catering-grid {
+    gap: 10px;
+  }
+  .catering-card:not(.is-libur) {
+    display: grid !important;
+    grid-template-columns: 88px minmax(0, 1fr);
+    gap: 11px;
+    padding: 10px;
+    align-items: start;
+    border-radius: 14px;
+  }
+  .catering-card:not(.is-libur) .catering-media {
+    width: 88px;
+    height: 88px;
+    aspect-ratio: 1 / 1;
+    border-radius: 11px;
+  }
+  .catering-card:not(.is-libur) .day-badges-top {
+    display: none;
+  }
+  .catering-card:not(.is-libur) .catering-body {
+    padding: 0;
+    gap: 5px;
+    min-width: 0;
+  }
+  .catering-card:not(.is-libur) .catering-day-title {
+    font-size: 0.96rem;
+  }
+  .catering-card:not(.is-libur) .catering-list {
+    font-size: 0.79rem;
+    line-height: 1.38;
+    gap: 2px;
+  }
+  .catering-card:not(.is-libur) .catering-actions {
+    margin-top: 4px;
+    display: flex;
+    justify-content: flex-end;
+  }
+  .catering-card:not(.is-libur) .catering-actions .btn {
+    width: auto;
+    min-width: 112px;
+    padding: 6px 14px;
+    font-size: 0.78rem;
+  }
+  .catering-card:not(.is-libur) .catering-actions .stepper {
+    width: auto;
+    min-width: 120px;
+  }
+  /* Hari Libur di Katering: cukup 1 baris tipis tanpa foto */
+  .catering-card.is-libur {
+    flex-direction: row !important;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 14px;
+    border-radius: 12px;
+    opacity: 0.85;
+  }
+  .catering-card.is-libur .catering-media {
+    display: none;
+  }
+  .catering-card.is-libur .catering-body {
+    padding: 0;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    width: 100%;
+  }
+  .catering-card.is-libur .catering-list {
+    font-size: 0.77rem;
+    margin: 0;
+    flex: 1;
+    text-align: right;
+  }
+}
+@media (min-width: 960px) {
+  .catering-card.is-libur .catering-media {
+    aspect-ratio: 4 / 3;
+    opacity: 0.55;
+  }
+  .catering-card .catering-actions {
+    margin-top: auto;
+  }
+}
+
+/* Paket 1 Minggu: dropdown admin WA ringkas di dalam kartu */
+.weekly-bundle-breakdown {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: rgba(255, 253, 249, 0.82);
+  margin-left: 6px;
+}
+.weekly-bundle-actions {
+  flex-direction: column;
+  align-items: stretch;
+  min-width: 220px;
+}
+@media (max-width: 779px) {
+  .weekly-bundle-actions {
+    min-width: 0;
+    width: 100%;
+  }
+}
+.bundle-btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.bundle-btn-row .btn {
+  flex: 1;
+}
+.bundle-admin-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: rgba(255, 253, 249, 0.9);
+}
+.bundle-admin-select {
+  flex: 1;
+  min-width: 0;
+  padding: 6px 10px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.34);
+  background: rgba(255, 255, 255, 0.14);
+  color: #FFFFFF;
+  font-size: 0.76rem;
+  font-weight: 700;
+  outline: none;
+}
+.bundle-admin-select option {
+  color: #1F1A17;
+  background: #FFFFFF;
+}
+
+/* Paket Makan Siang: baris libur ringkas tanpa foto & tanpa tombol mati */
+.lunch-head-row {
+  grid-template-columns: 112px 72px 1fr 110px 150px;
+}
+.lunch-row {
+  grid-template-columns: 74px 1fr auto;
+  grid-template-areas: "thumb info price" "thumb actions actions";
+}
+@media (min-width: 780px) {
+  .lunch-row {
+    grid-template-columns: 112px 72px 1fr 110px 150px;
+    grid-template-areas: "day thumb info price actions";
+  }
+}
+.lunch-thumb {
+  width: 74px;
+  height: 74px;
+  cursor: pointer;
+}
+@media (min-width: 780px) {
+  .lunch-thumb { width: 72px; height: 54px; }
+}
+.lunch-menu-title {
+  cursor: pointer;
+}
+.lunch-row.is-libur {
+  display: flex !important;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  opacity: 0.85;
+}
+.lunch-row.is-libur .lunch-thumb,
+.lunch-row.is-libur .lunch-actions,
+.lunch-row.is-libur .lunch-price {
+  display: none;
+}
+.lunch-row.is-libur .lunch-day-col {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 7px;
+  flex-shrink: 0;
+}
+.lunch-row.is-libur .lunch-info {
+  flex: 1;
+  text-align: right;
+  min-width: 0;
+}
+.lunch-row.is-libur .lunch-day-mobile {
+  display: none;
+}
+.lunch-row.is-libur .lunch-menu-title {
+  display: none;
+}
+.lunch-row.is-libur .lunch-menu-desc {
+  margin-top: 0;
+  font-size: 0.77rem;
+  color: var(--ink-soft);
+}
+@media (min-width: 780px) {
+  .lunch-row.is-libur {
+    padding: 10px 16px;
+  }
+  .lunch-row.is-libur .lunch-info {
+    text-align: left;
+    padding-left: 12px;
+  }
+}
+
+/* Kontak Admin ringkas di kartu Info Pemesanan & Pengantaran */
+.admin-contact-list {
+  display: grid;
+  gap: 8px;
+}
+.admin-contact-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 12px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--bg);
+}
+.admin-contact-meta {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.25;
+}
+.admin-contact-meta strong {
+  font-size: 0.82rem;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.admin-contact-meta span {
+  font-size: 0.79rem;
+  color: var(--ink-muted);
+  font-variant-numeric: tabular-nums;
+}
+.admin-contact-btns {
+  display: flex;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+/* Dark Mode untuk komponen baru */
+[data-theme="dark"] .catering-portion-pill {
+  color: #9DE2AC;
+}
+[data-theme="dark"] .catering-price {
+  color: #F28B8B;
+}
+[data-theme="dark"] .catering-card.is-libur .catering-price {
+  color: var(--ink-soft);
+}
+[data-theme="dark"] .menu-group-heading {
+  border-bottom-color: var(--border);
+}
+[data-theme="dark"] .admin-contact-row {
+  background: var(--surface-soft);
+  border-color: var(--border-strong);
+}
+[data-theme="dark"] .lunch-row.is-libur .lunch-menu-desc {
+  color: #9BA59E;
+}
+[data-theme="dark"] .bundle-admin-select option {
+  color: #F2EFEA;
+  background: #1B201D;
+}
+
   </style>
 </head>
 <body>
@@ -2505,21 +2992,21 @@
 <section id="daftar-menu" class="controls">
   <div class="mode-tabs" role="tablist" aria-label="Jenis daftar menu">
     <button type="button" class="mode-tab active" data-mode="regular" role="tab" aria-selected="true">
-      <span class="mode-tab-title">Menu Reguler</span>
-      <span class="mode-tab-sub">Tersedia setiap hari</span>
+      <span class="mode-tab-title">Menu Harian</span>
+      <span class="mode-tab-sub" id="regularTabHint">Tiap hari • Serba 15rb</span>
     </button>
     <button type="button" class="mode-tab" data-mode="catering" role="tab" aria-selected="false">
-      <span class="mode-tab-title">Katering Rumahan</span>
-      <span class="mode-tab-sub">Lauk harian 2–4 org</span>
+      <span class="mode-tab-title">Lauk Katering</span>
+      <span class="mode-tab-sub" id="cateringTabHint">2–4 org • 65–85rb</span>
     </button>
     <button type="button" class="mode-tab" data-mode="lunch" role="tab" aria-selected="false">
-      <span class="mode-tab-title">Paket Hemat Siang</span>
-      <span class="mode-tab-sub" id="lunchTabPriceHint">Personal Rp15.000</span>
+      <span class="mode-tab-title">Makan Siang</span>
+      <span class="mode-tab-sub" id="lunchTabPriceHint">Sen–Rab • 15rb</span>
     </button>
   </div>
 
   <div class="controls-inner" id="regularControlsBar">
-    <div class="chip-row" id="categoryChips" role="tablist" aria-label="Kategori menu reguler"></div>
+    <div class="chip-row" id="categoryChips" role="tablist" aria-label="Kategori menu harian"></div>
     <div class="search-box">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
       <input id="searchInput" type="search" placeholder="Cari menu (mis: sego buntel, kuning)..." aria-label="Cari menu" />
@@ -2527,38 +3014,41 @@
   </div>
 </section>
 
-<!-- View 1: Menu Reguler -->
+<!-- View 1: Menu Harian -->
 <section id="regularView">
   <div class="section-head">
-    <h2 class="section-title">Daftar Menu Reguler</h2>
-    <span class="section-sub" id="menuCountLabel"></span>
+    <div>
+      <h2 class="section-title">Menu Harian</h2>
+      <span class="section-sub" id="menuCountLabel"></span>
+    </div>
+    <span class="section-hint-pill">Ketuk foto untuk detail</span>
   </div>
-  <div class="menu-grid" id="menuGrid"></div>
+  <div id="menuGrid"></div>
 </section>
 
-<!-- View 2: Katering Masakan Rumahan (Senin–Jum'at) -->
+<!-- View 2: Lauk Katering Rumahan (Senin–Jum'at) -->
 <section id="cateringView" class="hidden">
-  <div class="section-head">
+  <div class="section-head section-head-wrap">
     <div>
-      <h2 class="section-title">Katering Masakan Rumahan</h2>
-      <span class="section-sub">Jadwal lauk harian Senin – Jum'at • Pilih ukuran porsi</span>
+      <h2 class="section-title">Lauk Katering Rumahan</h2>
+      <span class="section-sub">Jadwal Senin – Jum'at • Lauk saja (tanpa nasi), pesan min. H-1</span>
     </div>
     <span class="status-dot status-open" id="cateringTodayPill">WIB</span>
   </div>
   <div id="cateringBannerBox"></div>
   <div class="portion-global-bar" id="cateringPortionBar"></div>
-  <div class="day-pills-mobile" id="cateringDayPills" role="tablist" aria-label="Pilih hari katering"></div>
+  <div class="day-pills-mobile hidden" id="cateringDayPills" role="tablist" aria-label="Pilih hari katering"></div>
   <div class="catering-grid" id="cateringGrid"></div>
   <div id="cateringWeeklyBundle"></div>
   <div id="cateringCheckoutBar"></div>
 </section>
 
-<!-- View 3: Paket Hemat Makan Siang (Rp15.000) -->
+<!-- View 3: Paket Hemat Makan Siang -->
 <section id="lunchView" class="hidden">
-  <div class="section-head">
+  <div class="section-head section-head-wrap">
     <div>
-      <h2 class="section-title">Paket Hemat Makan Siang</h2>
-      <span class="section-sub" id="lunchSubLabel">Menu makan siang personal Senin – Jum'at</span>
+      <h2 class="section-title">Paket Makan Siang</h2>
+      <span class="section-sub" id="lunchSubLabel">Senin – Jum'at • Porsi 1 orang (nasi + lauk)</span>
     </div>
     <span class="status-dot status-open" id="lunchTodayPill">WIB</span>
   </div>
@@ -2572,7 +3062,7 @@
       <div>
         <h3 style="margin:0 0 6px;font-family:var(--font-serif);font-size:1.12rem;">Info Pemesanan &amp; Pengantaran</h3>
         <p id="deliveryNoteText" style="margin:0;color:var(--ink-muted);font-size:0.9rem;"></p>
-        <div class="contact-chips" style="margin-top:12px;" id="footerOrderButtons"></div>
+        <div class="admin-contact-list" style="margin-top:12px;" id="footerOrderButtons"></div>
       </div>
       <div id="testimoniSection">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
@@ -2951,17 +3441,26 @@
     "weeklySchedules": {
       "catering": {
         "bannerEnabled": true,
-        "bannerText": "Pre-Order katering lauk rumahan disarankan H-1. Ambil di Dharmahusada Indah Utara VI blok U 305 atau pesan antar.",
+        "bannerText": "Harga untuk lauk saja (tanpa nasi). Pesan min. H-1 — bisa antar area Surabaya atau ambil di Dharmahusada Indah Utara 6 U/305.",
         "portions": {
-          "kecil": { "label": "Kecil (2–3 org)", "price": 65000 },
-          "sedang": { "label": "Sedang (3–4 org)", "price": 85000 }
+          "kecil": {
+            "label": "Kecil (2–3 org)",
+            "price": 65000
+          },
+          "sedang": {
+            "label": "Sedang (3–4 org)",
+            "price": 85000
+          }
         },
         "days": [
           {
             "key": "senin",
             "label": "Senin",
             "status": "open",
-            "items": ["Iga Bakar Kuah Kaldu", "Cah Sayur"],
+            "items": [
+              "Iga Bakar Kuah Kaldu",
+              "Cah Sayur"
+            ],
             "svgType": "ayambumbu",
             "imageUrl": ""
           },
@@ -2969,7 +3468,9 @@
             "key": "selasa",
             "label": "Selasa",
             "status": "open",
-            "items": ["Menu Selasa (sesuaikan di Panel Pemilik)"],
+            "items": [
+              "Jadwal lauk menyusul — tanya admin via WA"
+            ],
             "svgType": "defaultbox",
             "imageUrl": ""
           },
@@ -2977,7 +3478,11 @@
             "key": "rabu",
             "label": "Rabu",
             "status": "open",
-            "items": ["Cah Sawi Ijo", "Cumi Cabe Ijo", "Telor Dadar Gulung"],
+            "items": [
+              "Cah Sawi Ijo",
+              "Cumi Cabe Ijo",
+              "Telor Dadar Gulung"
+            ],
             "svgType": "sambal",
             "imageUrl": ""
           },
@@ -2985,7 +3490,9 @@
             "key": "kamis",
             "label": "Kamis",
             "status": "open",
-            "items": ["Menu Kamis (sesuaikan di Panel Pemilik)"],
+            "items": [
+              "Jadwal lauk menyusul — tanya admin via WA"
+            ],
             "svgType": "ayambumbu",
             "imageUrl": ""
           },
@@ -2993,7 +3500,9 @@
             "key": "jumat",
             "label": "Jum'at",
             "status": "open",
-            "items": ["Menu Jum'at (sesuaikan di Panel Pemilik)"],
+            "items": [
+              "Jadwal lauk menyusul — tanya admin via WA"
+            ],
             "svgType": "jumatberkat",
             "imageUrl": ""
           }
@@ -3001,7 +3510,7 @@
       },
       "lunch": {
         "bannerEnabled": true,
-        "bannerText": "Tersedia Puding / Kudapan di Hari Jum'at • Batas pemesanan harian H-1.",
+        "bannerText": "Sudah termasuk nasi & lauk untuk 1 orang. Pesan maks. H-1. Hari Jum'at tersedia info puding / kudapan.",
         "price": 15000,
         "days": [
           {
@@ -3009,7 +3518,7 @@
             "label": "Senin",
             "status": "open",
             "menu": "Nasi Bistik Daging",
-            "description": "Porsi personal makan siang (cek/sesuaikan di Panel Pemilik).",
+            "description": "Porsi personal lengkap (nasi + lauk). Pesan maks. H-1.",
             "svgType": "ayambumbu",
             "imageUrl": ""
           },
@@ -3018,7 +3527,7 @@
             "label": "Selasa",
             "status": "open",
             "menu": "Nasi Ayam Teriyaki",
-            "description": "Porsi personal makan siang (cek/sesuaikan di Panel Pemilik).",
+            "description": "Porsi personal lengkap (nasi + lauk). Pesan maks. H-1.",
             "svgType": "nasikuning",
             "imageUrl": ""
           },
@@ -3027,7 +3536,7 @@
             "label": "Rabu",
             "status": "open",
             "menu": "Kwetiau Seafood",
-            "description": "Porsi personal makan siang (cek/sesuaikan di Panel Pemilik).",
+            "description": "Porsi personal lengkap (nasi + lauk). Pesan maks. H-1.",
             "svgType": "segobuntel",
             "imageUrl": ""
           },
@@ -3036,7 +3545,7 @@
             "label": "Kamis",
             "status": "libur",
             "menu": "",
-            "description": "Tidak melayani paket hemat makan siang hari ini.",
+            "description": "Tidak melayani paket makan siang hari Kamis.",
             "svgType": "defaultbox",
             "imageUrl": ""
           },
@@ -3045,10 +3554,10 @@
             "label": "Jum'at",
             "status": "libur",
             "menu": "",
-            "description": "Cek catatan mingguan untuk info puding / kudapan hari Jum'at.",
+            "description": "Tidak ada paket nasi siang. Info puding/kudapan tersedia via WA admin.",
             "svgType": "jumatberkat",
             "imageUrl": ""
-         }
+          }
         ]
       }
     }
@@ -3056,36 +3565,36 @@
   "menus": [
     {
       "id": "menu-1",
-      "name": "Sego Buntel Spesial (Serba 15 RB)",
+      "name": "Sego Buntel Spesial",
       "category": "Sego Buntel",
       "price": 15000,
       "badge": "Favorit",
       "status": "available",
       "svgType": "segobuntel",
       "imageUrl": "",
-      "description": "Nasi pulen dibungkus daun pisang wangi dengan isian lauk rumahan, mie/bihun, kering tempe, dan sambal. Harga hemat serba 15 ribu. (Contoh — sesuaikan varian di Panel Pemilik)."
+      "description": "Nasi pulen dibungkus daun pisang wangi dengan isian lauk rumahan, mie/bihun, kering tempe, dan sambal."
     },
     {
       "id": "menu-2",
       "name": "Sego Buntel Pedas Cabe Ijo",
       "category": "Sego Buntel",
       "price": 15000,
-      "badge": "Serba 15 RB",
+      "badge": "Pedas",
       "status": "available",
       "svgType": "sambal",
       "imageUrl": "",
-      "description": "Varian sego buntel hangat dengan paduan sambal cabe ijo khas yang segar dan menggugah selera. (Contoh — sesuaikan varian & tingkat pedas di Panel Pemilik)."
+      "description": "Sego buntel hangat dengan paduan sambal cabe ijo khas yang segar dan pedas nikmat."
     },
     {
       "id": "menu-3",
-      "name": "Nasi Kuning Komplit (Serba 15 RB)",
+      "name": "Nasi Kuning Komplit",
       "category": "Nasi Kuning",
       "price": 15000,
-      "badge": "Serba 15 RB",
+      "badge": "Favorit",
       "status": "available",
       "svgType": "nasikuning",
       "imageUrl": "",
-      "description": "Nasi kuning gurih santan dan kunyit dengan lauk pendamping komplit: telur/ayam suwir, mie goreng, orek tempe, timun, dan sambal. (Contoh — sesuaikan lauk di Panel Pemilik)."
+      "description": "Nasi kuning gurih santan dan kunyit dengan lauk komplit: telur/ayam suwir, mie goreng, orek tempe, timun, dan sambal."
     },
     {
       "id": "menu-4",
@@ -3096,31 +3605,31 @@
       "status": "preorder",
       "svgType": "tumpeng",
       "imageUrl": "",
-      "description": "Cocok untuk syukuran, ulang tahun, maupun acara kantor. Harga tertera adalah harga per porsi contoh; hubungi admin untuk paket tumpeng & hiasan custom."
+      "description": "Cocok untuk syukuran, ulang tahun, maupun acara kantor. Harga tertera per porsi; hubungi admin untuk paket tumpeng & hiasan custom."
     },
     {
       "id": "menu-5",
-      "name": "Paket Jum'at Berkat (Per Box / Bungkus)",
+      "name": "Paket Jum'at Berkat",
       "category": "Jum'at Berkat",
       "price": 15000,
       "badge": "Berbagi",
       "status": "preorder",
       "svgType": "jumatberkat",
       "imageUrl": "",
-      "description": "Paket praktis untuk berbagi di hari Jum'at. Menerima pesanan puluhan hingga ratusan porsi—bisa dibantu pesan antar ke lokasi tujuan."
+      "description": "Paket box / bungkus praktis untuk berbagi di hari Jum'at. Melayani puluhan hingga ratusan porsi dan bisa dibantu pesan antar."
     },
     {
       "id": "menu-6",
-      "name": "Lauk Tambahan / Paket Ayam Rumahan",
+      "name": "Lauk Tambahan / Ayam Rumahan",
       "category": "Tambahan",
       "price": 15000,
-      "badge": "Serba 15 RB",
+      "badge": "",
       "status": "available",
       "svgType": "ayambumbu",
       "imageUrl": "",
-      "description": "Tambahan lauk bumbu rumahan agar makan makin mantap. (Contoh — silakan ubah nama lauk, harga, dan foto aslinya lewat Panel Pemilik)."
+      "description": "Tambahan lauk bumbu rumahan praktis sebagai pendamping nasi hangat."
     }
-]
+  ]
 };
     /*__DEFAULT_DATA_END__*/
 
@@ -4157,8 +4666,16 @@ selectedScheduleAdminWa: '',
         const wa = normalizeWa(c.wa);
         const tel = String(c.display || wa).replace(/[^\d+]/g, '');
         return `
-          <a class="btn btn-primary btn-sm" data-wa-num="${escapeHtml(wa)}" href="https://wa.me/${escapeHtml(wa)}?text=${greet}" target="_blank" rel="noopener noreferrer">WA ${escapeHtml(c.display)}</a>
-          <a class="btn btn-outline btn-sm" href="tel:${escapeHtml(tel)}">📞 Telp ${escapeHtml(c.label)}</a>
+          <div class="admin-contact-row">
+            <div class="admin-contact-meta">
+              <strong>${escapeHtml(c.label)}</strong>
+              <span>${escapeHtml(c.display)}</span>
+            </div>
+            <div class="admin-contact-btns">
+              <a class="btn btn-primary btn-sm" data-wa-num="${escapeHtml(wa)}" href="https://wa.me/${escapeHtml(wa)}?text=${greet}" target="_blank" rel="noopener noreferrer">WA</a>
+              <a class="btn btn-outline btn-sm" href="tel:${escapeHtml(tel)}" aria-label="Telepon ${escapeHtml(c.label)}">📞 Telp</a>
+            </div>
+          </div>
         `;
       }).join('');
 
@@ -4187,11 +4704,7 @@ selectedScheduleAdminWa: '',
       `).join('');
 
       renderMenuGrid();
-            const lunchHint = document.getElementById('lunchTabPriceHint');
-      if (lunchHint) {
-        const lp = getWeeklySchedules().lunch.price;
-                lunchHint.textContent = `Personal ${formatRupiah(lp)}`;
-      }
+      updateModeTabHints();
       renderModeVisibility();
       renderCateringView();
       renderLunchView();
@@ -4199,6 +4712,96 @@ selectedScheduleAdminWa: '',
       renderCartUI();
       updateConnectionUI();
       updateOwnerButtonLabel();
+    }
+
+    function formatCompactRb(num) {
+      const n = Math.max(0, Math.round(Number(num) || 0));
+      if (n >= 1000 && n % 1000 === 0) return `${n / 1000}rb`;
+      if (n >= 1000) return `${(n / 1000).toFixed(1).replace(/\.0$/, '').replace('.', ',')}rb`;
+      return formatRupiah(n);
+    }
+
+    function updateModeTabHints() {
+      const menus = (state.data.menus || []).filter((m) => m.status !== 'soldout' && Number(m.price) > 0);
+      const regHint = document.getElementById('regularTabHint');
+      if (regHint) {
+        if (menus.length) {
+          const prices = menus.map((m) => Math.round(Number(m.price)));
+          const minP = Math.min(...prices);
+          const maxP = Math.max(...prices);
+          regHint.textContent = minP === maxP ? `Tiap hari • Serba ${formatCompactRb(minP)}` : `Tiap hari • Mulai ${formatCompactRb(minP)}`;
+        } else {
+          regHint.textContent = 'Tersedia tiap hari';
+        }
+      }
+
+      const ws = getWeeklySchedules();
+      const catHint = document.getElementById('cateringTabHint');
+      if (catHint) {
+        const pk = ws.catering.portions.kecil;
+        const ps = ws.catering.portions.sedang;
+        const pMin = Math.min(pk.price, ps.price);
+        const pMax = Math.max(pk.price, ps.price);
+        catHint.textContent = pMin === pMax
+          ? `Lauk • ${formatCompactRb(pMin)}`
+          : `2–4 org • ${formatCompactRb(pMin)}–${formatCompactRb(pMax)}`;
+      }
+
+      const lunchHint = document.getElementById('lunchTabPriceHint');
+      if (lunchHint) {
+        const shortDay = { senin: 'Sen', selasa: 'Sel', rabu: 'Rab', kamis: 'Kam', jumat: 'Jum' };
+        const openLunch = ws.lunch.days.filter((d) => d.status !== 'libur');
+        let dayLabel = 'Libur';
+        if (openLunch.length === 1) {
+          dayLabel = shortDay[openLunch[0].key] || openLunch[0].label;
+        } else if (openLunch.length > 1) {
+          const idxs = openLunch.map((d) => WEEKDAY_KEYS.findIndex((w) => w.key === d.key));
+          const isContiguous = idxs.every((v, i) => i === 0 || v === idxs[i - 1] + 1);
+          dayLabel = isContiguous
+            ? `${shortDay[openLunch[0].key]}–${shortDay[openLunch[openLunch.length - 1].key]}`
+            : openLunch.map((d) => shortDay[d.key] || d.label).join(', ');
+        }
+        lunchHint.textContent = openLunch.length
+          ? `${dayLabel} • ${formatCompactRb(ws.lunch.price)}`
+          : 'Jadwal libur';
+      }
+    }
+
+    function buildMenuCardHtml(m) {
+      const isSold = m.status === 'soldout';
+      const isPre = m.status === 'preorder';
+      const rawBadge = String(m.badge || '').trim();
+      const skipBadge = rawBadge && rawBadge.toLowerCase() === String(m.category || '').trim().toLowerCase();
+      const badgeText = isSold ? 'Habis' : ((!skipBadge && rawBadge) ? rawBadge : (isPre ? 'Pre-Order' : ''));
+      const badgeClass = isSold ? 'soldout-tag' : (isPre ? 'preorder' : '');
+      const qty = getCartQty(m.id);
+
+      return `
+        <article class="menu-card ${isSold ? 'soldout' : ''}">
+          <div class="menu-media" data-detail="${escapeHtml(m.id)}">
+            ${renderMenuMedia(m)}
+            ${badgeText ? `<span class="menu-badge ${badgeClass}">${escapeHtml(badgeText)}</span>` : ''}
+            <span class="menu-cat-tag">${escapeHtml(m.category || 'Menu')}</span>
+          </div>
+          <div class="menu-body">
+            <h3 class="menu-name" data-detail="${escapeHtml(m.id)}">${escapeHtml(m.name)}</h3>
+            <p class="menu-desc">${escapeHtml(m.description || '')}</p>
+            <div class="menu-foot">
+              <div class="menu-price">${escapeHtml(formatRupiah(m.price))}</div>
+              ${isSold
+                ? `<button type="button" class="btn btn-outline btn-sm" disabled>Habis</button>`
+                : (qty > 0
+                  ? `<div class="stepper">
+                      <button type="button" data-dec="${escapeHtml(m.id)}" aria-label="Kurangi">−</button>
+                      <span>${qty}</span>
+                      <button type="button" data-inc="${escapeHtml(m.id)}" aria-label="Tambah">+</button>
+                    </div>`
+                  : `<button type="button" class="btn btn-primary btn-sm" data-inc="${escapeHtml(m.id)}">+ Tambah</button>`)
+              }
+            </div>
+          </div>
+        </article>
+      `;
     }
 
     function renderMenuGrid() {
@@ -4209,48 +4812,58 @@ selectedScheduleAdminWa: '',
         return matchCat && matchQ;
       });
 
-      document.getElementById('menuCountLabel').textContent = `${filtered.length} menu ditampilkan`;
-      const grid = document.getElementById('menuGrid');
+      const countLbl = document.getElementById('menuCountLabel');
+      if (countLbl) {
+        countLbl.textContent = q
+          ? `${filtered.length} hasil untuk “${state.search.trim()}”`
+          : (state.category === 'Semua'
+            ? `${filtered.length} menu tersedia setiap hari`
+            : `${filtered.length} pilihan di kategori ${state.category}`);
+      }
 
+      const wrap = document.getElementById('menuGrid');
       if (!filtered.length) {
-        grid.innerHTML = `<div class="empty-state"><strong>Menu tidak ditemukan.</strong><br/>Coba kata kunci lain atau pilih kategori <em>Semua</em>.</div>`;
+        wrap.innerHTML = `<div class="empty-state"><strong>Menu tidak ditemukan.</strong><br/>Coba kata kunci lain atau tampilkan semua menu.<div style="margin-top:10px;"><button type="button" class="btn btn-outline btn-sm" id="resetMenuFilterBtn">Tampilkan Semua Menu</button></div></div>`;
+        const resetBtn = document.getElementById('resetMenuFilterBtn');
+        if (resetBtn) {
+          resetBtn.onclick = () => {
+            state.search = '';
+            state.category = 'Semua';
+            const si = document.getElementById('searchInput');
+            if (si) si.value = '';
+            document.querySelectorAll('.cat-chip').forEach((c) => c.classList.toggle('active', c.dataset.cat === 'Semua'));
+            renderMenuGrid();
+          };
+        }
         return;
       }
 
-      grid.innerHTML = filtered.map((m) => {
-        const isSold = m.status === 'soldout';
-        const isPre = m.status === 'preorder';
-        const badgeText = isSold ? 'Habis' : (m.badge || (isPre ? 'Pre-Order' : ''));
-        const badgeClass = isSold ? 'soldout-tag' : (isPre ? 'preorder' : '');
-        const qty = getCartQty(m.id);
-
-        return `
-          <article class="menu-card ${isSold ? 'soldout' : ''}">
-            <div class="menu-media" data-detail="${escapeHtml(m.id)}">
-              ${renderMenuMedia(m)}
-              ${badgeText ? `<span class="menu-badge ${badgeClass}">${escapeHtml(badgeText)}</span>` : ''}
-              <span class="menu-cat-tag">${escapeHtml(m.category || 'Menu')}</span>
+      // Saat filter "Semua" aktif & pencarian kosong, kelompokkan per kategori agar mudah dipindai
+      if (state.category === 'Semua' && !q) {
+        const groups = [];
+        const groupMap = new Map();
+        filtered.forEach((m) => {
+          const cat = m.category || 'Menu Lainnya';
+          if (!groupMap.has(cat)) {
+            const g = { name: cat, items: [] };
+            groupMap.set(cat, g);
+            groups.push(g);
+          }
+          groupMap.get(cat).items.push(m);
+        });
+        wrap.innerHTML = groups.map((g) => `
+          <div class="menu-group">
+            <div class="menu-group-heading">
+              <h3>${escapeHtml(g.name)}</h3>
+              <span>${g.items.length} pilihan</span>
             </div>
-            <div class="menu-body">
-              <h3 class="menu-name" data-detail="${escapeHtml(m.id)}">${escapeHtml(m.name)}</h3>
-              <p class="menu-desc">${escapeHtml(m.description || '')}</p>
-              <div class="menu-foot">
-                <div class="menu-price">${escapeHtml(formatRupiah(m.price))}</div>
-                ${isSold
-                  ? `<button type="button" class="btn btn-outline btn-sm" disabled>Habis</button>`
-                  : (qty > 0
-                    ? `<div class="stepper">
-                        <button type="button" data-dec="${escapeHtml(m.id)}" aria-label="Kurangi">−</button>
-                        <span>${qty}</span>
-                        <button type="button" data-inc="${escapeHtml(m.id)}" aria-label="Tambah">+</button>
-                      </div>`
-                    : `<button type="button" class="btn btn-primary btn-sm" data-inc="${escapeHtml(m.id)}">+ Tambah</button>`)
-                }
-              </div>
-            </div>
-          </article>
-        `;
-      }).join('');
+            <div class="menu-grid">${g.items.map(buildMenuCardHtml).join('')}</div>
+          </div>
+        `).join('');
+      } else {
+        wrap.innerHTML = `<div class="menu-grid">${filtered.map(buildMenuCardHtml).join('')}</div>`;
+      }
+      updateModeTabHints();
     }
 
     function renderTestimonials() {
@@ -6777,7 +7390,7 @@ service cloud.firestore {
                 <span class="review-avg-score">${avg.toFixed(1)}</span>
                 <div>
                   <div class="star-row">${renderStarsText(avg)}</div>
-                  <div style="font-size:0.75rem;color:var(--ink-muted);">Dari ${liveList.length} ulasan pelanggan</div>
+                  <div style="font-size:0.75rem;color:var(--ink-muted);">Dari ${liveList.length} ulasan ber-rating${manualList.length ? ` • +${manualList.length} testimoni` : ''}</div>
                 </div>
               </div>
             </div>
@@ -8081,22 +8694,8 @@ function renderModeVisibility() {
 }
 
 function buildScheduleCheckoutBarHtml() {
-  const s = state.data.store;
-  const activeWa = normalizeWa(getActiveScheduleAdmin().wa);
-  const pills = (s.contacts || []).map((c) => {
-    const wa = normalizeWa(c.wa);
-    const active = wa === activeWa;
-    return `<button type="button" class="admin-picker-pill ${active ? 'active' : ''}" data-sched-admin="${escapeHtml(wa)}">${active ? '✓ ' : ''}${escapeHtml(c.label)} (${escapeHtml(c.display)})</button>`;
-  }).join('');
-  return `
-    <div class="schedule-checkout-bar">
-      <div class="schedule-pickup-info">
-        <strong>Lokasi Pickup / Pengiriman:</strong> ${escapeHtml(s.address)}<br />
-        <span>Pilih tujuan Admin WhatsApp untuk tombol <strong>Pesan WA</strong> langsung:</span>
-      </div>
-      <div class="admin-picker-inline">${pills}</div>
-    </div>
-  `;
+  // Alamat & kontak admin sudah terpusat di Hero, kartu Info Pemesanan, dan Keranjang
+  return '';
 }
 
 function renderCateringView() {
@@ -8118,85 +8717,115 @@ function renderCateringView() {
 
   const pKecil = cat.portions.kecil, pSedang = cat.portions.sedang;
   document.getElementById('cateringPortionBar').innerHTML = `
-    <span class="portion-global-label">Pilih ukuran porsi (semua hari):</span>
+    <div class="portion-global-left">
+      <span class="portion-global-label">Pilih Porsi</span>
+      <span class="portion-global-sub">Berlaku untuk semua hari di bawah</span>
+    </div>
     <div class="portion-toggle-group">
       <button type="button" class="portion-btn ${state.cateringGlobalSize === 'kecil' ? 'active' : ''}" data-global-portion="kecil">${escapeHtml(pKecil.label)} • ${escapeHtml(formatRupiah(pKecil.price))}</button>
       <button type="button" class="portion-btn ${state.cateringGlobalSize === 'sedang' ? 'active' : ''}" data-global-portion="sedang">${escapeHtml(pSedang.label)} • ${escapeHtml(formatRupiah(pSedang.price))}</button>
     </div>
   `;
 
-  document.getElementById('cateringDayPills').innerHTML = cat.days.map((d) => `
-    <button type="button" class="day-pill-btn ${d.key === state.cateringActiveDay ? 'active' : ''} ${d.key === todayKey ? 'today' : ''} ${d.status === 'libur' ? 'libur' : ''}" data-cday-tab="${escapeHtml(d.key)}">
-      ${d.key === todayKey ? '<span class="today-dot"></span>' : ''}${escapeHtml(d.label)}${d.status === 'libur' ? ' (Libur)' : ''}
-    </button>
-  `).join('');
+  // Kosongkan day pills agar di HP seluruh hari Senin–Jum'at langsung terlihat & mudah dibandingkan
+  const dayPillsEl = document.getElementById('cateringDayPills');
+  if (dayPillsEl) dayPillsEl.innerHTML = '';
 
-  const adminWa = normalizeWa(getActiveScheduleAdmin().wa);
+  const selSizeGlobal = state.cateringGlobalSize === 'sedang' ? 'sedang' : 'kecil';
   document.getElementById('cateringGrid').innerHTML = cat.days.map((d) => {
     const isToday = d.key === todayKey, isLibur = d.status === 'libur';
-    const selSize = getSelectedDaySize(d.key);
+    const selSize = selSizeGlobal;
     const selPortion = cat.portions[selSize];
     const cartId = `katering-${d.key}-${selSize}`;
     const qty = getCartQty(cartId);
-    const waHref = (adminWa && !isLibur) ? `https://wa.me/${adminWa}?text=${encodeURIComponent(buildCateringWaMessage(d, selSize))}` : '#';
+    if (isLibur) {
+      return `
+        <article class="catering-card is-libur ${isToday ? 'is-today' : ''}">
+          <div class="catering-media">
+            ${renderMenuMedia({ name: `Katering ${d.label}`, imageUrl: d.imageUrl, svgType: d.svgType })}
+            <div class="day-badges-top">${isToday ? '<span class="badge-today">HARI INI</span>' : '<span></span>'}<span class="badge-libur">LIBUR</span></div>
+          </div>
+          <div class="catering-body">
+            <h3 class="catering-day-title">
+              <span class="catering-day-left">${escapeHtml(d.label)} <span class="badge-libur">LIBUR</span></span>
+            </h3>
+            <ul class="catering-list"><li><em>Tidak menerima katering hari ini</em></li></ul>
+          </div>
+        </article>
+      `;
+    }
     return `
-      <article class="catering-card ${isToday ? 'is-today' : ''} ${isLibur ? 'is-libur' : ''} ${d.key !== state.cateringActiveDay ? 'mobile-hidden' : ''}">
-        <div class="catering-media">
+      <article class="catering-card ${isToday ? 'is-today' : ''}">
+        <div class="catering-media" data-detail="${escapeHtml(cartId)}">
           ${renderMenuMedia({ name: `Katering ${d.label}`, imageUrl: d.imageUrl, svgType: d.svgType })}
-          <div class="day-badges-top">${isToday ? '<span class="badge-today">HARI INI</span>' : '<span></span>'}${isLibur ? '<span class="badge-libur">LIBUR</span>' : ''}</div>
+          <div class="day-badges-top">${isToday ? '<span class="badge-today">HARI INI</span>' : '<span></span>'}</div>
         </div>
         <div class="catering-body">
           <h3 class="catering-day-title">
-            <span>${escapeHtml(d.label)}</span>
-            <span style="font-family:var(--font-sans);font-size:0.78rem;font-weight:800;color:${isLibur ? 'var(--ink-soft)' : 'var(--red-dark)'};">${isLibur ? '–' : escapeHtml(formatRupiah(selPortion.price))}</span>
+            <span class="catering-day-left">${escapeHtml(d.label)}${isToday ? ' <span class="badge-today">HARI INI</span>' : ''}</span>
+            <span class="catering-price">${escapeHtml(formatRupiah(selPortion.price))}</span>
           </h3>
+          <span class="catering-portion-pill">${escapeHtml(selPortion.label)}</span>
           <ul class="catering-list">
-            ${isLibur ? '<li><em>Libur — tidak menerima pesanan katering hari ini.</em></li>' : (d.items || []).map((li) => `<li>${escapeHtml(li)}</li>`).join('')}
+            ${(d.items || []).map((li) => `<li>${escapeHtml(li)}</li>`).join('')}
           </ul>
-          ${isLibur
-            ? `<div class="catering-actions" style="margin-top:auto;"><button type="button" class="btn btn-outline btn-sm" disabled>Libur</button></div>`
-            : `<div class="card-portion-selector">
-                 <button type="button" class="card-portion-btn ${selSize === 'kecil' ? 'active' : ''}" data-day-portion="${escapeHtml(d.key)}" data-size="kecil"><span>${escapeHtml(pKecil.label)}</span><strong>${escapeHtml(formatRupiah(pKecil.price))}</strong></button>
-                 <button type="button" class="card-portion-btn ${selSize === 'sedang' ? 'active' : ''}" data-day-portion="${escapeHtml(d.key)}" data-size="sedang"><span>${escapeHtml(pSedang.label)}</span><strong>${escapeHtml(formatRupiah(pSedang.price))}</strong></button>
-               </div>
-               <div class="catering-actions">
-                 ${qty > 0
-                   ? `<div class="stepper" style="justify-content:space-between;width:100%;"><button type="button" data-dec="${escapeHtml(cartId)}" style="flex:0 0 36px;">−</button><span>${qty} di keranjang</span><button type="button" data-inc="${escapeHtml(cartId)}" style="flex:0 0 36px;">+</button></div>`
-                   : `<button type="button" class="btn btn-primary btn-sm" data-inc="${escapeHtml(cartId)}">+ Masukkan Keranjang</button>`}
-                 <a class="btn btn-outline btn-sm" href="${escapeHtml(waHref)}" target="_blank" rel="noopener noreferrer">💬 Pesan Hari ${escapeHtml(d.label)} (WA)</a>
-               </div>`}
+          <div class="catering-actions">
+            ${qty > 0
+              ? `<div class="stepper"><button type="button" data-dec="${escapeHtml(cartId)}" aria-label="Kurangi">−</button><span>${qty}</span><button type="button" data-inc="${escapeHtml(cartId)}" aria-label="Tambah">+</button></div>`
+              : `<button type="button" class="btn btn-primary btn-sm" data-inc="${escapeHtml(cartId)}">+ Tambah</button>`}
+          </div>
         </div>
       </article>
     `;
   }).join('');
 
+  const contacts = state.data.store.contacts || [];
+  const activeAdmin = getActiveScheduleAdmin();
+  const adminWa = normalizeWa(activeAdmin.wa);
   const activeDays = cat.days.filter((d) => d.status !== 'libur');
-  const bSize = state.cateringGlobalSize, bPortion = cat.portions[bSize];
+  const bSize = selSizeGlobal, bPortion = cat.portions[bSize];
   const bCartId = `katering-paket-minggu-${bSize}`, bQty = getCartQty(bCartId);
+  const bundleTotal = activeDays.length * bPortion.price;
+  const adminSelectHtml = contacts.length > 1 ? `
+    <label class="bundle-admin-label">
+      <span>Kirim WA ke:</span>
+      <select id="bundleAdminSelect" class="bundle-admin-select" aria-label="Pilih admin WhatsApp">
+        ${contacts.map((c) => {
+          const wa = normalizeWa(c.wa);
+          return `<option value="${escapeHtml(wa)}" ${wa === adminWa ? 'selected' : ''}>${escapeHtml(c.label)} (${escapeHtml(c.display)})</option>`;
+        }).join('')}
+      </select>
+    </label>
+  ` : '';
+
   document.getElementById('cateringWeeklyBundle').innerHTML = activeDays.length ? `
     <div class="weekly-bundle-card">
       <div>
-        <h3 class="weekly-bundle-title">Pesan Paket 1 Minggu (${activeDays.length} Hari Aktif)</h3>
+        <h3 class="weekly-bundle-title">Paket 1 Minggu (${activeDays.length} Hari Aktif)</h3>
         <p class="weekly-bundle-desc">${escapeHtml(activeDays.map((d) => d.label).join(', '))} • Porsi <strong>${escapeHtml(bPortion.label)}</strong></p>
-        <div class="weekly-bundle-price">${escapeHtml(formatRupiah(activeDays.length * bPortion.price))}</div>
+        <div class="weekly-bundle-price">${escapeHtml(formatRupiah(bundleTotal))}<span class="weekly-bundle-breakdown">(${activeDays.length} × ${escapeHtml(formatRupiah(bPortion.price))})</span></div>
       </div>
       <div class="weekly-bundle-actions">
-        ${bQty > 0
-          ? `<div class="stepper" style="background:rgba(255,255,255,0.16);border-color:rgba(255,255,255,0.34);"><button type="button" data-dec="${escapeHtml(bCartId)}" style="color:#FFF;">−</button><span style="color:#FFF;">${bQty}</span><button type="button" data-inc="${escapeHtml(bCartId)}" style="color:#FFF;">+</button></div>`
-          : `<button type="button" class="btn btn-red" data-inc="${escapeHtml(bCartId)}">+ Keranjang 1 Minggu</button>`}
-        <a class="btn btn-outline" href="${escapeHtml(`https://wa.me/${adminWa}?text=${encodeURIComponent(buildWeeklyBundleWaMessage(bSize))}`)}" target="_blank" rel="noopener noreferrer">💬 Pesan 1 Minggu via WA</a>
+        ${adminSelectHtml}
+        <div class="bundle-btn-row">
+          ${bQty > 0
+            ? `<div class="stepper" style="background:rgba(255,255,255,0.16);border-color:rgba(255,255,255,0.34);justify-content:center;"><button type="button" data-dec="${escapeHtml(bCartId)}" style="color:#FFF;">−</button><span style="color:#FFF;">${bQty}</span><button type="button" data-inc="${escapeHtml(bCartId)}" style="color:#FFF;">+</button></div>`
+            : `<button type="button" class="btn btn-red btn-sm" data-inc="${escapeHtml(bCartId)}">+ Keranjang 1 Minggu</button>`}
+          ${adminWa ? `<a id="bundleWaLink" class="btn btn-outline btn-sm" href="${escapeHtml(`https://wa.me/${adminWa}?text=${encodeURIComponent(buildWeeklyBundleWaMessage(bSize))}`)}" target="_blank" rel="noopener noreferrer">💬 Pesan via WA</a>` : ''}
+        </div>
       </div>
     </div>
   ` : '';
 
   document.getElementById('cateringCheckoutBar').innerHTML = buildScheduleCheckoutBarHtml();
+  updateModeTabHints();
 }
 
 function renderLunchView() {
   const lunch = getWeeklySchedules().lunch;
   const todayKey = getWibWeekdayKey();
   const isWeekday = WEEKDAY_KEYS.some((d) => d.key === todayKey);
-  document.getElementById('lunchSubLabel').textContent = `Menu makan siang personal ${formatRupiah(lunch.price)} • Senin – Jum'at`;
+  document.getElementById('lunchSubLabel').textContent = `Senin – Jum'at • Porsi 1 orang (${formatRupiah(lunch.price)})`;
   const pill = document.getElementById('lunchTodayPill');
   if (pill) {
     pill.className = 'status-dot ' + (isWeekday ? 'status-open' : 'status-offline');
@@ -8206,36 +8835,43 @@ function renderLunchView() {
   document.getElementById('lunchBannerBox').innerHTML = (lunch.bannerEnabled && lunch.bannerText)
     ? `<div class="weekly-callout"><span class="weekly-callout-ico">🍮</span><div><strong>Catatan Mingguan:</strong> ${escapeHtml(lunch.bannerText)}</div></div>` : '';
 
-  const adminWa = normalizeWa(getActiveScheduleAdmin().wa);
   const rowsHtml = lunch.days.map((d) => {
     const isToday = d.key === todayKey, isLibur = d.status === 'libur';
     const cartId = `hemat-${d.key}`, qty = getCartQty(cartId);
-    const waHref = (adminWa && !isLibur) ? `https://wa.me/${adminWa}?text=${encodeURIComponent(buildLunchWaMessage(d))}` : '#';
+    if (isLibur) {
+      return `
+        <div class="lunch-row is-libur ${isToday ? 'is-today' : ''}">
+          <div class="lunch-day-col">
+            <span class="lunch-day-name" style="font-size:0.9rem;">${escapeHtml(d.label)}</span>
+            ${isToday ? '<span class="badge-today">HARI INI</span>' : ''}
+            <span class="badge-libur">LIBUR</span>
+          </div>
+          <div class="lunch-info">
+            <div class="lunch-menu-desc">${escapeHtml(d.description || 'Tidak melayani paket makan siang hari ini.')}</div>
+          </div>
+        </div>
+      `;
+    }
     return `
-      <div class="lunch-row ${isToday ? 'is-today' : ''} ${isLibur ? 'is-libur' : ''}">
+      <div class="lunch-row ${isToday ? 'is-today' : ''}">
         <div class="lunch-day-col">
           <span class="lunch-day-name">${escapeHtml(d.label)}</span>
           ${isToday ? '<span class="badge-today">HARI INI</span>' : ''}
-          ${isLibur ? '<span class="badge-libur">LIBUR</span>' : ''}
         </div>
-        <div class="lunch-thumb">${renderMenuMedia({ name: d.menu || d.label, imageUrl: d.imageUrl, svgType: d.svgType })}</div>
+        <div class="lunch-thumb" data-detail="${escapeHtml(cartId)}">${renderMenuMedia({ name: d.menu || d.label, imageUrl: d.imageUrl, svgType: d.svgType })}</div>
         <div class="lunch-info">
           <div class="lunch-day-mobile">
             <strong class="lunch-day-name" style="font-size:0.9rem;">${escapeHtml(d.label)}</strong>
             ${isToday ? '<span class="badge-today">HARI INI</span>' : ''}
-            ${isLibur ? '<span class="badge-libur">LIBUR</span>' : ''}
           </div>
-          <div class="lunch-menu-title">${isLibur ? 'LIBUR (Tidak berjualan)' : escapeHtml(d.menu || 'Menu Makan Siang')}</div>
+          <div class="lunch-menu-title" data-detail="${escapeHtml(cartId)}">${escapeHtml(d.menu || 'Menu Makan Siang')}</div>
           ${d.description ? `<div class="lunch-menu-desc">${escapeHtml(d.description)}</div>` : ''}
         </div>
-        <div class="lunch-price">${isLibur ? '–' : escapeHtml(formatRupiah(lunch.price))}</div>
+        <div class="lunch-price">${escapeHtml(formatRupiah(lunch.price))}</div>
         <div class="lunch-actions">
-          ${isLibur
-            ? `<button type="button" class="btn btn-outline btn-sm" disabled>Libur</button>`
-            : `${qty > 0
-                ? `<div class="stepper"><button type="button" data-dec="${escapeHtml(cartId)}">−</button><span>${qty}</span><button type="button" data-inc="${escapeHtml(cartId)}">+</button></div>`
-                : `<button type="button" class="btn btn-primary btn-sm" data-inc="${escapeHtml(cartId)}">+ Tambah</button>`}
-               <a class="btn btn-outline btn-sm" href="${escapeHtml(waHref)}" target="_blank" rel="noopener noreferrer">💬 Pesan WA</a>`}
+          ${qty > 0
+            ? `<div class="stepper"><button type="button" data-dec="${escapeHtml(cartId)}" aria-label="Kurangi">−</button><span>${qty}</span><button type="button" data-inc="${escapeHtml(cartId)}" aria-label="Tambah">+</button></div>`
+            : `<button type="button" class="btn btn-primary btn-sm" data-inc="${escapeHtml(cartId)}">+ Tambah</button>`}
         </div>
       </div>
     `;
@@ -8243,14 +8879,15 @@ function renderLunchView() {
 
   document.getElementById('lunchScheduleContainer').innerHTML = `
     <div class="lunch-list">
-      <div class="lunch-head-row"><span>Hari</span><span>Foto</span><span>Menu Makan Siang</span><span>Harga</span><span style="text-align:right;">Pesan</span></div>
+      <div class="lunch-head-row"><span>Hari</span><span>Foto</span><span>Menu Makan Siang</span><span>Harga</span><span style="text-align:right;">Keranjang</span></div>
       ${rowsHtml}
     </div>
   `;
   document.getElementById('lunchCheckoutBar').innerHTML = buildScheduleCheckoutBarHtml();
+  updateModeTabHints();
 }
 
-// Event delegation khusus Tab Mode, Porsi, Day Pills, dan Pilihan Admin
+// Event delegation khusus Tab Mode, Porsi, dan Pilihan Admin Paket 1 Minggu
 document.body.addEventListener('click', (e) => {
   const modeBtn = e.target.closest('[data-mode]');
   if (modeBtn) { state.menuMode = modeBtn.dataset.mode; renderModeVisibility(); return; }
@@ -8262,6 +8899,16 @@ document.body.addEventListener('click', (e) => {
   if (cdayBtn) { state.cateringActiveDay = cdayBtn.dataset.cdayTab; renderCateringView(); return; }
   const saBtn = e.target.closest('[data-sched-admin]');
   if (saBtn) { state.selectedScheduleAdminWa = normalizeWa(saBtn.dataset.schedAdmin); renderCateringView(); renderLunchView(); return; }
+});
+document.body.addEventListener('change', (e) => {
+  if (e.target && e.target.id === 'bundleAdminSelect') {
+    state.selectedScheduleAdminWa = normalizeWa(e.target.value);
+    const link = document.getElementById('bundleWaLink');
+    if (link) {
+      const bSize = state.cateringGlobalSize === 'sedang' ? 'sedang' : 'kecil';
+      link.href = `https://wa.me/${state.selectedScheduleAdminWa}?text=${encodeURIComponent(buildWeeklyBundleWaMessage(bSize))}`;
+    }
+  }
 });
 
 // Hook Tab Admin "Jadwal Mingguan" tanpa menimpa tab Tema & Moderasi Ulasan
@@ -8481,8 +9128,7 @@ renderAdminPanel = function () {
       await persistChanges('Jadwal mingguan & harga global disimpan!');
       renderCateringView();
       renderLunchView();
-      const lunchHint = document.getElementById('lunchTabPriceHint');
-      if (lunchHint) lunchHint.textContent = `Personal ${formatRupiah(state.data.store.weeklySchedules.lunch.price)}`;
+      updateModeTabHints();
     } finally {
       if (document.body.contains(saveWeeklyBtn)) saveWeeklyBtn.disabled = false;
     }
