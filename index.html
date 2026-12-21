@@ -4564,6 +4564,19 @@ body:has(.overlay.open:not(#welcomeOverlay)) #floatingCart {display:none !import
   animation:fxSpark 3.8s ease-in-out var(--delay) infinite
 }
 @keyframes fxSpark{0%,100%{opacity:.12;transform:scale(.6)}50%{opacity:.9;transform:scale(1.45)}}
+
+/* Motif tambahan khas setiap musim */
+.fx-leaf{left:var(--x);top:-12%;font-size:var(--size);color:#b8d9a1;opacity:0;filter:drop-shadow(0 2px 4px rgba(0,0,0,.14));animation:fxLeafFall var(--duration) ease-in-out var(--delay) infinite}
+@keyframes fxLeafFall{0%{transform:translate(0,-10px) rotate(0) scale(.8);opacity:0}16%{opacity:.8}100%{transform:translate(var(--drift),118%) rotate(420deg) scale(1.08);opacity:0}}
+.fx-confetti{left:var(--x);top:var(--y);width:7px;height:13px;border-radius:2px;background:var(--confetti,#ffe29a);opacity:0;animation:fxConfetti var(--duration) ease-in-out var(--delay) infinite}
+@keyframes fxConfetti{0%{transform:translateY(-8px) rotate(0);opacity:0}20%{opacity:.9}100%{transform:translate(var(--drift),38px) rotate(240deg);opacity:0}}
+.fx-raindrop{left:var(--x);top:-14%;width:2px;height:17px;border-radius:50%;background:linear-gradient(transparent,rgba(210,235,255,.9));opacity:0;animation:fxRain var(--duration) linear var(--delay) infinite}
+@keyframes fxRain{0%{transform:translate(0,-10px);opacity:0}12%{opacity:.75}100%{transform:translate(var(--drift),125%);opacity:0}}
+.fx-firefly{left:var(--x);top:var(--y);width:5px;height:5px;border-radius:50%;background:#ffeaa3;box-shadow:0 0 10px 3px rgba(255,226,130,.65);animation:fxFirefly var(--duration) ease-in-out var(--delay) infinite}
+@keyframes fxFirefly{0%,100%{opacity:.12;transform:translate(0,0) scale(.6)}50%{opacity:1;transform:translate(var(--drift),-12px) scale(1.35)}}
+.fx-wave{left:-10%;top:var(--y);width:120%;height:24px;border-top:1px solid rgba(190,225,255,.45);border-radius:50%;opacity:.35;animation:fxWave 7s ease-in-out var(--delay) infinite alternate}
+@keyframes fxWave{from{transform:translateX(-2%) scaleY(.8)}to{transform:translateX(2%) scaleY(1.4)}}
+
 @media(prefers-reduced-motion:reduce){
   .theme-fx-layer *,.theme-particle-layer *{animation:none!important}
 }
@@ -8330,6 +8343,27 @@ renderLunchView();
 
       // Authenticated / Unlocked Owner View
       tabsBar.classList.remove('hidden');
+      // Panduan singkat agar pemilik memahami fungsi tiap menu tanpa harus menebak.
+      let adminGuide = document.getElementById('adminQuickGuide');
+      if (!adminGuide) {
+        adminGuide = document.createElement('section');
+        adminGuide.id = 'adminQuickGuide';
+        adminGuide.className = 'alert-box alert-info';
+        adminGuide.style.margin = '10px 0 14px';
+        tabsBar.insertAdjacentElement('afterend', adminGuide);
+      }
+      const guideCopy = {
+        store: ['🏪 Informasi Depot', 'Atur nama, logo, alamat, kontak, dan informasi utama yang dilihat pelanggan.'],
+        menus: ['🍱 Daftar Menu', 'Tambah atau ubah makanan, harga, kategori, foto, dan ketersediaan menu.'],
+        weekly: ['🗓️ Jadwal Mingguan', 'Atur menu atau informasi yang berlaku pada hari tertentu.'],
+        highlights: ['⭐ Sorotan & Ulasan', 'Kelola bagian unggulan dan testimoni yang tampil di halaman utama.'],
+        theme: ['🎨 Tema & Tampilan', 'Pilih suasana visual, ornamen, dan tampilan katalog. Pratinjau dahulu sebelum menyimpan.'],
+        analytics: ['📊 Laporan Pesanan', 'Lihat ringkasan penjualan dan menu yang diminati berdasarkan periode laporan.'],
+        ops: ['📦 Operasional & Stok', 'Pantau antrean pesanan dan catat jumlah stok menu. Periksa stok secara berkala.'],
+        security: ['🔐 Keamanan & Cadangan', 'Periksa konfigurasi akses, panduan offline, serta ekspor atau impor cadangan data.']
+      };
+      const guide = guideCopy[state.adminTab] || ['Panduan Panel Pemilik', 'Pilih menu di atas untuk mengelola bagian website.'];
+      adminGuide.innerHTML = `<strong>${guide[0]}</strong><div style="margin-top:4px">${guide[1]}</div>`;
       pill.className = 'status-dot status-open';
       pill.textContent = 'Pemilik Online';
       document.querySelectorAll('.tab-btn').forEach((b) => b.classList.toggle('active', b.dataset.tab === state.adminTab));
@@ -11488,17 +11522,18 @@ renderAdminPanel = function () {
   const AudioCtor = window.AudioContext || window.webkitAudioContext;
   let ctx = null, master = null, timer = null, step = 0, playing = false, noiseBuffer = null;
   const patterns = {
-    default:    {notes:[60,64,67,72,69,67,64,62], chords:[48,55,53,50], bass:[36,43,41,38], tempo:520, feel:'home'},
-    natal:      {notes:[67,71,74,79,76,74,71,69], chords:[43,50,48,45], bass:[31,38,36,33], tempo:540, feel:'sparkle'},
-    tahun_baru: {notes:[62,66,69,74,78,76,74,69], chords:[38,45,43,40], bass:[31,38,36,33], tempo:450, feel:'bright'},
-    ramadhan:   {notes:[62,63,66,69,74,73,69,66], chords:[38,45,41,45], bass:[31,38,34,38], tempo:600, feel:'gentle'},
-    idul_fitri: {notes:[62,65,69,74,77,74,69,65], chords:[38,45,41,45], bass:[31,38,34,38], tempo:500, feel:'celebrate'},
-    idul_adha:  {notes:[55,59,62,67,71,67,64,62], chords:[43,50,45,50], bass:[31,38,33,38], tempo:570, feel:'home'},
-    imlek:      {notes:[60,64,67,72,74,72,67,64], chords:[48,55,50,55], bass:[36,43,38,43], tempo:480, feel:'bright'},
-    kemerdekaan:{notes:[60,64,67,72,76,72,67,64], chords:[48,43,45,48], bass:[36,31,33,36], tempo:470, feel:'march'},
-    valentine:  {notes:[60,64,67,71,72,71,67,64], chords:[36,43,40,43], bass:[29,36,33,36], tempo:620, feel:'gentle'},
-    terracotta: {notes:[57,60,64,69,67,64,60,59], chords:[45,52,48,52], bass:[33,40,36,40], tempo:570, feel:'home'},
-    dark:       {notes:[57,60,64,69,72,69,64,60], chords:[33,40,36,40], bass:[28,35,31,35], tempo:620, feel:'gentle'}
+    // Melodi pendek orisinal; skala dan progresi akor dibuat konsisten per suasana.
+    default:    {notes:[60,62,64,67,69,67,64,62], chords:[[48,52,55],[53,57,60],[50,53,57],[55,59,62]], bass:[36,41,38,43], tempo:560, feel:'home'},
+    natal:      {notes:[67,69,71,74,76,74,71,69], chords:[[43,47,50],[48,52,55],[45,48,52],[50,54,57]], bass:[31,36,33,38], tempo:570, feel:'sparkle'},
+    tahun_baru: {notes:[62,64,66,69,71,74,71,69], chords:[[38,42,45],[43,47,50],[40,43,47],[45,49,52]], bass:[26,31,28,33], tempo:470, feel:'bright'},
+    ramadhan:   {notes:[62,65,66,69,72,74,72,69], chords:[[38,41,45],[43,46,50],[40,43,47],[45,48,52]], bass:[26,31,28,33], tempo:620, feel:'gentle'},
+    idul_fitri: {notes:[62,64,65,69,72,74,72,69], chords:[[38,41,45],[43,47,50],[40,43,47],[45,48,52]], bass:[26,31,28,33], tempo:520, feel:'celebrate'},
+    idul_adha:  {notes:[55,57,59,62,64,67,64,62], chords:[[43,47,50],[48,52,55],[45,48,52],[50,54,57]], bass:[31,36,33,38], tempo:590, feel:'home'},
+    imlek:      {notes:[60,62,64,67,69,72,69,67], chords:[[48,52,55],[53,57,60],[50,53,57],[55,59,62]], bass:[36,41,38,43], tempo:500, feel:'bright'},
+    kemerdekaan:{notes:[60,62,64,67,69,72,74,72], chords:[[48,52,55],[43,47,50],[45,48,52],[48,52,55]], bass:[36,31,33,36], tempo:490, feel:'march'},
+    valentine:  {notes:[60,62,64,67,69,71,72,71], chords:[[36,40,43],[41,45,48],[38,41,45],[43,47,50]], bass:[24,29,26,31], tempo:640, feel:'gentle'},
+    terracotta: {notes:[57,59,60,64,65,69,67,64], chords:[[45,48,52],[50,53,57],[47,50,53],[52,55,59]], bass:[33,38,35,40], tempo:590, feel:'home'},
+    dark:       {notes:[57,59,60,64,65,69,67,64], chords:[[45,48,52],[40,43,47],[42,45,48],[45,48,52]], bass:[33,28,30,33], tempo:640, feel:'gentle'}
   };
   function midiHz(n){ return 440 * Math.pow(2,(n-69)/12); }
   function tone(freq, start, duration, volume, type, filterFreq){
@@ -11556,12 +11591,17 @@ renderAdminPanel = function () {
     if(step%4===1 || step%4===3) tone(midiHz(note+12),now+.025,.58,.024,'sine',3900);
     if(step%8===7) tone(midiHz(note+hook[step%8]+19),now+.06,.42,.030,'triangle',4300);
     if(step%2===0){
-      const chord=p.chords[(step/2)%p.chords.length]+12;
-      // Pad yang lebih panjang menjaga musik tetap menyambung di antara melodi.
-      tone(midiHz(chord),now,.98,.038,'sine',1750);
-      tone(midiHz(chord+7),now,1.08,.026,'sine',2200);
-      tone(midiHz(chord+12),now,.92,.018,'triangle',2850);
-      tone(midiHz(p.bass[(step/2)%p.bass.length]),now,.82,.060,'sine',500);
+      const chord=p.chords[(step/2)%p.chords.length];
+      // Voicing triad penuh: root, third, fifth; inversi ritmis ringan agar harmoni terasa sengaja.
+      const inversion=(step%8===4)?1:0;
+      const voicing=inversion?[chord[1]+12,chord[2]+12,chord[0]+24]:[chord[0]+12,chord[1]+12,chord[2]+12];
+      tone(midiHz(voicing[0]),now,1.08,.032,'sine',1550);
+      tone(midiHz(voicing[1]),now+.012,1.02,.025,'sine',1900);
+      tone(midiHz(voicing[2]),now+.024,.96,.020,'triangle',2450);
+      // Petikan arpeggio halus mengikat melodi dengan progresi akor.
+      tone(midiHz(chord[step%3]+24),now+.16,.34,.026,'triangle',3200);
+      tone(midiHz(chord[(step+1)%3]+24),now+.34,.30,.020,'triangle',2900);
+      tone(midiHz(p.bass[(step/2)%p.bass.length]),now,.88,.055,'sine',430);
     }
     if(step%4===0) softKick(now,1.15);
     if(step%4===2) softKick(now,.72);
@@ -11599,7 +11639,7 @@ renderAdminPanel = function () {
     if(ctx.state==='suspended') await ctx.resume();
     if(playing)return;
     master.gain.cancelScheduledValues(ctx.currentTime);
-    master.gain.setTargetAtTime(.46,ctx.currentTime,.12);
+    master.gain.setTargetAtTime(.34,ctx.currentTime,.18);
     playing=true;step=0;setTimer();scheduler();
     btn.setAttribute('aria-pressed','true');
     btn.setAttribute('aria-label','Hentikan musik latar');
@@ -11611,7 +11651,7 @@ renderAdminPanel = function () {
     if(master&&ctx) master.gain.setTargetAtTime(.0001,ctx.currentTime,.12);
     btn.setAttribute('aria-pressed','false');
     btn.setAttribute('aria-label','Putar musik latar');
-    btn.title='Putar instrumental orisinal Depot Bu Laura';
+    btn.title='Putar musik instrumental orisinal sesuai tema yang dipilih';
   }
   btn.addEventListener('click',()=>{
     if(playing)stop(); else start().catch(err=>{
@@ -11649,8 +11689,9 @@ renderAdminPanel = function () {
     idul_fitri:['☾','✧','✦'], idul_adha:['✧','✦','•'], dark:['✦','·','✧']
   };
   const points = [
-    [8,72],[19,24],[31,82],[43,18],[55,70],[68,30],[79,78],[91,22],
-    [14,48],[38,55],[62,48],[86,56]
+    [6,72],[13,25],[20,84],[27,43],[34,14],[41,68],[48,31],[55,82],
+    [62,18],[69,57],[76,79],[83,27],[91,66],[96,40],[10,52],[24,61],
+    [37,88],[51,48],[65,72],[73,12],[88,49],[44,91],[17,12],[80,90]
   ];
   function render(){
     const theme = document.documentElement.getAttribute('data-theme') || 'default';
@@ -11699,19 +11740,23 @@ renderAdminPanel = function () {
     natal: [
       ['snow','❄',7,10,12],['snow','✦',22,16,16],['snow','❅',38,12,13],
       ['snow','❄',55,18,18],['snow','✧',72,9,13],['snow','❅',88,14,16],
-      ['twinkle','✦',16,68,17],['twinkle','✧',82,58,15]
+      ['twinkle','✦',16,68,17],['twinkle','✧',82,58,15],
+      ['snow','❄',12,8,10],['snow','❅',31,4,11],['snow','✧',67,7,10],['snow','❄',94,5,12],
+      ['twinkle','✦',46,76,12],['twinkle','✧',58,42,11]
     ],
     tahun_baru: [
       ['burst','',18,28,0],['burst','',48,18,0],['burst','',78,30,0],
-      ['burst','',65,68,0],['twinkle','✦',30,62,19],['twinkle','✧',88,70,17]
+      ['burst','',65,68,0],['twinkle','✦',30,62,19],['twinkle','✧',88,70,17],
+      ['twinkle','✦',12,76,13],['twinkle','✧',58,55,12],['twinkle','✦',92,12,14]
     ],
     ramadhan: [
       ['crescent','☾',0,0,0],['lantern','🏮',15,18,27],['lantern','🏮',76,20,25],
-      ['twinkle','✦',30,25,16],['twinkle','✧',52,18,18],['twinkle','✦',84,65,14]
+      ['twinkle','✦',30,25,16],['twinkle','✧',52,18,18],['twinkle','✦',84,65,14],
+      ['twinkle','✧',8,62,13],['twinkle','✦',61,78,12],['twinkle','✧',94,40,14]
     ],
     imlek: [
       ['lantern','🏮',12,14,29],['lantern','🏮',72,13,29],['lantern','🏮',44,7,23],
-      ['twinkle','✦',28,58,16],['twinkle','✧',86,68,18]
+      ['twinkle','✦',28,58,16],['twinkle','✧',86,68,18],['twinkle','✦',8,82,13],['twinkle','✧',60,52,12]
     ],
     kemerdekaan: [
       ['ribbon','',0,28,0],['ribbon','',0,72,0],
@@ -11743,6 +11788,20 @@ renderAdminPanel = function () {
     ]
   };
 
+  const themeExtras = {
+    natal: [['twinkle','✧',28,38,15],['twinkle','✦',63,72,13]],
+    tahun_baru: [['confetti','',12,18,0],['confetti','',35,42,0],['confetti','',57,20,0],['confetti','',84,48,0],['confetti','',72,78,0],['burst','',30,32,0]],
+    ramadhan: [['firefly','',22,48,0],['firefly','',42,70,0],['firefly','',70,42,0],['firefly','',90,78,0],['twinkle','✧',18,30,14]],
+    imlek: [['confetti','',20,42,0],['confetti','',52,68,0],['confetti','',88,35,0],['twinkle','✦',40,80,14]],
+    kemerdekaan: [['confetti','',10,16,0],['confetti','',30,62,0],['confetti','',56,22,0],['confetti','',82,58,0],['twinkle','✦',68,16,14]],
+    valentine: [['heart','♡',24,42,17],['heart','♥',58,78,16],['heart','♡',91,38,14]],
+    terracotta: [['leaf','🍂',22,0,17],['leaf','🍃',46,0,16],['leaf','🍂',70,0,18],['leaf','🍃',91,0,14]],
+    idul_fitri: [['firefly','',22,55,0],['firefly','',56,40,0],['firefly','',84,72,0],['twinkle','✦',40,24,14]],
+    idul_adha: [['geometry','',24,76,0],['geometry','',88,38,0],['firefly','',52,28,0]],
+    dark: [['firefly','',18,38,0],['firefly','',46,70,0],['firefly','',76,24,0],['firefly','',91,76,0]],
+    default: [['leaf','🍃',28,0,16],['leaf','🍃',62,0,18],['leaf','🍂',86,0,15]]
+  };
+
   function makeItem(spec, index){
     const [kind, symbol, x, y, size] = spec;
     const el = document.createElement('span');
@@ -11750,7 +11809,7 @@ renderAdminPanel = function () {
     if (symbol) el.textContent = symbol;
     if (kind !== 'crescent') el.style.left = x + '%';
     if (kind !== 'crescent' && kind !== 'snow' && kind !== 'petal') el.style.top = y + '%';
-    if (kind === 'snow' || kind === 'petal') {
+    if (kind === 'snow' || kind === 'petal' || kind === 'leaf') {
       el.style.setProperty('--x', x + '%');
       el.style.setProperty('--size', (size || 15) + 'px');
       el.style.setProperty('--duration', (10 + (index % 5) * 1.7) + 's');
@@ -11779,6 +11838,13 @@ renderAdminPanel = function () {
     } else if (kind === 'ribbon') {
       el.style.setProperty('--y', y + '%');
       el.style.setProperty('--delay', (-index * 2) + 's');
+    } else if (kind === 'confetti' || kind === 'firefly' || kind === 'raindrop') {
+      el.style.setProperty('--x', x + '%');
+      el.style.setProperty('--y', y + '%');
+      el.style.setProperty('--duration', (4.2 + (index % 5) * 1.1) + 's');
+      el.style.setProperty('--delay', (-index * .65) + 's');
+      el.style.setProperty('--drift', ((index % 2 ? 1 : -1) * (12 + index * 2)) + 'px');
+      if (kind === 'confetti') el.style.setProperty('--confetti', ['#ffe29a','#fff1d0','#f7b5a8','#b8d9a1'][index % 4]);
     } else if (kind === 'spark') {
       el.style.setProperty('--x', x + '%');
       el.style.setProperty('--y', y + '%');
@@ -11792,7 +11858,7 @@ renderAdminPanel = function () {
     const ornamentsEnabled = document.documentElement.getAttribute('data-ornament') !== 'off';
     layer.replaceChildren();
     if (reduceMotion || !ornamentsEnabled) return;
-    const specs = layouts[theme] || layouts.default;
+    const specs = (layouts[theme] || layouts.default).concat(themeExtras[theme] || []);
     specs.forEach((spec, i) => layer.appendChild(makeItem(spec, i)));
   }
 
