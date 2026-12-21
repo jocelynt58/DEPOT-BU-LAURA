@@ -2250,46 +2250,6 @@
       }
     }
 
-    /* ===== GRID 2 KOLOM DI LAYAR HP ===== */
-    @media (max-width: 600px) {
-      .menu-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-        gap: 10px !important;
-      }
-      .menu-card {
-        border-radius: 14px;
-      }
-      .menu-body {
-        padding: 10px !important;
-      }
-      .menu-name {
-        font-size: 0.9rem !important;
-        line-height: 1.25;
-      }
-      .menu-foot {
-        flex-wrap: wrap;
-        gap: 6px;
-      }
-      .stepper button {
-        width: 26px;
-        height: 26px;
-        font-size: 0.92rem;
-      }
-      .menu-desc {
-        font-size: 0.74rem !important;
-        display: -webkit-box;
-        -webkit-line-clamp: 2;
-        -webkit-box-orient: vertical;
-        overflow: hidden;
-      }
-      .menu-price {
-        font-size: 0.88rem !important;
-      }
-      .menu-foot .btn {
-        padding: 6px 10px !important;
-        font-size: 0.76rem !important;
-      }
-    }
     .order-steps {
       list-style: none;
       counter-reset: step;
@@ -2478,77 +2438,6 @@
   font-weight: 700;
   color: var(--ink-soft);
   white-space: nowrap;
-}
-
-/* Kartu Menu Harian: Horizontal ala aplikasi pesan antar di layar HP */
-@media (max-width: 600px) {
-  #menuGrid .menu-grid,
-  .menu-grid {
-    grid-template-columns: 1fr !important;
-    gap: 10px !important;
-  }
-  .menu-card {
-    display: grid !important;
-    grid-template-columns: 94px minmax(0, 1fr);
-    gap: 11px;
-    padding: 10px;
-    align-items: stretch;
-    border-radius: 14px;
-  }
-  .menu-card:hover {
-    transform: none;
-  }
-  .menu-media {
-    width: 94px;
-    height: 94px;
-    aspect-ratio: 1 / 1;
-    border-radius: 11px;
-    align-self: center;
-  }
-  .menu-cat-tag {
-    display: none;
-  }
-  .menu-badge {
-    top: 6px;
-    left: 6px;
-    font-size: 0.63rem;
-    padding: 2px 7px;
-  }
-  .menu-body {
-    padding: 0 !important;
-    gap: 4px;
-    min-width: 0;
-  }
-  .menu-name {
-    font-size: 0.94rem !important;
-    line-height: 1.24;
-  }
-  .menu-desc {
-    font-size: 0.77rem !important;
-    line-height: 1.38;
-    -webkit-line-clamp: 3;
-    flex: 1;
-  }
-  .menu-foot {
-    margin-top: 6px;
-    padding-top: 7px;
-    flex-wrap: nowrap;
-    gap: 8px;
-  }
-  .menu-price {
-    font-size: 0.95rem !important;
-    white-space: nowrap;
-  }
-  .menu-foot .btn {
-    padding: 6px 12px !important;
-    font-size: 0.77rem !important;
-    min-height: 32px;
-  }
-  .stepper button {
-    width: 30px;
-    height: 30px;
-    font-size: 0.96rem;
-  }
 }
 
 /* Bar Porsi Global Katering (1 pemilih porsi yang jelas) */
@@ -3295,33 +3184,6 @@
   box-shadow: var(--food-shadow);
 }
 
-/* 8. Penataan kartu menu di layar HP (lebih fokus ke foto & harga) */
-@media (max-width: 600px) {
-  .menu-card {
-    grid-template-columns: 104px minmax(0, 1fr);
-    gap: 12px;
-    padding: 11px;
-    border-radius: 18px;
-  }
-  .menu-media {
-    width: 104px;
-    height: 104px;
-    border-radius: 14px;
-    box-shadow: var(--food-shadow);
-  }
-  .menu-foot {
-    margin-top: 7px;
-    padding-top: 7px;
-  }
-  .menu-price {
-    padding: 2px 8px;
-    font-size: 0.9rem !important;
-  }
-  .menu-foot .btn {
-    border-radius: var(--radius-pill);
-    padding: 6px 13px !important;
-  }
-}
 @media (max-width: 959px) {
   .catering-card:not(.is-libur) {
     grid-template-columns: 96px minmax(0, 1fr);
@@ -3391,6 +3253,128 @@
     animation: none !important;
     transition: none !important;
   }
+}
+/* Grid responsif: kartu tidak mengecil di semua ukuran layar */
+.menu-grid {
+  display: grid;
+  grid-template-columns: 1fr; /* HP: 1 kolom besar */
+  gap: 18px;
+}
+
+@media (min-width: 640px) {
+  .menu-grid {
+    grid-template-columns: repeat(2, 1fr); /* Tablet: 2 kolom */
+    gap: 18px;
+  }
+}
+
+@media (min-width: 980px) {
+  .menu-grid {
+    grid-template-columns: repeat(3, 1fr); /* Desktop: 3 kolom */
+    gap: 20px;
+  }
+}
+
+/* Kartu vertikal: foto penuh di atas, teks di bawah */
+.menu-card {
+  display: flex;
+  flex-direction: column;
+  padding: 0; /* penting jika versi lama memberi padding kartu */
+  border-radius: var(--radius, 18px);
+  overflow: hidden;
+  background: var(--surface, #FFFFFF);
+  border: 1px solid var(--border, #E8DDD0);
+  box-shadow: var(--shadow-sm, 0 2px 8px rgba(31, 26, 23, 0.06));
+}
+
+/* Area highlight foto */
+.menu-media {
+  position: relative;
+  width: 100%;
+  height: auto;
+  min-width: 0;
+  flex-shrink: 0;
+  aspect-ratio: 4 / 3; /* ubah ke 16 / 10 jika ingin lebih pendek */
+  border-radius: 0;
+  overflow: hidden;
+  background: var(--surface-soft, #F7EFE4);
+}
+
+.menu-media img,
+.menu-media svg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+  transition: transform 0.25s ease;
+}
+
+.menu-card:hover .menu-media img {
+  transform: scale(1.03);
+}
+
+/* Badge ramping di pojok agar lauk utama tidak tertutup */
+.menu-badge {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  padding: 4px 11px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  border-radius: 999px;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.22);
+}
+
+/* Teks & tombol di bawah foto */
+.menu-body {
+  padding: 14px 16px 16px;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  gap: 6px;
+}
+
+.menu-name {
+  margin: 0;
+  font-size: 1.06rem;
+  line-height: 1.28;
+}
+
+.menu-desc {
+  margin: 0;
+  font-size: 0.85rem;
+  line-height: 1.45;
+  color: var(--ink-muted, #665B52);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  flex: 1;
+}
+
+.menu-foot {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--border, #E8DDD0);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.menu-price {
+  font-size: 1.1rem;
+  font-weight: 800;
+  color: var(--red-dark, #8F1515);
+}
+
+/* Opsional: kartu paket promo (mis. Paket Buntel Rame) full-width di tablet/desktop */
+.menu-card.featured {
+  grid-column: 1 / -1;
+}
+.menu-card.featured .menu-media {
+  aspect-ratio: 16 / 9;
 }
 
 
