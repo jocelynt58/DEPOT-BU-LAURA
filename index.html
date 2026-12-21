@@ -507,283 +507,6 @@
     .btn-red:hover { background: var(--red-dark); }
     .btn-outline { background: var(--surface); border-color: var(--border-strong); color: var(--ink); }
     .btn-outline:hover { background: var(--surface-soft); }
-    .btn-soft {    [data-theme="dark"] .shipping-status.err { background: #381F20; border-color: #6F3538; color: #FBC7C9; }
-    [data-theme="dark"] .order-badge.pending,
-    [data-theme="dark"] .review-badge.pending { background: #3B2E12; color: #F7CF79; }
-    [data-theme="dark"] .menu-price { color: #F28B8B; }
-    [data-theme="dark"] .stepper { border-color: #3A573E; }
-    [data-theme="dark"] .stepper button:hover { background: #2D4430; }
-    [data-theme="dark"] { color-scheme: dark; }
-    [data-theme="dark"] .btn-soft,
-    [data-theme="dark"] .stepper button,
-    [data-theme="dark"] .radio-pill.active,
-    [data-theme="dark"] .cat-chip:hover,
-    [data-theme="dark"] .order-badge.selesai,
-    [data-theme="dark"] .review-badge.approved,
-    [data-theme="dark"] .shipping-pill.ok,
-    [data-theme="dark"] .order-received-icon,
-    [data-theme="dark"] .order-received-meta,
-    [data-theme="dark"] .kpi-value {
-      color: #9DE2AC;
-    }
-    [data-theme="dark"] .btn-soft:hover { background: #2D4430; color: #C5F0CD; }
-    [data-theme="dark"] .shipping-pill.ok { border-color: #38593E; }
-    [data-theme="dark"] .shipping-pill.warn { border-color: #69521E; color: #F7CF79; }
-    [data-theme="dark"] .shipping-pill.err { border-color: #6F3538; color: #F8A5A9; }
-    [data-theme="dark"] .order-received-icon { border-color: #38593E; }
-    [data-theme="dark"] .btn-danger-soft { color: #FBC7C9; border-color: #6F3538; }
-    [data-theme="dark"] .mode-tab:hover { color: #9DE2AC; background: rgba(255, 255, 255, 0.08); }
-    [data-theme="dark"] .weekly-callout { border-color: #69521E; color: #FBE3A6; }
-    [data-theme="dark"] .lunch-row.is-today { background: #1D2D21; }
-    [data-theme="dark"] .catering-card.is-libur { background: #171B18; border-color: #353D38; }
-    [data-theme="dark"] .lunch-row.is-libur { background: #171B18; color: var(--ink-soft); }
-    [data-theme="dark"] .admin-day-slot.libur-state { background: #171B18; }
-    [data-theme="dark"] .lunch-row.is-libur .lunch-menu-title { color: #A0A9A3; }
-    [data-theme="dark"] .day-pill-btn.libur { background: #232825; color: #909A93; }
-    [data-theme="dark"] .day-pill-btn.active.libur { background: #4B544E; border-color: #5C6760; color: #F2EFEA; }
-    [data-theme="dark"] .slot-toggle-btn { border-color: #38593E; color: #9DE2AC; }
-        [data-theme="dark"] .chart-svg line[stroke="#E8DDD0"] { stroke: var(--border); }
-    [data-theme="dark"] .chart-svg text[fill="#8A7D72"] { fill: var(--ink-soft); }
-    [data-theme="dark"] .chart-svg text[fill="#665B52"] { fill: var(--ink-muted); }
-    [data-theme="dark"] .chart-svg text[fill="#1F1A17"] { fill: var(--ink); }
-    [data-theme="dark"] .chart-svg rect[fill="#F7EFE4"] { fill: var(--surface-soft); }
-    [data-theme="dark"] .chart-svg rect[fill="#315134"] { fill: var(--green); }
-    [data-theme="dark"] .chart-svg rect[fill="#B91C1C"] { fill: var(--red); }
-    [data-theme="dark"] .chart-svg rect[fill="#C88A16"],
-    [data-theme="dark"] .chart-svg circle[fill="#C88A16"] { fill: var(--gold); }
-    [data-theme="dark"] .chart-svg circle[stroke="#FFFFFF"] { stroke: var(--surface); }
-    [data-theme="dark"] .chart-svg polyline[stroke="#C88A16"] { stroke: var(--gold); }
-    [data-theme="dark"] .slot-toggle-btn.is-libur { background: #2B312D; border-color: #454E48; color: #B9C1BB; }
-
-
-    /* Grid pemilih tema di Panel Pemilik */
-    .theme-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
-      gap: 10px;
-      margin-bottom: 14px;
-    }
-    .theme-card {
-      text-align: left;
-      border: 2px solid var(--border);
-      background: var(--surface);
-      border-radius: var(--radius-sm);
-      padding: 11px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      transition: transform 0.12s ease, border-color 0.14s ease, box-shadow 0.14s ease;
-    }
-    .theme-card:hover { transform: translateY(-1px); border-color: var(--green); }
-    .theme-card.active {
-      border-color: var(--green);
-      background: var(--green-soft);
-      box-shadow: var(--shadow-sm);
-    }
-    .theme-swatches { display: flex; gap: 5px; }
-    .theme-swatch {
-      width: 22px;
-      height: 22px;
-      border-radius: 50%;
-      border: 1px solid rgba(0, 0, 0, 0.14);
-      flex-shrink: 0;
-    }
-    .theme-card-title { font-weight: 800; font-size: 0.88rem; color: var(--ink); }
-    .theme-card-desc { font-size: 0.75rem; color: var(--ink-muted); line-height: 1.3; }
-
-
-    /* Ulasan Pelanggan & Rating Bintang */
-    .review-summary {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
-      background: var(--gold-soft);
-      border: 1px solid #F0D285;
-      border-radius: var(--radius-sm);
-      padding: 10px 14px;
-      margin-bottom: 10px;
-    }
-    .review-avg-score {
-      font-size: 1.35rem;
-      font-weight: 800;
-      color: #8A5300;
-      line-height: 1;
-    }
-    .star-row { color: #D97706; letter-spacing: 1px; font-size: 0.95rem; }
-    .star-picker {
-      display: flex;
-      gap: 6px;
-      align-items: center;
-    }
-    .star-btn {
-      width: 40px;
-      height: 40px;
-      border-radius: 10px;
-      border: 1px solid var(--border-strong);
-      background: var(--surface);
-      color: #CFC4B8;
-      font-size: 1.35rem;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      transition: all 0.12s ease;
-    }
-    .star-btn.active {
-      background: var(--gold-soft);
-      border-color: var(--gold);
-      color: #D97706;
-    }
-    .review-badge {
-      display: inline-flex;
-      align-items: center;
-      padding: 2px 8px;
-      border-radius: var(--radius-pill);
-      font-size: 0.71rem;
-      font-weight: 700;
-    }
-    .review-badge.pending { background: #FEF3C7; color: #92400E; }
-    .review-badge.approved { background: var(--green-soft); color: var(--green-dark); }
-    .review-badge.is-hidden { background: var(--red-soft); color: var(--red-dark); }
-
-
-    *, *::before, *::after { box-sizing: border-box; }
-    html { scroll-behavior: smooth; -webkit-tap-highlight-color: transparent; }
-    body {
-      margin: 0;
-      background: var(--bg);
-      color: var(--ink);
-      font-family: var(--font-sans);
-      line-height: 1.5;
-      padding-bottom: calc(92px + env(safe-area-inset-bottom, 0px));
-    }
-    img { max-width: 100%; display: block; }
-    button, input, textarea, select { font: inherit; color: inherit; }
-    button { cursor: pointer; }
-    a { color: inherit; text-decoration: none; }
-
-    .container {
-      width: 100%;
-      max-width: 1120px;
-      margin: 0 auto;
-      padding: 0 16px;
-    }
-
-    /* Offline Banner */
-    .offline-banner {
-      display: none;
-      background: #4A3720;
-      color: #FFF7E8;
-      font-size: 0.85rem;
-      padding: 9px 16px;
-      text-align: center;
-      border-bottom: 1px solid rgba(255,255,255,0.12);
-    }
-    .offline-banner.show { display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; }
-
-    /* Top Header */
-    .topbar {
-      position: sticky;
-      top: 0;
-      z-index: 40;
-      background: rgba(253, 248, 242, 0.94);
-      backdrop-filter: blur(10px);
-      border-bottom: 1px solid var(--border);
-    }
-    .topbar-inner {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 10px 0;
-    }
-    .brand-mini {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      min-width: 0;
-    }
-    .brand-mini-logo {
-      width: 40px;
-      height: 40px;
-      border-radius: 50%;
-      overflow: hidden;
-      flex-shrink: 0;
-      border: 2px solid var(--green);
-      background: var(--surface);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .brand-mini-logo img { width: 100%; height: 100%; object-fit: cover; }
-    .brand-mini-text { min-width: 0; }
-    .brand-mini-name {
-      font-family: var(--font-serif);
-      font-weight: 700;
-      font-size: 1rem;
-      line-height: 1.15;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .brand-mini-meta {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 0.75rem;
-      color: var(--ink-muted);
-      margin-top: 2px;
-    }
-    .status-dot {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      padding: 2px 8px;
-      border-radius: var(--radius-pill);
-      font-weight: 600;
-      font-size: 0.71rem;
-      line-height: 1.25;
-      white-space: nowrap;
-    }
-    .status-dot::before {
-      content: "";
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: currentColor;
-    }
-    .status-open { background: var(--green-soft); color: var(--green-dark); }
-    .status-closed { background: var(--red-soft); color: var(--red-dark); }
-    .status-online { background: #E7F3EC; color: #1F5B3A; }
-    .status-offline { background: #FFF1D6; color: #8A5300; }
-
-    .topbar-actions {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-shrink: 0;
-    }
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 7px;
-      border: 1px solid transparent;
-      border-radius: var(--radius-pill);
-      padding: 9px 15px;
-      font-size: 0.875rem;
-      font-weight: 600;
-      transition: transform 0.12s ease, background 0.15s ease, box-shadow 0.15s ease;
-      white-space: nowrap;
-    }
-    .btn:active { transform: scale(0.97); }
-    .btn-primary { background: var(--green); color: #FFFFFF; box-shadow: var(--shadow-sm); }
-    .btn-primary:hover { background: var(--green-dark); }
-    .btn-red { background: var(--red); color: #FFFFFF; box-shadow: var(--shadow-sm); }
-    .btn-red:hover { background: var(--red-dark); }
-    .btn-outline { background: var(--surface); border-color: var(--border-strong); color: var(--ink); }
-    .btn-outline:hover { background: var(--surface-soft); }
     .btn-soft { background: var(--green-soft); color: var(--green-dark); }
     .btn-soft:hover { background: #DCE8DC; }
     .btn-danger-soft { background: var(--red-soft); color: var(--red-dark); border-color: #F6CACA; }
@@ -4642,6 +4365,209 @@ body:has(.overlay.open:not(#welcomeOverlay)) #floatingCart {display:none !import
 .catering-gallery-hint{margin:10px 0 0;color:var(--ink-muted);font-size:.78rem;text-align:center}
 @media(max-width:480px){.catering-gallery-arrow{width:38px;height:38px}.catering-gallery-count{font-size:11px}}
 
+
+/* ===== Seasonal theme polish: richer cards + subtle ambient particles ===== */
+.theme-card{
+  position:relative;
+  isolation:isolate;
+  overflow:hidden;
+  min-height:142px;
+  padding:14px 13px 13px;
+  border-radius:18px;
+  background:
+    radial-gradient(circle at 92% 8%, color-mix(in srgb, var(--gold) 18%, transparent) 0 34px, transparent 35px),
+    linear-gradient(145deg, var(--surface) 0%, var(--surface-soft) 100%);
+}
+.theme-card::after{
+  content:"✦";
+  position:absolute;
+  right:13px;
+  bottom:7px;
+  z-index:-1;
+  font-size:3.8rem;
+  line-height:1;
+  opacity:.10;
+  transform:rotate(-12deg);
+  pointer-events:none;
+}
+.theme-card[data-theme-pick="default"]::after{content:"🍃"}
+.theme-card[data-theme-pick="natal"]::after{content:"❄"}
+.theme-card[data-theme-pick="tahun_baru"]::after{content:"✺"}
+.theme-card[data-theme-pick="ramadhan"]::after{content:"☾"}
+.theme-card[data-theme-pick="imlek"]::after{content:"🏮"}
+.theme-card[data-theme-pick="kemerdekaan"]::after{content:"✦"}
+.theme-card[data-theme-pick="valentine"]::after{content:"♡"}
+.theme-card[data-theme-pick="terracotta"]::after{content:"✿"}
+.theme-card[data-theme-pick="idul_fitri"]::after{content:"☪"}
+.theme-card[data-theme-pick="idul_adha"]::after{content:"✧"}
+.theme-card[data-theme-pick="dark"]::after{content:"✦"}
+.theme-card.active{
+  outline:2px solid color-mix(in srgb, var(--gold) 55%, transparent);
+  outline-offset:2px;
+  box-shadow:0 9px 24px rgba(20,40,28,.13);
+}
+.theme-card-title{font-size:.94rem;position:relative;z-index:1}
+.theme-card-desc{max-width:92%;position:relative;z-index:1}
+.theme-swatches{position:relative;z-index:1}
+.theme-card:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+
+/* Layer lives only inside the hero, never blocks taps or form controls. */
+.hero-card{isolation:isolate;overflow:hidden}
+.theme-particle-layer{
+  position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none;
+  contain:layout paint;
+}
+.theme-particle{
+  position:absolute;left:var(--x);top:var(--y);
+  color:var(--particle-color,rgba(255,255,255,.72));
+  font-size:var(--size,16px);opacity:0;
+  filter:drop-shadow(0 2px 5px rgba(0,0,0,.12));
+  animation:themeParticleDrift var(--duration,11s) ease-in-out var(--delay,0s) infinite;
+  will-change:transform,opacity;
+}
+@keyframes themeParticleDrift{
+  0%{transform:translate3d(0,18px,0) rotate(-12deg) scale(.75);opacity:0}
+  15%{opacity:.62}
+  75%{opacity:.34}
+  100%{transform:translate3d(var(--drift,18px),-115px,0) rotate(28deg) scale(1.12);opacity:0}
+}
+[data-theme="dark"] .theme-particle{color:rgba(255,215,120,.78)}
+@media (prefers-reduced-motion:reduce){
+  .theme-particle{animation:none!important;display:none!important}
+  .theme-card{transition:none!important}
+}
+
+
+/* ===== Dekorasi perayaan khusus di area hero Depot Bu Laura ===== */
+.hero-card{position:relative;isolation:isolate;overflow:hidden}
+.theme-fx-layer{
+  position:absolute;inset:0;z-index:1;overflow:hidden;pointer-events:none;
+  border-radius:inherit;contain:layout paint;
+}
+.hero-card > #heroOrnament,
+.hero-card > .theme-particle-layer{z-index:1;pointer-events:none}
+.hero-card > :not(#heroOrnament):not(.theme-particle-layer):not(.theme-fx-layer){
+  position:relative;z-index:2
+}
+.theme-fx-layer[hidden]{display:none!important}
+.theme-fx-item{position:absolute;pointer-events:none;user-select:none}
+.fx-snow{
+  top:-12%;left:var(--x);font-size:var(--size);color:#fff;opacity:0;
+  text-shadow:0 1px 8px rgba(255,255,255,.8);
+  animation:fxSnowFall var(--duration) linear var(--delay) infinite
+}
+@keyframes fxSnowFall{
+  0%{transform:translate3d(0,-12px,0) rotate(0);opacity:0}
+  12%{opacity:.9}88%{opacity:.72}
+  100%{transform:translate3d(var(--drift),115%,0) rotate(240deg);opacity:0}
+}
+.fx-lantern{
+  top:var(--y);left:var(--x);font-size:var(--size);
+  transform-origin:50% -20px;filter:drop-shadow(0 5px 12px rgba(255,205,105,.35));
+  animation:fxLanternSwing 4.8s ease-in-out var(--delay) infinite alternate
+}
+.fx-lantern:before{
+  content:"";position:absolute;width:1px;height:18px;left:50%;bottom:100%;
+  background:rgba(255,232,180,.8)
+}
+@keyframes fxLanternSwing{from{transform:rotate(-9deg)}to{transform:rotate(9deg)}}
+.fx-twinkle{
+  left:var(--x);top:var(--y);font-size:var(--size);color:#ffe7a0;opacity:.18;
+  text-shadow:0 0 12px rgba(255,222,130,.85);
+  animation:fxTwinkle var(--duration) ease-in-out var(--delay) infinite
+}
+@keyframes fxTwinkle{
+  0%,100%{opacity:.16;transform:scale(.72) rotate(0)}
+  50%{opacity:.95;transform:scale(1.18) rotate(35deg)}
+}
+.fx-burst{
+  left:var(--x);top:var(--y);width:6px;height:6px;border-radius:50%;
+  background:#ffe7a0;box-shadow:0 0 12px 4px rgba(255,222,130,.75);
+  animation:fxBurst 3.2s ease-out var(--delay) infinite
+}
+.fx-burst:before,.fx-burst:after{
+  content:"";position:absolute;inset:-5px;border:2px dotted rgba(255,225,140,.95);
+  border-radius:50%;opacity:0
+}
+.fx-burst:after{inset:-11px;border-color:rgba(255,255,255,.9)}
+@keyframes fxBurst{
+  0%,18%{opacity:0;transform:scale(.12)}
+  30%{opacity:1;transform:scale(1)}
+  75%{opacity:.8;transform:scale(1.22)}
+  100%{opacity:0;transform:scale(1.55)}
+}
+.fx-ketupat{
+  left:var(--x);top:var(--y);width:25px;height:25px;border:2px solid rgba(255,232,166,.92);
+  border-radius:5px;transform:rotate(45deg);
+  background:linear-gradient(135deg,rgba(255,238,177,.3),rgba(38,112,74,.36));
+  box-shadow:0 0 15px rgba(255,224,150,.25);
+  animation:fxKetupat 5s ease-in-out var(--delay) infinite
+}
+.fx-ketupat:before,.fx-ketupat:after{
+  content:"";position:absolute;background:rgba(255,232,166,.8)
+}
+.fx-ketupat:before{width:2px;top:0;bottom:0;left:50%}
+.fx-ketupat:after{height:2px;left:0;right:0;top:50%}
+@keyframes fxKetupat{
+  0%,100%{translate:0 0;rotate:45deg}
+  50%{translate:0 -12px;rotate:53deg}
+}
+.fx-crescent{
+  right:8%;top:8%;font-size:clamp(40px,8vw,68px);color:#ffe6a0;opacity:.78;
+  filter:drop-shadow(0 0 14px rgba(255,222,140,.5));
+  animation:fxMoonGlow 4s ease-in-out infinite
+}
+@keyframes fxMoonGlow{
+  0%,100%{filter:drop-shadow(0 0 7px rgba(255,222,140,.28));transform:rotate(-5deg)}
+  50%{filter:drop-shadow(0 0 22px rgba(255,222,140,.8));transform:rotate(5deg)}
+}
+.fx-geometry{
+  left:var(--x);top:var(--y);width:38px;height:38px;border:1px solid rgba(255,226,157,.65);
+  transform:rotate(45deg);background:rgba(255,220,150,.08);
+  animation:fxGeometry 8s ease-in-out var(--delay) infinite
+}
+.fx-geometry:before,.fx-geometry:after{
+  content:"";position:absolute;inset:7px;border:1px solid rgba(255,226,157,.55)
+}
+.fx-geometry:after{inset:14px}
+@keyframes fxGeometry{
+  0%,100%{transform:rotate(45deg) scale(.86);opacity:.3}
+  50%{transform:rotate(135deg) scale(1.08);opacity:.85}
+}
+.fx-heart{
+  left:var(--x);top:var(--y);font-size:var(--size);color:#ffd0dc;
+  text-shadow:0 2px 10px rgba(160,20,65,.25);
+  animation:fxHeartFloat var(--duration) ease-in-out var(--delay) infinite
+}
+@keyframes fxHeartFloat{
+  0%,100%{transform:translateY(8px) scale(.85);opacity:.22}
+  50%{transform:translateY(-17px) scale(1.14);opacity:.9}
+}
+.fx-petal{
+  left:var(--x);top:-10%;font-size:var(--size);color:#f3c3a7;opacity:0;
+  animation:fxPetalFall var(--duration) ease-in-out var(--delay) infinite
+}
+@keyframes fxPetalFall{
+  0%{transform:translate(0,-15px) rotate(0);opacity:0}
+  15%{opacity:.75}
+  100%{transform:translate(var(--drift),115%) rotate(300deg);opacity:0}
+}
+.fx-ribbon{
+  top:var(--y);left:-15%;width:130%;height:5px;opacity:.32;
+  background:repeating-linear-gradient(90deg,#d51e2b 0 22px,#fff 22px 44px);
+  transform:rotate(-7deg);animation:fxRibbon 8s ease-in-out var(--delay) infinite alternate
+}
+@keyframes fxRibbon{from{translate:-3% 0}to{translate:3% 10px}}
+.fx-spark{
+  left:var(--x);top:var(--y);width:5px;height:5px;border-radius:50%;
+  background:#ffe0a0;box-shadow:0 0 12px 3px rgba(255,220,140,.6);
+  animation:fxSpark 3.8s ease-in-out var(--delay) infinite
+}
+@keyframes fxSpark{0%,100%{opacity:.12;transform:scale(.6)}50%{opacity:.9;transform:scale(1.45)}}
+@media(prefers-reduced-motion:reduce){
+  .theme-fx-layer *,.theme-particle-layer *{animation:none!important}
+}
+
 </style>
 </head>
 <body>
@@ -4672,7 +4598,7 @@ body:has(.overlay.open:not(#welcomeOverlay)) #floatingCart {display:none !import
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0-4-4m4 4 4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
           <span class="hide-mobile">Pasang</span>
         </button>
-        <button id="themeMusicBtn" type="button" aria-label="Putar musik latar" aria-pressed="false" title="Putar instrumental orisinal">
+        <button id="themeMusicBtn" type="button" aria-label="Putar musik latar" aria-pressed="false" title="Putar musik instrumental orisinal Depot Bu Laura">
           <span aria-hidden="true">♫</span><span class="music-state" aria-hidden="true">♪</span>
         </button>
         <button id="openCartBtn" class="btn btn-primary btn-sm" type="button" aria-label="Buka keranjang pesanan">
@@ -11357,9 +11283,17 @@ renderAdminPanel = function () {
     if(!playing||!ctx)return;
     const p=currentPattern(), now=ctx.currentTime+.025;
     const note=p.notes[step%p.notes.length];
-    tone(midiHz(note),now,.42,.105,'triangle',2200);
-    tone(midiHz(note-12),now,.5,.025,'sine',700);
-    if(step%2===0) tone(midiHz(p.bass[(step/2)%p.bass.length]),now,.78,.055,'sine',520);
+    // Melodi utama + lapisan pad akor lembut agar musik terasa lebih penuh.
+    tone(midiHz(note),now,.48,.082,'triangle',2400);
+    tone(midiHz(note+12),now,.72,.018,'sine',3200);
+    tone(midiHz(note-12),now,.58,.022,'sine',760);
+    if(step%2===0) {
+      tone(midiHz(p.bass[(step/2)%p.bass.length]),now,.92,.045,'sine',560);
+      const chordRoot = p.bass[(step/2)%p.bass.length] + 12;
+      tone(midiHz(chordRoot+7),now,1.18,.014,'sine',1100);
+      tone(midiHz(chordRoot+12),now,1.35,.012,'sine',1450);
+    }
+    if(step%4===0) tone(midiHz(note+19),now,.30,.012,'sine',3800);
     step++;
   }
   async function start(){
@@ -11392,6 +11326,184 @@ renderAdminPanel = function () {
   });
   document.addEventListener('visibilitychange',()=>{if(document.hidden&&playing)stop();});
   window.addEventListener('pagehide',stop);
+})();
+</script>
+
+
+<script>
+/* Atmosfer tema musiman: partikel ringan, dekoratif, dan ramah aksesibilitas. */
+(function initThemeAtmosphere(){
+  const hero = document.querySelector('.hero-card');
+  const ornament = document.getElementById('heroOrnament');
+  if (!hero || !ornament) return;
+  let layer = hero.querySelector('.theme-particle-layer');
+  if (!layer) {
+    layer = document.createElement('div');
+    layer.className = 'theme-particle-layer';
+    layer.setAttribute('aria-hidden','true');
+    hero.insertBefore(layer, hero.firstChild);
+  }
+  const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const motifs = {
+    default:['🍃','✦','•'], natal:['❄','✧','✦'], tahun_baru:['✦','✺','✧'],
+    ramadhan:['☾','✦','✧'], imlek:['🏮','✦','✧'], kemerdekaan:['✦','•','✧'],
+    valentine:['♡','✧','♥'], terracotta:['✿','✦','•'],
+    idul_fitri:['☾','✧','✦'], idul_adha:['✧','✦','•'], dark:['✦','·','✧']
+  };
+  const points = [
+    [8,72],[19,24],[31,82],[43,18],[55,70],[68,30],[79,78],[91,22],
+    [14,48],[38,55],[62,48],[86,56]
+  ];
+  function render(){
+    const theme = document.documentElement.getAttribute('data-theme') || 'default';
+    const on = document.documentElement.getAttribute('data-ornament') !== 'off';
+    layer.replaceChildren();
+    if (!on || reduced) return;
+    const symbols = motifs[theme] || motifs.default;
+    points.forEach((pt,i)=>{
+      const el=document.createElement('span');
+      el.className='theme-particle';
+      el.textContent=symbols[i%symbols.length];
+      el.style.setProperty('--x',pt[0]+'%');
+      el.style.setProperty('--y',pt[1]+'%');
+      el.style.setProperty('--size',(11+(i%4)*5)+'px');
+      el.style.setProperty('--duration',(9+(i%5)*2)+'s');
+      el.style.setProperty('--delay',(-1*(i%7))+'s');
+      el.style.setProperty('--drift',((i%2?1:-1)*(10+(i%4)*8))+'px');
+      layer.appendChild(el);
+    });
+  }
+  render();
+  const observer=new MutationObserver(render);
+  observer.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme','data-ornament']});
+})();
+</script>
+
+
+<script>
+/* Efek perayaan berbeda untuk setiap tema. Semua dekorasi hanya berada di hero. */
+(function initSeasonalHeroEffects(){
+  const hero = document.querySelector('.hero-card');
+  if (!hero) return;
+
+  let layer = hero.querySelector('.theme-fx-layer');
+  if (!layer) {
+    layer = document.createElement('div');
+    layer.className = 'theme-fx-layer';
+    layer.setAttribute('aria-hidden','true');
+    hero.insertBefore(layer, hero.firstChild);
+  }
+
+  const reduceMotion = window.matchMedia &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const layouts = {
+    natal: [
+      ['snow','❄',7,10,12],['snow','✦',22,16,16],['snow','❅',38,12,13],
+      ['snow','❄',55,18,18],['snow','✧',72,9,13],['snow','❅',88,14,16],
+      ['twinkle','✦',16,68,17],['twinkle','✧',82,58,15]
+    ],
+    tahun_baru: [
+      ['burst','',18,28,0],['burst','',48,18,0],['burst','',78,30,0],
+      ['burst','',65,68,0],['twinkle','✦',30,62,19],['twinkle','✧',88,70,17]
+    ],
+    ramadhan: [
+      ['crescent','☾',0,0,0],['lantern','🏮',15,18,27],['lantern','🏮',76,20,25],
+      ['twinkle','✦',30,25,16],['twinkle','✧',52,18,18],['twinkle','✦',84,65,14]
+    ],
+    imlek: [
+      ['lantern','🏮',12,14,29],['lantern','🏮',72,13,29],['lantern','🏮',44,7,23],
+      ['twinkle','✦',28,58,16],['twinkle','✧',86,68,18]
+    ],
+    kemerdekaan: [
+      ['ribbon','',0,28,0],['ribbon','',0,72,0],
+      ['spark','',18,22,0],['spark','',48,50,0],['spark','',82,28,0],['spark','',68,76,0]
+    ],
+    valentine: [
+      ['heart','♥',12,22,20],['heart','♡',35,65,25],['heart','♥',72,18,18],
+      ['heart','♡',88,68,22],['spark','',52,35,0]
+    ],
+    terracotta: [
+      ['petal','✿',12,0,19],['petal','❀',32,0,23],['petal','✿',58,0,20],
+      ['petal','❀',82,0,25],['spark','',25,70,0],['spark','',75,55,0]
+    ],
+    idul_fitri: [
+      ['crescent','☾',0,0,0],['ketupat','',16,28,0],['ketupat','',76,52,2],
+      ['geometry','',45,16,0],['twinkle','✦',65,22,17],['twinkle','✧',28,72,18]
+    ],
+    idul_adha: [
+      ['geometry','',14,22,0],['geometry','',72,18,2],['geometry','',45,67,4],
+      ['twinkle','✧',32,45,18],['twinkle','✦',88,66,16],['spark','',58,28,0]
+    ],
+    dark: [
+      ['spark','',12,24,0],['spark','',32,72,1],['spark','',58,28,2],
+      ['spark','',84,62,3],['twinkle','✦',42,18,17],['twinkle','✧',75,42,15]
+    ],
+    default: [
+      ['petal','🍃',14,0,21],['petal','🍃',48,0,24],['petal','✦',82,0,22],
+      ['twinkle','✧',30,26,18],['twinkle','✦',76,66,16]
+    ]
+  };
+
+  function makeItem(spec, index){
+    const [kind, symbol, x, y, size] = spec;
+    const el = document.createElement('span');
+    el.className = 'theme-fx-item fx-' + kind;
+    if (symbol) el.textContent = symbol;
+    if (kind !== 'crescent') el.style.left = x + '%';
+    if (kind !== 'crescent' && kind !== 'snow' && kind !== 'petal') el.style.top = y + '%';
+    if (kind === 'snow' || kind === 'petal') {
+      el.style.setProperty('--x', x + '%');
+      el.style.setProperty('--size', (size || 15) + 'px');
+      el.style.setProperty('--duration', (10 + (index % 5) * 1.7) + 's');
+      el.style.setProperty('--delay', (-index * 1.3) + 's');
+      el.style.setProperty('--drift', ((index % 2 ? 1 : -1) * (15 + index * 3)) + 'px');
+    } else if (kind === 'lantern' || kind === 'heart') {
+      el.style.setProperty('--x', x + '%');
+      el.style.setProperty('--y', y + '%');
+      el.style.setProperty('--size', (size || 20) + 'px');
+      el.style.setProperty('--delay', (-index * .7) + 's');
+      if (kind === 'heart') el.style.setProperty('--duration', (4.5 + index % 3) + 's');
+    } else if (kind === 'twinkle') {
+      el.style.setProperty('--x', x + '%');
+      el.style.setProperty('--y', y + '%');
+      el.style.setProperty('--size', (size || 16) + 'px');
+      el.style.setProperty('--duration', (2.8 + index % 4) + 's');
+      el.style.setProperty('--delay', (-index * .55) + 's');
+    } else if (kind === 'burst') {
+      el.style.setProperty('--x', x + '%');
+      el.style.setProperty('--y', y + '%');
+      el.style.setProperty('--delay', (-index * .85) + 's');
+    } else if (kind === 'ketupat' || kind === 'geometry') {
+      el.style.setProperty('--x', x + '%');
+      el.style.setProperty('--y', y + '%');
+      el.style.setProperty('--delay', (-index * .9) + 's');
+    } else if (kind === 'ribbon') {
+      el.style.setProperty('--y', y + '%');
+      el.style.setProperty('--delay', (-index * 2) + 's');
+    } else if (kind === 'spark') {
+      el.style.setProperty('--x', x + '%');
+      el.style.setProperty('--y', y + '%');
+      el.style.setProperty('--delay', (-index * .6) + 's');
+    }
+    return el;
+  }
+
+  function render(){
+    const theme = document.documentElement.getAttribute('data-theme') || 'default';
+    const ornamentsEnabled = document.documentElement.getAttribute('data-ornament') !== 'off';
+    layer.replaceChildren();
+    if (reduceMotion || !ornamentsEnabled) return;
+    const specs = layouts[theme] || layouts.default;
+    specs.forEach((spec, i) => layer.appendChild(makeItem(spec, i)));
+  }
+
+  render();
+  const observer = new MutationObserver(render);
+  observer.observe(document.documentElement, {
+    attributes:true,
+    attributeFilter:['data-theme','data-ornament']
+  });
 })();
 </script>
 
