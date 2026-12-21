@@ -4614,6 +4614,15 @@ body:has(.overlay.open:not(#welcomeOverlay)) #floatingCart {display:none !import
     .mode-tabs { box-shadow: 0 7px 22px rgba(39,54,39,.075); }
     .cat-chip.active { box-shadow: 0 4px 12px rgba(35,67,49,.16); }
     .section-title { letter-spacing: -.015em; }
+    #regularView, #cateringView, #lunchView { scroll-margin-top: 104px; }
+    .menu-filter-heading {
+      margin: 4px 0 14px;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      background: linear-gradient(110deg, var(--green-soft), var(--surface));
+    }
+    .menu-filter-heading h3 { color: var(--green-dark); }
     .hero-info-panel { box-shadow: inset 0 1px rgba(255,255,255,.08); }
     .theme-music-hint { line-height: 1.35; }
 
@@ -4645,7 +4654,45 @@ body:has(.overlay.open:not(#welcomeOverlay)) #floatingCart {display:none !import
       .menu-card, .menu-media img, .hl-card { transition:none !important; }
       .menu-card:hover, .hl-card:hover { transform:none !important; }
     }
-  </style>
+  
+/* ===== Ruang napas responsif: konten tidak menempel ke tepi layar ===== */
+.container {
+  width: min(100%, 1120px);
+  padding-left: clamp(18px, 3.8vw, 28px);
+  padding-right: clamp(18px, 3.8vw, 28px);
+}
+.hero-wrap { padding-left: 0; padding-right: 0; }
+.hero-card { overflow: hidden; }
+.hl-grid, .highlight-grid, .quick-links { min-width: 0; }
+.menu-grid, .menu-card, .info-card, .hl-card { min-width: 0; }
+.menu-card, .info-card, .hl-card { overflow: hidden; }
+.section-title, .menu-group-heading { overflow-wrap: anywhere; }
+input, textarea, select { max-width: 100%; }
+@media (max-width: 600px) {
+  .container {
+    padding-left: 19px;
+    padding-right: 19px;
+  }
+  .hero-wrap { padding-top: 14px; }
+  .hero-card {
+    border-radius: 24px;
+    padding-left: clamp(18px, 5vw, 24px);
+    padding-right: clamp(18px, 5vw, 24px);
+  }
+  .menu-grid { gap: 15px; }
+  .menu-group-heading { margin-left: 1px; margin-right: 1px; }
+  .mode-tabs, .category-tabs, .cat-chip-row {
+    max-width: 100%;
+  }
+  .search-box { width: 100%; }
+  .topbar-inner { padding-left: 14px; padding-right: 14px; }
+}
+@media (max-width: 380px) {
+  .container { padding-left: 16px; padding-right: 16px; }
+  .hero-card { padding-left: 16px; padding-right: 16px; }
+}
+
+</style>
 
 </head>
 <body>
@@ -6822,7 +6869,10 @@ selectedScheduleAdminWa: '',
           </div>
         `).join('');
       } else {
-        wrap.innerHTML = `<div class="menu-grid">${filtered.map(buildMenuCardHtml).join('')}</div>`;
+        const heading = state.category !== 'Semua'
+          ? `<div class="menu-group-heading menu-filter-heading"><h3>${escapeHtml(state.category)}</h3><span>${filtered.length} pilihan</span></div>`
+          : '';
+        wrap.innerHTML = `${heading}<div class="menu-grid">${filtered.map(buildMenuCardHtml).join('')}</div>`;
       }
       updateModeTabHints();
     }
@@ -9125,14 +9175,27 @@ service cloud.firestore {
             document.getElementById('daftar-menu').scrollIntoView({ behavior: 'smooth' });
           } else {
             state.menuMode = 'regular';
-            state.category = target || 'Semua';
+            // Cocokkan nama kategori secara toleran agar shortcut tetap bekerja
+            // meskipun ada variasi apostrof/spasi pada data kategori.
+            const normalizeCategory = (value) => String(value || '').toLowerCase()
+              .replace(/[’‘`]/g, "'").replace(/\s+/g, ' ').trim();
+            const requested = normalizeCategory(target || 'Semua');
+            const availableCategory = state.data.menus.find((menu) =>
+              normalizeCategory(menu.category) === requested
+            );
+            state.category = requested === 'semua' ? 'Semua' : (availableCategory ? availableCategory.category : (target || 'Semua'));
             state.search = '';
             const searchInput = document.getElementById('searchInput');
             if (searchInput) searchInput.value = '';
             renderAll();
-            // Langsung arahkan pelanggan ke daftar hasil, bukan berhenti di bar filter.
-            const resultSection = document.getElementById('regularView');
-            if (resultSection) resultSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            // Arahkan langsung ke judul kategori dan kartu menu, bukan ke filter.
+            requestAnimationFrame(() => {
+              const resultSection = document.getElementById('regularView');
+              const categoryHeading = resultSection && resultSection.querySelector('.menu-filter-heading');
+              const firstMenuCard = resultSection && resultSection.querySelector('.menu-card');
+              const destination = categoryHeading || firstMenuCard || resultSection;
+              if (destination) destination.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            });
           }
           return;
         }
@@ -11349,14 +11412,22 @@ renderAdminPanel = function () {
   };
   function midiHz(n){ return 440 * Math.pow(2,(n-69)/12); }
   function tone(freq, start, duration, volume, type, filterFreq){
-    const osc=ctx.createOscillator(), gain=ctx.createGain(), filter=ctx.createBiquadFilter();
-    osc.type=type||'sine'; osc.frequency.setValueAtTime(freq,start);
-    filter.type='lowpass'; filter.frequency.setValueAtTime(filterFreq||1800,start);
-    gain.gain.setValueAtTime(.0001,start);
-    gain.gain.exponentialRampToValueAtTime(Math.max(.0002,volume),start+.018);
-    gain.gain.exponentialRampToValueAtTime(.0001,start+duration);
-    osc.connect(filter);filter.connect(gain);gain.connect(master);
-    osc.start(start);osc.stop(start+duration+.035);
+    // Dua lapis harmonik memberi karakter seperti petikan kalimba/piano lembut,
+    // bukan bunyi beep polos. Envelope cepat membuat nada terasa lebih musikal.
+    const bus=ctx.createGain(), filter=ctx.createBiquadFilter();
+    filter.type='lowpass'; filter.frequency.setValueAtTime(filterFreq||2400,start);
+    bus.gain.setValueAtTime(.0001,start);
+    bus.gain.exponentialRampToValueAtTime(Math.max(.0002,volume),start+.012);
+    bus.gain.exponentialRampToValueAtTime(.0001,start+duration);
+    filter.connect(bus); bus.connect(master);
+    [[1,1],[2,.24],[3,.075]].forEach(([ratio,level],i)=>{
+      const osc=ctx.createOscillator(), partial=ctx.createGain();
+      osc.type=type||'triangle'; osc.frequency.setValueAtTime(freq*ratio,start);
+      osc.detune.setValueAtTime(i===1?2:0,start);
+      partial.gain.value=level;
+      osc.connect(partial); partial.connect(filter);
+      osc.start(start); osc.stop(start+duration+.04);
+    });
   }
   function makeNoise(){
     if(noiseBuffer)return noiseBuffer;
@@ -11372,12 +11443,12 @@ renderAdminPanel = function () {
     gain.gain.exponentialRampToValueAtTime(.0001,start+.075);
     src.connect(filter);filter.connect(gain);gain.connect(master);src.start(start);src.stop(start+.09);
   }
-  function softKick(start){
+  function softKick(start, strength=1){
     const osc=ctx.createOscillator(), gain=ctx.createGain();
     osc.type='sine'; osc.frequency.setValueAtTime(105,start);
     osc.frequency.exponentialRampToValueAtTime(48,start+.13);
     gain.gain.setValueAtTime(.0001,start);
-    gain.gain.exponentialRampToValueAtTime(.075,start+.012);
+    gain.gain.exponentialRampToValueAtTime(.075*strength,start+.012);
     gain.gain.exponentialRampToValueAtTime(.0001,start+.19);
     osc.connect(gain);gain.connect(master);osc.start(start);osc.stop(start+.21);
   }
@@ -11389,22 +11460,25 @@ renderAdminPanel = function () {
     if(!playing||!ctx)return;
     const p=currentPattern(), now=ctx.currentTime+.025;
     const note=p.notes[step%p.notes.length];
-    // Melodi glockenspiel lembut, petikan hangat, dan harmoni yang lebih berlapis.
-    tone(midiHz(note),now,.42,.065,'triangle',2600);
-    tone(midiHz(note+12),now,.58,.012,'sine',3600);
-    tone(midiHz(note-12),now,.52,.018,'sine',900);
+    // Hook melodi pendek yang mudah dikenali, dengan jawaban nada di akhir frase.
+    const hook=[0,2,4,7,4,2,1,2];
+    const lift=(step%8===6)?12:0;
+    tone(midiHz(note+lift),now,.36,.078,'triangle',2900);
+    if(step%4===1 || step%4===3) tone(midiHz(note+12),now+.035,.48,.016,'sine',3800);
+    if(step%8===7) tone(midiHz(note+hook[step%8]+19),now+.08,.30,.022,'triangle',4200);
     if(step%2===0){
       const chord=p.chords[(step/2)%p.chords.length]+12;
-      tone(midiHz(chord),now,.95,.022,'sine',1500);
-      tone(midiHz(chord+7),now,1.05,.014,'sine',1900);
-      tone(midiHz(chord+12),now,.78,.010,'triangle',2600);
-      tone(midiHz(p.bass[(step/2)%p.bass.length]),now,.72,.035,'sine',430);
+      tone(midiHz(chord),now,.92,.027,'sine',1700);
+      tone(midiHz(chord+7),now,1.02,.018,'sine',2100);
+      tone(midiHz(chord+12),now,.82,.013,'triangle',2800);
+      tone(midiHz(p.bass[(step/2)%p.bass.length]),now,.76,.043,'sine',480);
     }
-    // Ketukan ringan seperti perkusi akustik; tidak terlalu ramai atau mengganggu.
+    // Groove santai: kick pada ketukan utama, shaker halus, dan aksen tepuk lembut.
     if(step%4===0) softKick(now);
-    if(step%2===1) shaker(now+.02,p.feel==='bright'?.018:.011);
-    if(step%4===2) tone(midiHz(note+19),now,.22,.009,'sine',4200);
-    if(p.feel==='sparkle' && step%4===3) shaker(now+.10,.015);
+    if(step%4===2) softKick(now,.55);
+    if(step%2===1) shaker(now+.018,p.feel==='bright'?.022:.014);
+    if(step%8===3 || step%8===7) tone(midiHz(note-5),now+.015,.13,.008,'sine',1200);
+    if(p.feel==='sparkle' && step%4===3) shaker(now+.10,.019);
     step++;
   }
   function setTimer(){
