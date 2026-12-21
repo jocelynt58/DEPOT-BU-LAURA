@@ -1861,7 +1861,7 @@
 }
 .lunch-row:last-child { border-bottom: none; }
 .lunch-row.is-today { background: #F4F9F3; box-shadow: inset 4px 0 0 var(--green); }
-.lunch-row:not(.is-libur{ background: #F4F1ED; color: var(--ink-soft); }
+.lunch-row.is-libur { background: #F4F1ED; color: var(--ink-soft); }
 @media (min-width: 780px) {
   .lunch-row { grid-template-columns: 112px 72px 1fr 110px 220px; grid-template-areas: "day thumb info price actions"; padding: 12px 16px; }
 }
@@ -4223,7 +4223,720 @@ body.welcome-lock {
   color: #9DE2AC;
 }
 
-  </style>
+  
+/* ===== FIX RESPONSIVE: WELCOME POPUP + PAKET MAKAN SIANG ===== */
+
+/* Welcome must be a real modal layer, never ordinary page content. */
+#welcomeOverlay.welcome-overlay {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 9999 !important;
+  display: none !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 100% !important;
+  height: 100% !important;
+  min-height: 100dvh;
+  padding: max(16px, env(safe-area-inset-top)) 16px
+           max(16px, env(safe-area-inset-bottom)) !important;
+  overflow-y: auto !important;
+  background: rgba(20, 16, 13, .66) !important;
+  -webkit-backdrop-filter: blur(5px);
+  backdrop-filter: blur(5px);
+}
+#welcomeOverlay.welcome-overlay.open {
+  display: flex !important;
+}
+#welcomeOverlay .welcome-card {
+  position: relative !important;
+  display: block !important;
+  width: min(100%, 440px) !important;
+  max-width: 440px !important;
+  max-height: calc(100dvh - 32px) !important;
+  margin: auto !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  border-radius: 24px !important;
+  flex: 0 1 auto !important;
+}
+body.welcome-lock {
+  overflow: hidden !important;
+  overscroll-behavior: none;
+}
+#welcomeOverlay .welcome-hero {
+  padding: 28px 20px 22px;
+}
+#welcomeOverlay .welcome-title {
+  font-size: clamp(1.45rem, 6vw, 2rem);
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+#welcomeOverlay .welcome-body {
+  padding: 18px;
+}
+#welcomeOverlay .welcome-shortcuts {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 8px !important;
+  width: 100%;
+}
+#welcomeOverlay .welcome-shortcut {
+  min-width: 0;
+  padding: 10px 5px;
+  overflow-wrap: anywhere;
+}
+#welcomeOverlay .welcome-shortcut small {
+  white-space: normal;
+}
+@media (max-width: 360px) {
+  #welcomeOverlay .welcome-shortcuts {
+    grid-template-columns: 1fr !important;
+  }
+  #welcomeOverlay .welcome-shortcut {
+    display: grid;
+    grid-template-columns: 28px 1fr;
+    text-align: left;
+    align-items: center;
+    column-gap: 8px;
+  }
+  #welcomeOverlay .welcome-shortcut small {
+    grid-column: 2;
+  }
+}
+
+/* Lunch list: consistent full-width cards, compact on phones. */
+#lunchScheduleContainer .lunch-list {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) !important;
+  gap: 12px !important;
+  width: 100%;
+}
+#lunchScheduleContainer .lunch-head-row {
+  display: none !important;
+}
+#lunchScheduleContainer .lunch-row:not(.is-libur) {
+  position: relative !important;
+  display: grid !important;
+  grid-template-columns: 76px minmax(0, 1fr) !important;
+  grid-template-rows: auto auto !important;
+  grid-template-areas:
+    "thumb info"
+    "thumb footer" !important;
+  align-items: center !important;
+  gap: 8px 12px !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  padding: 12px !important;
+  margin: 0 !important;
+  overflow: hidden !important;
+  border: 1px solid var(--border) !important;
+  border-radius: 16px !important;
+  background: var(--surface) !important;
+  box-shadow: var(--shadow-sm) !important;
+}
+#lunchScheduleContainer .lunch-row.is-today:not(.is-libur) {
+  border: 2px solid var(--green) !important;
+  box-shadow: 0 5px 16px rgba(49,81,52,.12) !important;
+}
+#lunchScheduleContainer .lunch-row:not(.is-libur) .lunch-day-col {
+  position: static !important;
+  display: none !important;
+}
+#lunchScheduleContainer .lunch-row:not(.is-libur) .lunch-thumb {
+  grid-area: thumb !important;
+  align-self: stretch !important;
+  width: 76px !important;
+  height: 76px !important;
+  aspect-ratio: 1 / 1 !important;
+  border-radius: 12px !important;
+  overflow: hidden !important;
+  border: 1px solid var(--border) !important;
+}
+#lunchScheduleContainer .lunch-row:not(.is-libur) .lunch-thumb img,
+#lunchScheduleContainer .lunch-row:not(.is-libur) .lunch-thumb svg {
+  display: block !important;
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+}
+#lunchScheduleContainer .lunch-row:not(.is-libur) .lunch-info {
+  grid-area: info !important;
+  display: flex !important;
+  flex-direction: column !important;
+  min-width: 0 !important;
+  padding: 0 !important;
+  gap: 4px !important;
+}
+#lunchScheduleContainer .lunch-row:not(.is-libur) .lunch-day-mobile {
+  display: flex !important;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 0 2px !important;
+}
+#lunchScheduleContainer .lunch-row:not(.is-libur) .lunch-menu-title {
+  font-family: var(--font-sans) !important;
+  font-size: .98rem !important;
+  line-height: 1.3 !important;
+  overflow-wrap: anywhere;
+}
+#lunchScheduleContainer .lunch-row:not(.is-libur) .lunch-menu-desc {
+  margin: 0 !important;
+  font-size: .78rem !important;
+  line-height: 1.4 !important;
+  color: var(--ink-muted) !important;
+}
+#lunchScheduleContainer .lunch-row:not(.is-libur) .lunch-price {
+  grid-area: footer !important;
+  padding-right: 112px !important;
+  align-self: center !important;
+  justify-self: start !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  font-size: 1rem !important;
+  white-space: nowrap;
+}
+#lunchScheduleContainer .lunch-row:not(.is-libur) .lunch-actions {
+  position: absolute !important;
+  right: 12px !important;
+  bottom: 12px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  display: flex !important;
+  justify-content: flex-end !important;
+  min-width: 0;
+}
+#lunchScheduleContainer .lunch-row.is-libur {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 10px !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  margin: 0 !important;
+  padding: 12px 14px !important;
+  border: 1px solid var(--border) !important;
+  border-radius: 14px !important;
+  background: var(--surface-soft) !important;
+}
+#lunchScheduleContainer .lunch-row.is-libur .lunch-day-col {
+  display: flex !important;
+  flex-direction: column;
+  flex: 0 0 auto;
+  gap: 4px;
+}
+#lunchScheduleContainer .lunch-row.is-libur .lunch-info {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+@media (min-width: 560px) {
+  #lunchScheduleContainer .lunch-row:not(.is-libur) {
+    grid-template-columns: 92px minmax(0, 1fr) !important;
+    gap: 10px 16px !important;
+    padding: 14px 16px !important;
+  }
+  #lunchScheduleContainer .lunch-row:not(.is-libur) .lunch-thumb {
+    width: 92px !important;
+    height: 92px !important;
+  }
+}
+@media (max-width: 360px) {
+  #lunchScheduleContainer .lunch-row:not(.is-libur) {
+    grid-template-columns: 64px minmax(0, 1fr) !important;
+    gap: 7px 9px !important;
+    padding: 10px !important;
+  }
+  #lunchScheduleContainer .lunch-row:not(.is-libur) .lunch-thumb {
+    width: 64px !important;
+    height: 64px !important;
+  }
+  #lunchScheduleContainer .lunch-row:not(.is-libur) .lunch-menu-title {
+    font-size: .9rem !important;
+  }
+  #lunchScheduleContainer .lunch-row:not(.is-libur) .lunch-actions .btn {
+    padding: 6px 10px;
+    font-size: .75rem;
+  }
+}
+
+</style>
+<style>
+
+/* =========================================================
+   DEPOT BU LAURA — CUSTOMER EXPERIENCE POLISH
+   Fokus: hierarki informasi, keterbacaan, dan mobile-first.
+   Tidak mengubah alur keranjang, Firebase, maupun panel admin.
+   ========================================================= */
+:root {
+  --page-width: 1160px;
+  --radius: 20px;
+  --radius-sm: 14px;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 92px; }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+.container {
+  width: min(var(--page-width), calc(100% - 36px)) !important;
+  margin-inline: auto !important;
+}
+button, input, select, textarea { font: inherit; }
+button, a { -webkit-tap-highlight-color: transparent; }
+button:focus-visible, a:focus-visible, input:focus-visible,
+select:focus-visible, textarea:focus-visible {
+  outline: 3px solid rgba(49, 81, 52, .28);
+  outline-offset: 3px;
+}
+
+/* Header: identitas dan keranjang selalu mudah ditemukan */
+.topbar {
+  position: sticky !important;
+  top: 0;
+  z-index: 100;
+  border-bottom: 1px solid var(--border);
+  box-shadow: 0 3px 16px rgba(31,26,23,.045);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+.topbar-inner {
+  min-height: 76px;
+  gap: 14px;
+}
+.brand-mini-name { font-size: 1.08rem; font-weight: 800; letter-spacing: -.02em; }
+.brand-mini-meta { gap: 7px; flex-wrap: wrap; }
+.status-dot { font-size: .76rem; font-weight: 700; }
+.topbar-actions { gap: 8px; }
+#openCartBtn { min-height: 44px; border-radius: 999px; padding-inline: 17px; }
+
+/* Hero: tampil sebagai pengenalan singkat, bukan blok teks panjang */
+.hero-wrap { margin: 24px auto 20px !important; }
+.hero-card {
+  position: relative;
+  overflow: hidden;
+  border-radius: 26px !important;
+  padding: clamp(22px, 4vw, 42px) !important;
+  box-shadow: var(--shadow-md);
+}
+.hero-head { align-items: center; gap: 18px; }
+.hero-logo { flex: 0 0 auto; }
+.hero-title {
+  font-size: clamp(2rem, 5vw, 3.2rem) !important;
+  line-height: 1.06 !important;
+  letter-spacing: -.04em;
+  margin: 8px 0 !important;
+}
+.hero-desc {
+  max-width: 660px;
+  font-size: clamp(.95rem, 1.6vw, 1.08rem) !important;
+  line-height: 1.65 !important;
+}
+.hero-cta { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+.hero-cta .btn { min-height: 44px; padding: 11px 17px; }
+.hero-info-panel {
+  margin-top: 26px !important;
+  border-radius: 18px !important;
+  gap: 12px !important;
+}
+.info-row { min-width: 0; }
+.info-row > div:last-child { min-width: 0; }
+.info-row span, .info-row strong { overflow-wrap: anywhere; }
+
+/* Shortcut dan pemilihan jenis pesanan */
+.highlights { margin: 18px auto 28px !important; gap: 12px !important; }
+.controls {
+  position: relative !important;
+  top: auto !important;
+  z-index: 10;
+  margin: 26px 0 30px !important;
+  padding: clamp(16px, 2.5vw, 24px) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: 22px !important;
+  background: var(--surface) !important;
+  box-shadow: var(--shadow-sm);
+}
+.mode-tabs-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin-bottom: 14px;
+}
+.mode-tabs-label { font-size: 1.08rem; font-weight: 800; color: var(--ink); }
+.mode-tabs-note { font-size: .84rem; color: var(--ink-muted); }
+.mode-tabs {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0,1fr)) !important;
+  gap: 10px !important;
+  padding: 0 !important;
+  background: transparent !important;
+}
+.mode-tab {
+  display: flex !important;
+  min-width: 0;
+  min-height: 112px;
+  flex-direction: column;
+  align-items: flex-start !important;
+  justify-content: center;
+  gap: 3px !important;
+  padding: 14px !important;
+  border: 1px solid var(--border) !important;
+  border-radius: 16px !important;
+  background: var(--bg) !important;
+  color: var(--ink-muted) !important;
+  text-align: left !important;
+  transition: border-color .18s ease, background .18s ease, transform .18s ease;
+}
+.mode-tab:hover { transform: translateY(-2px); border-color: var(--green) !important; }
+.mode-tab.active {
+  background: var(--green) !important;
+  border-color: var(--green) !important;
+  color: #fff !important;
+  box-shadow: 0 7px 18px rgba(49,81,52,.16);
+}
+.mode-tab-ico { font-size: 1.35rem; }
+.mode-tab-title { font-size: .96rem; font-weight: 800; }
+.mode-tab-scope { font-size: .88rem; font-weight: 600; }
+.mode-tab-sub { font-size: .74rem; opacity: .82; line-height: 1.35; }
+.controls-inner { margin-top: 16px !important; gap: 12px !important; }
+.chip-row {
+  display: flex;
+  flex-wrap: nowrap !important;
+  gap: 8px !important;
+  overflow-x: auto;
+  padding: 2px 1px 7px;
+  scrollbar-width: thin;
+}
+.cat-chip { flex: 0 0 auto; min-height: 38px; border-radius: 999px !important; }
+.search-box {
+  min-height: 48px !important;
+  border: 1px solid var(--border-strong) !important;
+  border-radius: 13px !important;
+  background: var(--bg) !important;
+}
+.search-box input { min-width: 0; }
+
+/* Konsistensi judul dan jarak antarbagian */
+main.container > section { margin-bottom: 34px; }
+.section-head {
+  align-items: end !important;
+  gap: 10px 16px !important;
+  margin: 28px 0 16px !important;
+}
+.section-title {
+  margin: 0 !important;
+  font-size: clamp(1.45rem, 3.5vw, 2rem) !important;
+  line-height: 1.2 !important;
+  letter-spacing: -.025em;
+}
+.section-sub { display: block; margin-top: 5px; color: var(--ink-muted); line-height: 1.5; }
+.section-hint-pill { font-size: .76rem !important; }
+
+/* Menu harian: kartu konsisten dan harga/aksi mudah dipindai */
+.menu-group { margin: 0 0 26px !important; }
+.menu-group-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 0 0 12px !important;
+  padding-bottom: 9px;
+  border-bottom: 1px solid var(--border);
+}
+.menu-group-heading h3 { margin: 0 !important; font-size: 1.08rem !important; font-weight: 800; }
+.menu-grid {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0,1fr)) !important;
+  gap: 16px !important;
+}
+.menu-card {
+  display: flex !important;
+  min-width: 0;
+  flex-direction: column !important;
+  overflow: hidden !important;
+  border: 1px solid var(--border) !important;
+  border-radius: 18px !important;
+  background: var(--surface) !important;
+  box-shadow: var(--shadow-sm) !important;
+  transition: transform .18s ease, box-shadow .18s ease;
+}
+.menu-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-md) !important; }
+.menu-media {
+  position: relative;
+  width: 100% !important;
+  aspect-ratio: 4 / 3 !important;
+  height: auto !important;
+  overflow: hidden;
+  background: var(--surface-soft);
+}
+.menu-media img, .menu-media svg {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+}
+.menu-body {
+  display: flex !important;
+  flex: 1 1 auto;
+  flex-direction: column !important;
+  gap: 7px !important;
+  padding: 14px !important;
+}
+.menu-name {
+  margin: 0 !important;
+  font-size: 1rem !important;
+  line-height: 1.35 !important;
+  font-weight: 800 !important;
+}
+.menu-desc {
+  display: -webkit-box;
+  min-height: 2.7em;
+  margin: 0 !important;
+  overflow: hidden;
+  color: var(--ink-muted) !important;
+  font-size: .82rem !important;
+  line-height: 1.4 !important;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.menu-foot {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  flex-wrap: wrap;
+  gap: 8px !important;
+  margin-top: auto !important;
+  padding-top: 10px !important;
+  border-top: 1px solid var(--border);
+}
+.menu-price { font-size: 1.03rem !important; font-weight: 850 !important; color: var(--green) !important; }
+.menu-foot .btn { min-height: 38px; }
+.stepper { border-radius: 999px !important; min-height: 38px; }
+.stepper button { min-width: 34px; min-height: 34px; border-radius: 50%; }
+
+/* Katering dan paket makan siang */
+#cateringGrid {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0,1fr)) !important;
+  align-items: stretch;
+  gap: 16px !important;
+}
+.catering-card {
+  min-width: 0;
+  overflow: hidden;
+  border-radius: 18px !important;
+  border: 1px solid var(--border) !important;
+  background: var(--surface) !important;
+  box-shadow: var(--shadow-sm) !important;
+}
+.catering-body { padding: 14px !important; }
+.catering-day-title { gap: 8px; flex-wrap: wrap; }
+.catering-list { padding-left: 18px; color: var(--ink-muted); line-height: 1.55; }
+.catering-actions { margin-top: 12px; }
+.portion-global-bar {
+  border: 1px solid var(--border) !important;
+  border-radius: 16px !important;
+  background: var(--surface) !important;
+  padding: 14px !important;
+  gap: 12px !important;
+}
+.portion-toggle-group { flex-wrap: wrap; gap: 8px !important; }
+.portion-btn { min-height: 40px; border-radius: 999px !important; }
+
+#lunchScheduleContainer .lunch-list {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0,1fr)) !important;
+  gap: 14px !important;
+}
+#lunchScheduleContainer .lunch-head-row { display: none !important; }
+#lunchScheduleContainer .lunch-row:not(.is-libur) {
+  display: grid !important;
+  grid-template-columns: 88px minmax(0,1fr) !important;
+  grid-template-rows: auto auto !important;
+  grid-template-areas: "thumb info" "thumb footer" !important;
+  align-items: center !important;
+  gap: 8px 12px !important;
+  min-width: 0;
+  margin: 0 !important;
+  padding: 13px !important;
+  border: 1px solid var(--border) !important;
+  border-radius: 18px !important;
+  background: var(--surface) !important;
+  box-shadow: var(--shadow-sm);
+}
+#lunchScheduleContainer .lunch-row.is-today:not(.is-libur) {
+  border: 2px solid var(--green) !important;
+  background: var(--green-soft) !important;
+}
+#lunchScheduleContainer .lunch-row:not(.is-libur) .lunch-day-col { display: none !important; }
+#lunchScheduleContainer .lunch-row:not(.is-libur) .lunch-thumb {
+  grid-area: thumb !important;
+  width: 88px !important;
+  height: 88px !important;
+  border-radius: 13px !important;
+  overflow: hidden;
+  background: var(--surface-soft);
+}
+#lunchScheduleContainer .lunch-row:not(.is-libur) .lunch-thumb img,
+#lunchScheduleContainer .lunch-row:not(.is-libur) .lunch-thumb svg {
+  display: block; width: 100% !important; height: 100% !important; object-fit: cover !important;
+}
+#lunchScheduleContainer .lunch-row:not(.is-libur) .lunch-info {
+  grid-area: info !important; min-width: 0; display: flex !important; flex-direction: column; gap: 4px;
+}
+#lunchScheduleContainer .lunch-row:not(.is-libur) .lunch-day-mobile {
+  display: flex !important; align-items: center; flex-wrap: wrap; gap: 6px;
+}
+#lunchScheduleContainer .lunch-row:not(.is-libur) .lunch-menu-title {
+  font-size: .98rem !important; font-weight: 800; line-height: 1.35; overflow-wrap: anywhere;
+}
+#lunchScheduleContainer .lunch-row:not(.is-libur) .lunch-menu-desc {
+  color: var(--ink-muted) !important; font-size: .8rem !important; line-height: 1.4;
+}
+#lunchScheduleContainer .lunch-row:not(.is-libur) .lunch-price {
+  grid-area: footer !important; justify-self: start; margin: 0 !important;
+  font-size: .98rem; font-weight: 850; color: var(--green);
+}
+#lunchScheduleContainer .lunch-row:not(.is-libur) .lunch-actions {
+  grid-area: footer !important; justify-self: end; margin: 0 !important;
+}
+#lunchScheduleContainer .lunch-row.is-libur {
+  grid-column: 1 / -1;
+  display: flex !important; align-items: center; gap: 14px;
+  padding: 14px 16px !important; border-radius: 16px !important;
+  border: 1px dashed var(--border-strong) !important;
+  background: var(--surface-soft) !important;
+}
+.weekly-callout, .pudding-highlight-card {
+  border-radius: 17px !important;
+  margin: 14px 0 18px !important;
+}
+.weekly-bundle-card {
+  margin-top: 18px !important;
+  border-radius: 20px !important;
+  padding: 20px !important;
+}
+
+/* Informasi depot, testimoni, footer */
+.info-card {
+  margin: 38px 0 28px !important;
+  padding: clamp(16px, 3vw, 24px) !important;
+  border: 1px solid var(--border) !important;
+  border-radius: 20px !important;
+  background: var(--surface) !important;
+  box-shadow: var(--shadow-sm);
+}
+.info-card h3 { line-height: 1.3; }
+footer { margin-top: 36px !important; }
+.footer-inner { gap: 14px; line-height: 1.6; }
+.floating-cart {
+  z-index: 120 !important;
+  border: 1px solid var(--border) !important;
+  box-shadow: 0 -8px 28px rgba(31,26,23,.12) !important;
+  padding-bottom: max(12px, env(safe-area-inset-bottom)) !important;
+}
+.btn { min-height: 42px; font-weight: 750 !important; border-radius: 12px !important; }
+.btn-primary { box-shadow: 0 4px 12px rgba(49,81,52,.12); }
+.empty-state { border-radius: 18px !important; padding: 26px !important; }
+
+/* Welcome dialog lebih ringkas dan berorientasi pilihan */
+#welcomeOverlay .welcome-card {
+  width: min(100%, 460px) !important;
+  border: 1px solid rgba(255,255,255,.5);
+  box-shadow: 0 24px 70px rgba(0,0,0,.28) !important;
+}
+#welcomeOverlay .welcome-desc { line-height: 1.6; }
+#welcomeOverlay .welcome-shortcut {
+  border: 1px solid var(--border) !important;
+  border-radius: 14px !important;
+  background: var(--surface) !important;
+  color: var(--ink) !important;
+  text-align: center;
+}
+#welcomeOverlay .welcome-shortcut:focus-visible { outline: 3px solid var(--gold); }
+#welcomeOverlay .welcome-cta { min-height: 48px; border-radius: 13px !important; }
+
+/* Responsif: tablet */
+@media (max-width: 900px) {
+  .menu-grid, #cateringGrid { grid-template-columns: repeat(2, minmax(0,1fr)) !important; }
+  #lunchScheduleContainer .lunch-list { grid-template-columns: 1fr !important; }
+  .hero-info-panel { grid-template-columns: repeat(2, minmax(0,1fr)); }
+}
+/* Responsif: ponsel */
+@media (max-width: 600px) {
+  .container { width: min(100% - 28px, var(--page-width)) !important; }
+  .topbar-inner { min-height: 68px; }
+  .brand-mini-name { font-size: .98rem; }
+  .brand-mini-logo { width: 42px; height: 42px; }
+  .hero-wrap { margin: 14px auto 18px !important; }
+  .hero-card { padding: 20px !important; border-radius: 21px !important; }
+  .hero-head { align-items: flex-start; gap: 12px; }
+  .hero-logo { width: 58px; height: 58px; }
+  .hero-title { font-size: clamp(1.75rem, 8vw, 2.35rem) !important; }
+  .hero-desc { margin-top: 10px !important; }
+  .hero-cta { display: grid; grid-template-columns: 1fr 1fr; }
+  .hero-cta #heroWaBtn { grid-column: 1 / -1; }
+  .hero-cta .btn { justify-content: center; }
+  .hero-info-panel { grid-template-columns: 1fr !important; padding: 14px !important; }
+  .highlights { grid-template-columns: repeat(2, minmax(0,1fr)) !important; }
+  .controls { margin: 18px 0 24px !important; padding: 14px !important; border-radius: 18px !important; }
+  .mode-tabs-head { display: block; }
+  .mode-tabs-note { display: block; margin-top: 2px; }
+  .mode-tabs { gap: 7px !important; }
+  .mode-tab { min-height: 104px; padding: 10px 8px !important; border-radius: 13px !important; }
+  .mode-tab-title { font-size: .82rem; line-height: 1.25; }
+  .mode-tab-scope { font-size: .76rem; }
+  .mode-tab-sub { font-size: .67rem; }
+  .mode-tab-ico { font-size: 1.2rem; }
+  .section-head { align-items: flex-start !important; flex-direction: column; margin: 22px 0 13px !important; }
+  .section-hint-pill { align-self: flex-start; }
+  .menu-grid, #cateringGrid { grid-template-columns: repeat(2, minmax(0,1fr)) !important; gap: 10px !important; }
+  .menu-card { border-radius: 14px !important; }
+  .menu-body { padding: 10px !important; gap: 6px !important; }
+  .menu-name { font-size: .88rem !important; }
+  .menu-desc { font-size: .74rem !important; min-height: 2.6em; }
+  .menu-foot { align-items: flex-start !important; flex-direction: column; gap: 7px !important; }
+  .menu-price { font-size: .94rem !important; }
+  .menu-foot .btn, .menu-foot .stepper { width: 100%; justify-content: center; }
+  .catering-body { padding: 11px !important; }
+  .catering-day-title { font-size: .9rem !important; }
+  .catering-list { font-size: .78rem; padding-left: 16px; }
+  .portion-global-bar { align-items: stretch !important; flex-direction: column; }
+  .portion-toggle-group { display: grid !important; grid-template-columns: 1fr 1fr; }
+  .portion-btn { min-width: 0; padding: 8px 5px !important; font-size: .78rem; }
+  #lunchScheduleContainer .lunch-list { grid-template-columns: 1fr !important; gap: 10px !important; }
+  #lunchScheduleContainer .lunch-row:not(.is-libur) {
+    grid-template-columns: 72px minmax(0,1fr) !important;
+    gap: 7px 10px !important; padding: 11px !important;
+  }
+  #lunchScheduleContainer .lunch-row:not(.is-libur) .lunch-thumb {
+    width: 72px !important; height: 72px !important;
+  }
+  #lunchScheduleContainer .lunch-row:not(.is-libur) .lunch-menu-title { font-size: .9rem !important; }
+  #lunchScheduleContainer .lunch-row:not(.is-libur) .lunch-menu-desc { font-size: .74rem !important; }
+  #lunchScheduleContainer .lunch-row:not(.is-libur) .lunch-actions .btn { min-height: 36px; padding: 7px 12px; }
+  .info-card { grid-template-columns: 1fr !important; gap: 20px !important; }
+  .footer-inner { align-items: flex-start !important; flex-direction: column; }
+}
+@media (max-width: 360px) {
+  .mode-tabs { grid-template-columns: 1fr !important; }
+  .mode-tab { min-height: 70px; display: grid !important; grid-template-columns: 32px 1fr; align-content: center; }
+  .mode-tab-ico { grid-row: 1 / span 2; }
+  .mode-tab-sub { grid-column: 2; }
+  .menu-grid, #cateringGrid { grid-template-columns: 1fr !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
+}
+
+</style>
 </head>
 <body>
 
