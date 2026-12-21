@@ -4799,6 +4799,113 @@ input, textarea, select { max-width: 100%; }
 }
 </style>
 
+
+
+<style id="depot-hero-popup-theme-fix-v2">
+/* HERO: ornament is decorative only and must never occupy a grid row. */
+.hero-card > #heroOrnament,
+.hero-card > .hero-ornament {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100%;
+  height: 100%;
+  z-index: 1 !important;
+  pointer-events: none !important;
+}
+.hero-card > :not(#heroOrnament):not(.hero-ornament):not(.theme-particle-layer):not(.theme-fx-layer) {
+  position: relative;
+  z-index: 2;
+}
+.hero-card { align-content: start; }
+@media (max-width: 600px) {
+  .hero-wrap { padding-top: 12px; padding-bottom: 6px; }
+  .hero-card {
+    padding-top: 20px;
+    padding-bottom: 20px;
+    gap: 14px;
+  }
+  .hero-head { gap: 12px; }
+  .hero-logo { width: 70px; height: 70px; }
+  .hero-eyebrow { margin-bottom: 4px; }
+  .hero-title { font-size: clamp(1.55rem, 7vw, 2rem); }
+  .hero-desc { margin-top: 11px; line-height: 1.55; }
+  .hero-cta { margin-top: 14px; gap: 8px; }
+  .hero-info-panel { padding: 13px; gap: 9px; border-radius: 17px; }
+  .info-row { gap: 9px; }
+}
+
+/* Welcome popup: one palette per active theme; no global theme palette is changed. */
+.welcome-hero {
+  background: var(--welcome-gradient, linear-gradient(125deg, var(--green-dark) 0%, var(--green) 64%, var(--gold) 125%)) !important;
+  color: var(--welcome-hero-ink, #FFFDF9);
+}
+.welcome-avatar { border-color: var(--welcome-accent, var(--gold)); }
+.welcome-pill {
+  background: var(--welcome-pill-bg, rgba(255,255,255,.18));
+  border-color: var(--welcome-pill-border, rgba(255,255,255,.38));
+  color: var(--welcome-hero-ink, #FFFDF9);
+}
+.welcome-title { color: var(--welcome-hero-ink, #FFFDF9); }
+.welcome-shortcut { border-color: var(--border-strong); background: var(--surface-soft); }
+.welcome-shortcut:hover { border-color: var(--welcome-accent, var(--gold)); }
+.welcome-cta {
+  background: var(--welcome-button, var(--red));
+  box-shadow: 0 8px 20px color-mix(in srgb, var(--welcome-button, var(--red)) 28%, transparent);
+}
+.welcome-cta:hover { background: var(--welcome-button-hover, var(--red-dark)); }
+
+:root, [data-theme="default"] {
+  --welcome-gradient: linear-gradient(125deg, #234331 0%, #355A42 62%, #C7953E 125%);
+  --welcome-accent: #C7953E; --welcome-button: #A9342D; --welcome-button-hover: #842720;
+}
+[data-theme="natal"] {
+  --welcome-gradient: linear-gradient(125deg, #143122 0%, #1E4631 62%, #8F151D 125%);
+  --welcome-accent: #D4A017; --welcome-button: #A61C24; --welcome-button-hover: #7E1319;
+}
+[data-theme="tahun_baru"] {
+  --welcome-gradient: linear-gradient(125deg, #121C33 0%, #1C2A4A 62%, #D4A017 125%);
+  --welcome-accent: #F5D477; --welcome-button: #B47E12; --welcome-button-hover: #8B5F0A;
+}
+[data-theme="ramadhan"] {
+  --welcome-gradient: linear-gradient(125deg, #0A4233 0%, #115E49 62%, #C89B2B 125%);
+  --welcome-accent: #E5C46B; --welcome-button: #A77B20; --welcome-button-hover: #805B16;
+}
+[data-theme="imlek"] {
+  --welcome-gradient: linear-gradient(125deg, #660D12 0%, #8B151B 62%, #D49A1A 125%);
+  --welcome-accent: #F5D477; --welcome-button: #B81D24; --welcome-button-hover: #861117;
+}
+[data-theme="kemerdekaan"] {
+  --welcome-gradient: linear-gradient(125deg, #751113 0%, #A91D22 62%, #F5F0E8 125%);
+  --welcome-accent: #FFFFFF; --welcome-button: #B91C1C; --welcome-button-hover: #8C1313;
+}
+[data-theme="valentine"] {
+  --welcome-gradient: linear-gradient(125deg, #741D39 0%, #9D2B4F 62%, #D9778D 125%);
+  --welcome-accent: #FFD7E2; --welcome-button: #BE123C; --welcome-button-hover: #930C2E;
+}
+[data-theme="terracotta"] {
+  --welcome-gradient: linear-gradient(125deg, #662B1A 0%, #8C3F28 62%, #C87B28 125%);
+  --welcome-accent: #F1C28F; --welcome-button: #B45309; --welcome-button-hover: #873B06;
+}
+[data-theme="dark"] {
+  --welcome-gradient: linear-gradient(125deg, #121A15 0%, #243927 62%, #4E8A55 125%);
+  --welcome-accent: #E5A93B; --welcome-button: #D14A4A; --welcome-button-hover: #EF7373;
+}
+[data-theme="idul_fitri"] {
+  --welcome-gradient: linear-gradient(125deg, #104632 0%, #17634A 62%, #D9B45B 125%);
+  --welcome-accent: #E8D18D; --welcome-button: #A83B32; --welcome-button-hover: #842B25;
+}
+[data-theme="idul_adha"] {
+  --welcome-gradient: linear-gradient(125deg, #493725 0%, #76502D 62%, #B98B4B 125%);
+  --welcome-accent: #E5C58D; --welcome-button: #A64A36; --welcome-button-hover: #813727;
+}
+@media (max-width: 480px) {
+  .welcome-hero { padding: 23px 18px 20px; }
+  .welcome-avatar { width: 76px; height: 76px; margin-bottom: 10px; }
+  .welcome-title { font-size: 1.42rem; }
+  .welcome-body { padding: 17px 17px 19px; }
+}
+</style>
+
 </head>
 <body>
 
@@ -11586,7 +11693,7 @@ renderAdminPanel = function () {
     natal: './assets/music/natal.mp3',
     tahun_baru: './assets/music/tahun_baru.mp3',
     ramadhan: './assets/music/ramadhan.mp3',
-    idul_fitri: './assets/music/ramadhan.mp3',
+    idul_fitri: './assets/music/idul_fitri.mp3',
     idul_adha: './assets/music/idul_adha.mp3',
     imlek: './assets/music/imlek.mp3',
     kemerdekaan: './assets/music/kemerdekaan.mp3',
@@ -11663,6 +11770,8 @@ renderAdminPanel = function () {
     attributeFilter: ['data-theme']
   });
   audio.addEventListener('error', () => {
+    const theme = activeTheme || themeNow();
+    console.warn('File musik tema tidak ditemukan atau gagal dimuat:', theme, audio.currentSrc || audio.src);
     if (playing) setButtonState(false);
   });
   document.addEventListener('visibilitychange', () => {
@@ -11678,8 +11787,9 @@ renderAdminPanel = function () {
 /* Atmosfer tema musiman: partikel ringan, dekoratif, dan ramah aksesibilitas. */
 (function initThemeAtmosphere(){
   const hero = document.querySelector('.hero-card');
-  const ornament = document.getElementById('heroOrnament');
-  if (!hero || !ornament) return;
+  // Partikel umum harus tersedia pada semua tema; jangan bergantung pada
+  // keberadaan ornament SVG/DOM yang hanya dipakai sebagian tema.
+  if (!hero) return;
   let layer = hero.querySelector('.theme-particle-layer');
   if (!layer) {
     layer = document.createElement('div');
@@ -11692,12 +11802,13 @@ renderAdminPanel = function () {
     default:['🍃','✦','•'], natal:['❄','✧','✦'], tahun_baru:['✦','✺','✧'],
     ramadhan:['☾','✦','✧'], imlek:['🏮','✦','✧'], kemerdekaan:['✦','•','✧'],
     valentine:['♡','✧','♥'], terracotta:['✿','✦','•'],
-    idul_fitri:['☾','✧','✦'], idul_adha:['✧','✦','•'], dark:['✦','·','✧']
+    idul_fitri:['☾','✧','✦','◇'], idul_adha:['✧','✦','◇'], dark:['✦','·','✧']
   };
   const points = [
     [6,72],[13,25],[20,84],[27,43],[34,14],[41,68],[48,31],[55,82],
     [62,18],[69,57],[76,79],[83,27],[91,66],[96,40],[10,52],[24,61],
-    [37,88],[51,48],[65,72],[73,12],[88,49],[44,91],[17,12],[80,90]
+    [37,88],[51,48],[65,72],[73,12],[88,49],[44,91],[17,12],[80,90],
+    [4,38],[29,76],[58,8],[95,84],[47,20],[70,92],[8,90],[86,10]
   ];
   function render(){
     const theme = document.documentElement.getAttribute('data-theme') || 'default';
