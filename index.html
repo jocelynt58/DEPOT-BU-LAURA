@@ -5085,6 +5085,7 @@ input, textarea, select { max-width: 100%; }
         <button class="tab-btn" data-tab="highlights" type="button">Highlight &amp; Testimoni</button>
                 <button class="tab-btn" data-tab="theme" type="button">Tema &amp; Tampilan</button>
         <button class="tab-btn" data-tab="analytics" type="button">Analisa Pesanan</button>
+        <button class="tab-btn" data-tab="ops" type="button">Operasional &amp; Stok</button>
         <button class="tab-btn" data-tab="security" type="button">Keamanan, Offline &amp; Export</button>
       </div>
       <div class="modal-body" id="adminBody"></div>
@@ -5313,7 +5314,7 @@ input, textarea, select { max-width: 100%; }
       "maxDistanceKm": 25,
       "roadFactor": 1.3,
       "roundingStep": 500,
-      "note": "Estimasi ongkir berdasarkan jarak jalan (±GoSend). Nominal akhir menyesuaikan tarif kurir aktual saat pemesanan dikonfirmasi admin."
+      "note": "Estimasi ongkir berdasarkan rute jalan OpenStreetMap jika tersedia; jika gagal memakai faktor koreksi. Bukan tarif resmi GoSend dan dapat dikonfirmasi admin."
     },
     "theme": {
       "id": "default",
@@ -5963,11 +5964,13 @@ selectedScheduleAdminWa: '',
               msg = state.shippingInputMsg;
               cls = state.shippingInputKind || 'warn';
             } else if (est.mode === 'ok') {
-              const straightNote = (state.distanceSource !== 'manual' && state.straightKm)
-                ? ` (garis lurus ±${formatKm(state.straightKm)} × ${String(cfg.roadFactor).replace('.', ',')})`
-                : '';
+              const straightNote = (state.distanceSource === 'route' && state.straightKm)
+                ? ` (rute jalan; garis lurus ±${formatKm(state.straightKm)})`
+                : (state.distanceSource !== 'manual' && state.straightKm)
+                  ? ` (estimasi dari garis lurus ±${formatKm(state.straightKm)} × ${String(cfg.roadFactor).replace('.', ',')})`
+                  : '';
               const unverifiedNote = (!cfg.pinVerified && state.distanceSource !== 'manual')
-                ? ' Patokan titik depot masih perkiraan area — admin akan cek ulang rute akhir.'
+                ? ' Patokan titik depot masih perkiraan area — admin perlu memverifikasi pin depot.'
                 : '';
               msg = `Estimasi jarak: ±${formatKm(est.distanceKm)}${straightNote} → ongkir ±${formatRupiah(est.fee)}.${unverifiedNote}`;
               cls = 'ok';
@@ -6041,18 +6044,42 @@ selectedScheduleAdminWa: '',
       }
     }
 
-    function applyCustomerCoords(lat, lng, sourceLabel) {
+    async function applyCustomerCoords(lat, lng, sourceLabel) {
       const cfg = getShippingConfig();
       const straight = haversineKm(cfg.depotLat, cfg.depotLng, lat, lng);
-      const roadKm = Math.max(0.1, Math.round(straight * cfg.roadFactor * 10) / 10);
+      // Estimasi awal langsung tampil agar pelanggan tidak menunggu.
+      let roadKm = Math.max(0.1, Math.round(straight * cfg.roadFactor * 10) / 10);
       state.customerCoords = { lat, lng };
       state.straightKm = Math.round(straight * 10) / 10;
       state.distanceKm = roadKm;
       state.distanceSource = sourceLabel;
-      state.shippingInputMsg = '';
-      state.shippingInputKind = '';
+      state.shippingInputMsg = 'Menghitung jarak rute jalan…';
+      state.shippingInputKind = 'warn';
       const distInput = document.getElementById('custDistanceKm');
       if (distInput) distInput.value = String(roadKm);
+      saveCustomerDraft();
+      updateShippingAndSummaryUI();
+      syncAllWaLinks();
+
+      // Ambil jarak rute jalan dari OpenStreetMap OSRM. Ini estimasi rute kendaraan,
+      // bukan tarif resmi GoSend; jika layanan rute gagal, gunakan faktor koreksi admin.
+      try {
+        const url = `https://router.project-osrm.org/route/v1/driving/${cfg.depotLng},${cfg.depotLat};${lng},${lat}?overview=false&alternatives=false&steps=false`;
+        const response = await fetch(url, { headers: { 'Accept': 'application/json' } });
+        if (!response.ok) throw new Error('route service unavailable');
+        const data = await response.json();
+        const meters = Number(data && data.routes && data.routes[0] && data.routes[0].distance);
+        if (!Number.isFinite(meters) || meters <= 0) throw new Error('route not found');
+        roadKm = Math.max(0.1, Math.round((meters / 1000) * 10) / 10);
+        state.distanceKm = roadKm;
+        state.distanceSource = 'route';
+        state.shippingInputMsg = 'Jarak dihitung mengikuti rute jalan OpenStreetMap. Tarif tetap estimasi dan dapat dikonfirmasi admin.';
+        state.shippingInputKind = 'ok';
+      } catch (err) {
+        state.shippingInputMsg = 'Rute jalan tidak tersedia. Menggunakan estimasi jarak dengan faktor koreksi yang diatur admin.';
+        state.shippingInputKind = 'warn';
+      }
+      if (distInput) distInput.value = String(state.distanceKm);
       saveCustomerDraft();
       updateShippingAndSummaryUI();
       syncAllWaLinks();
@@ -6511,7 +6538,8 @@ selectedScheduleAdminWa: '',
         contacts: contacts.length ? contacts : d.store.contacts,
         highlights,
         testimonials,
-                shipping: sanitizeShippingConfig(s.shipping),
+        inventoryStock: (s.inventoryStock && typeof s.inventoryStock === 'object' && !Array.isArray(s.inventoryStock)) ? Object.fromEntries(Object.entries(s.inventoryStock).slice(0, 200).map(([k,v]) => [safeId(k, 'menu'), Math.max(0, Math.min(99999, Math.floor(Number(v)||0)))])) : {},
+        shipping: sanitizeShippingConfig(s.shipping),
         theme: sanitizeThemeConfig(s.theme),
         weeklySchedules: sanitizeWeeklySchedules(s.weeklySchedules || raw.weeklySchedules)
       };
@@ -8199,6 +8227,66 @@ renderLunchView();
       foot.innerHTML = `<button class="btn btn-outline btn-sm" type="button" id="adminLogoutBtn">Keluar</button><button class="btn btn-primary" type="button" data-close="adminOverlay">Tutup</button>`;
     }
 
+    /* =====================================================================
+     * OPERASIONAL & STOK — modul tambahan
+     * Catatan: stok disimpan lokal pada browser perangkat pemilik.
+     * Data order tetap mengikuti Firestore dan aturan akses yang sudah ada.
+     * ===================================================================== */
+    function readStockMap() {
+      const raw = state.data.store.inventoryStock;
+      return raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
+    }
+    function writeStockMap(map) {
+      state.data.store.inventoryStock = map;
+      persistChanges('Catatan stok tersimpan dan disinkronkan!');
+      return true;
+    }
+    function renderOpsTab(body, foot, fbMode) {
+      const stock = readStockMap();
+      const menus = Array.isArray(state.data.menus) ? state.data.menus : [];
+      if (fbMode && !state.ordersLoaded && !state.ordersLoading) fetchOrdersForRange();
+      const pending = state.orders.filter(o => o.status === 'pending').sort((a,b) => (a.createdAt||0)-(b.createdAt||0));
+      const doneToday = state.orders.filter(o => o.status === 'selesai' && o.createdAt && getWibDateParts(o.createdAt).dateStr === getWibDateParts(new Date()).dateStr);
+      const revenueToday = doneToday.reduce((sum,o) => sum + o.total, 0);
+      const stockRows = menus.map(m => {
+        const qty = Number.isFinite(Number(stock[m.id])) ? Math.max(0, Math.floor(Number(stock[m.id]))) : '';
+        const low = qty !== '' && qty <= 5;
+        return `<tr><td><strong>${escapeHtml(m.name || 'Menu')}</strong><div class="field-hint">${escapeHtml(m.category || '')}</div></td><td><input type="number" min="0" max="99999" step="1" inputmode="numeric" data-stock-id="${escapeHtml(m.id)}" value="${qty}" placeholder="Belum diatur" style="width:105px;padding:7px;border:1px solid var(--border-strong);border-radius:9px;" /></td><td>${qty === '' ? '<span class="field-hint">Belum diatur</span>' : (low ? '<span class="order-badge pending">Stok menipis</span>' : '<span class="order-badge selesai">Tersedia</span>')}</td></tr>`;
+      }).join('');
+      body.innerHTML = `
+        <div class="kpi-grid">
+          <div class="kpi-card"><div class="kpi-label">Antrean Pending</div><div class="kpi-value">${pending.length}</div><div class="kpi-sub">Perlu ditinjau pemilik</div></div>
+          <div class="kpi-card"><div class="kpi-label">Pesanan Selesai Hari Ini</div><div class="kpi-value">${doneToday.length}</div><div class="kpi-sub">Dari data yang termuat</div></div>
+          <div class="kpi-card"><div class="kpi-label">Omzet Selesai Hari Ini</div><div class="kpi-value" style="font-size:1.05rem;">${escapeHtml(formatRupiah(revenueToday))}</div><div class="kpi-sub">Tidak termasuk pesanan batal/pending</div></div>
+        </div>
+        ${!fbMode ? '<div class="alert-box alert-warn">Firebase belum aktif. Dashboard pesanan tidak dapat memuat data server.</div>' : (state.ordersError ? `<div class="alert-box alert-danger">${escapeHtml(state.ordersError)}</div>` : '')}
+        <div class="analytics-section-head"><h3>Antrean Pesanan</h3><button class="btn btn-soft btn-sm" id="opsRefreshBtn" type="button" ${state.ordersLoading?'disabled':''}>↻ Perbarui</button></div>
+        ${pending.length ? pending.slice(0,20).map(o => `<div class="acc-queue-banner" style="margin:8px 0;"><span><strong>${escapeHtml(o.orderCode)}</strong> · ${escapeHtml(o.items.map(i=>`${i.qty}× ${i.name}`).join(', '))}<br><small>${escapeHtml(o.createdAt ? getWibDateParts(o.createdAt).dateTimeLabel+' WIB' : 'Waktu tidak tersedia')} · ${escapeHtml(formatRupiah(o.total))}</small></span><button class="btn btn-primary btn-sm" type="button" data-ops-order="${escapeHtml(o.id)}">Tinjau</button></div>`).join('') : '<p class="field-hint">Tidak ada pesanan pending pada data yang sedang dimuat.</p>'}
+        <div class="analytics-section-head"><h3>Manajemen Stok Menu</h3><span class="field-hint">Ambang stok menipis: 5 atau kurang</span></div>
+        <div class="alert-box alert-info">Data stok disimpan bersama katalog di Firebase saat tersambung, sehingga dapat ikut tersinkron ke perangkat lain dan masuk ke backup JSON katalog. Angka kosong berarti stok belum dicatat.</div>
+        <div class="analytics-table-wrap"><table class="analytics-table"><thead><tr><th>Menu</th><th>Stok</th><th>Kondisi</th></tr></thead><tbody>${stockRows || '<tr><td colspan="3">Belum ada menu.</td></tr>'}</tbody></table></div>
+        <div class="field-hint" style="margin-top:8px;">Pengingat: stok di sini adalah catatan manual dan belum otomatis berkurang saat pesanan dibuat.</div>
+      `;
+      foot.innerHTML = `<button class="btn btn-outline btn-sm" type="button" id="adminLogoutBtn">Keluar</button><button class="btn btn-primary" type="button" id="saveStockBtn">Simpan Stok</button>`;
+      const refresh = document.getElementById('opsRefreshBtn');
+      if (refresh) refresh.onclick = () => { state.ordersLoaded = false; fetchOrdersForRange(); };
+      body.querySelectorAll('[data-ops-order]').forEach(btn => btn.onclick = () => openOrderAccModal(btn.dataset.opsOrder));
+      document.getElementById('saveStockBtn').onclick = () => {
+        const next = readStockMap();
+        body.querySelectorAll('[data-stock-id]').forEach(input => {
+          const v = input.value.trim();
+          if (v === '') delete next[input.dataset.stockId];
+          else next[input.dataset.stockId] = Math.max(0, Math.min(99999, Math.floor(Number(v)||0)));
+        });
+        if (writeStockMap(next)) { showToast('Catatan stok diperbarui.'); renderAdminPanel(); }
+      };
+      const logout = document.getElementById('adminLogoutBtn');
+      if (logout) logout.onclick = async () => {
+        if (isFirebaseConfigured() && state.firebaseAuth && state.firebaseAuth.currentUser) await state.firebaseMod.authMod.signOut(state.firebaseAuth);
+        state.currentUser = null; state.lastAuthError = ''; clearOrdersState(); updateOwnerButtonLabel(); renderAdminPanel();
+      };
+    }
+
     function renderAdminPanel() {
       const tabsBar = document.getElementById('adminTabsBar');
       const body = document.getElementById('adminBody');
@@ -8339,7 +8427,7 @@ renderLunchView();
             </div>
             <div class="grid-2">
               <div class="field"><label for="edShipMaxKm">Jarak Maksimal (km)</label><input id="edShipMaxKm" type="number" min="1" max="200" step="1" value="${sanitizeShippingConfig(s.shipping).maxDistanceKm}" /></div>
-              <div class="field"><label for="edShipRoadFactor">Faktor Koreksi Jalan</label><input id="edShipRoadFactor" type="number" min="1" max="2.5" step="0.05" value="${sanitizeShippingConfig(s.shipping).roadFactor}" /></div>
+              <div class="field"><label for="edShipRoadFactor">Faktor Koreksi Jalan (cadangan jika rute gagal)</label><input id="edShipRoadFactor" type="number" min="1" max="2.5" step="0.05" value="${sanitizeShippingConfig(s.shipping).roadFactor}" /></div>
             </div>
             <div class="field">
               <label for="edShipRounding">Pembulatan Tarif</label>
@@ -8663,6 +8751,8 @@ renderLunchView();
             btn.disabled = false;
           }
         };
+      } else if (state.adminTab === 'ops') {
+        renderOpsTab(body, foot, fbMode);
       } else if (state.adminTab === 'analytics') {
         renderAnalyticsTab(body, foot, fbMode);
       } else if (state.adminTab === 'security') {
@@ -11456,45 +11546,61 @@ renderAdminPanel = function () {
     const id=document.documentElement.getAttribute('data-theme')||'default';
     return patterns[id]||patterns.default;
   }
-  function tick(){
+  function scheduleStep(now){
     if(!playing||!ctx)return;
-    const p=currentPattern(), now=ctx.currentTime+.025;
-    const note=p.notes[step%p.notes.length];
-    // Hook melodi pendek yang mudah dikenali, dengan jawaban nada di akhir frase.
+    const p=currentPattern(), note=p.notes[step%p.notes.length];
+    // Lapisan melodi, harmoni, bass dan groove dijadwalkan langsung pada audio clock.
     const hook=[0,2,4,7,4,2,1,2];
     const lift=(step%8===6)?12:0;
-    tone(midiHz(note+lift),now,.36,.078,'triangle',2900);
-    if(step%4===1 || step%4===3) tone(midiHz(note+12),now+.035,.48,.016,'sine',3800);
-    if(step%8===7) tone(midiHz(note+hook[step%8]+19),now+.08,.30,.022,'triangle',4200);
+    tone(midiHz(note+lift),now,.48,.105,'triangle',3000);
+    if(step%4===1 || step%4===3) tone(midiHz(note+12),now+.025,.58,.024,'sine',3900);
+    if(step%8===7) tone(midiHz(note+hook[step%8]+19),now+.06,.42,.030,'triangle',4300);
     if(step%2===0){
       const chord=p.chords[(step/2)%p.chords.length]+12;
-      tone(midiHz(chord),now,.92,.027,'sine',1700);
-      tone(midiHz(chord+7),now,1.02,.018,'sine',2100);
-      tone(midiHz(chord+12),now,.82,.013,'triangle',2800);
-      tone(midiHz(p.bass[(step/2)%p.bass.length]),now,.76,.043,'sine',480);
+      // Pad yang lebih panjang menjaga musik tetap menyambung di antara melodi.
+      tone(midiHz(chord),now,.98,.038,'sine',1750);
+      tone(midiHz(chord+7),now,1.08,.026,'sine',2200);
+      tone(midiHz(chord+12),now,.92,.018,'triangle',2850);
+      tone(midiHz(p.bass[(step/2)%p.bass.length]),now,.82,.060,'sine',500);
     }
-    // Groove santai: kick pada ketukan utama, shaker halus, dan aksen tepuk lembut.
-    if(step%4===0) softKick(now);
-    if(step%4===2) softKick(now,.55);
-    if(step%2===1) shaker(now+.018,p.feel==='bright'?.022:.014);
-    if(step%8===3 || step%8===7) tone(midiHz(note-5),now+.015,.13,.008,'sine',1200);
-    if(p.feel==='sparkle' && step%4===3) shaker(now+.10,.019);
+    if(step%4===0) softKick(now,1.15);
+    if(step%4===2) softKick(now,.72);
+    if(step%2===1) shaker(now+.012,p.feel==='bright'?.028:.019);
+    if(step%8===3 || step%8===7) tone(midiHz(note-5),now+.012,.18,.012,'sine',1300);
+    if(p.feel==='sparkle' && step%4===3) shaker(now+.08,.024);
     step++;
+  }
+  let nextNoteTime=0;
+  function scheduler(){
+    if(!playing||!ctx)return;
+    const p=currentPattern();
+    // Look-ahead scheduling: browser timer hanya memicu pengisian antrean,
+    // sedangkan ketepatan ketukan mengikuti AudioContext clock agar tidak putus-putus.
+    while(nextNoteTime < ctx.currentTime + .14){
+      scheduleStep(nextNoteTime);
+      nextNoteTime += p.tempo/1000;
+    }
   }
   function setTimer(){
     if(timer)window.clearInterval(timer);
-    timer=window.setInterval(tick,currentPattern().tempo);
+    if(!ctx)return;
+    nextNoteTime=ctx.currentTime+.045;
+    timer=window.setInterval(scheduler,25);
   }
   async function start(){
     if(!ctx){
       ctx=new AudioCtor();
-      master=ctx.createGain();master.gain.value=.24;master.connect(ctx.destination);
+      master=ctx.createGain();
+      const limiter=ctx.createDynamicsCompressor();
+      limiter.threshold.value=-12; limiter.knee.value=10;
+      limiter.ratio.value=4; limiter.attack.value=.006; limiter.release.value=.16;
+      master.connect(limiter); limiter.connect(ctx.destination);
     }
     if(ctx.state==='suspended') await ctx.resume();
     if(playing)return;
     master.gain.cancelScheduledValues(ctx.currentTime);
-    master.gain.setTargetAtTime(.24,ctx.currentTime,.08);
-    playing=true;step=0;tick();setTimer();
+    master.gain.setTargetAtTime(.46,ctx.currentTime,.12);
+    playing=true;step=0;setTimer();scheduler();
     btn.setAttribute('aria-pressed','true');
     btn.setAttribute('aria-label','Hentikan musik latar');
     btn.title='Musik latar aktif — tekan untuk menghentikan';
@@ -11502,7 +11608,7 @@ renderAdminPanel = function () {
   function stop(){
     playing=false;
     if(timer){window.clearInterval(timer);timer=null;}
-    if(master&&ctx) master.gain.setTargetAtTime(.0001,ctx.currentTime,.07);
+    if(master&&ctx) master.gain.setTargetAtTime(.0001,ctx.currentTime,.12);
     btn.setAttribute('aria-pressed','false');
     btn.setAttribute('aria-label','Putar musik latar');
     btn.title='Putar instrumental orisinal Depot Bu Laura';
