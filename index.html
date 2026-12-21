@@ -4569,6 +4569,93 @@ body:has(.overlay.open:not(#welcomeOverlay)) #floatingCart {display:none !import
 }
 
 </style>
+
+  <style id="depot-warm-theme-refinement">
+    /* Penyempurnaan visual: hangat seperti dapur rumahan, rapi, dan konsisten. */
+    :root {
+      --bg: #F8F4EC;
+      --surface: #FFFEFB;
+      --surface-soft: #F1EBDD;
+      --border: #E5DCCB;
+      --border-strong: #D2C4AD;
+      --ink: #29231D;
+      --ink-muted: #6E6255;
+      --ink-soft: #918475;
+      --green: #355A42;
+      --green-dark: #234331;
+      --green-soft: #E8F0E8;
+      --red: #A9342D;
+      --red-dark: #842720;
+      --gold: #C7953E;
+      --gold-soft: #FBF1D9;
+    }
+    body {
+      background-image:
+        radial-gradient(ellipse at 8% 12%, rgba(201,168,112,.07), transparent 32%),
+        radial-gradient(ellipse at 92% 38%, rgba(83,119,88,.055), transparent 34%);
+    }
+    .hero-card {
+      box-shadow: 0 16px 42px rgba(43,55,39,.16);
+      border: 1px solid rgba(255,255,255,.12);
+    }
+    .hl-card, .menu-card, .info-card {
+      border-color: color-mix(in srgb, var(--border) 88%, var(--green) 12%);
+      box-shadow: 0 4px 16px rgba(48,43,34,.055);
+    }
+    .hl-card { min-height: 88px; }
+    .hl-card:focus-visible, .mode-tab:focus-visible, .cat-chip:focus-visible {
+      outline: 3px solid var(--gold);
+      outline-offset: 3px;
+    }
+    .menu-card { transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease; }
+    .menu-card:hover { transform: translateY(-3px); }
+    .menu-media img { transition: transform .35s ease; }
+    .menu-card:hover .menu-media img { transform: scale(1.035); }
+    .mode-tabs { box-shadow: 0 7px 22px rgba(39,54,39,.075); }
+    .cat-chip.active { box-shadow: 0 4px 12px rgba(35,67,49,.16); }
+    .section-title { letter-spacing: -.015em; }
+    #regularView, #cateringView, #lunchView { scroll-margin-top: 104px; }
+    .menu-filter-heading {
+      margin: 4px 0 14px;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      background: linear-gradient(110deg, var(--green-soft), var(--surface));
+    }
+    .menu-filter-heading h3 { color: var(--green-dark); }
+    .hero-info-panel { box-shadow: inset 0 1px rgba(255,255,255,.08); }
+    .theme-music-hint { line-height: 1.35; }
+
+    [data-theme="idul_fitri"] {
+      --bg:#F7F5E9; --surface:#FFFEF8; --surface-soft:#EBF1E6;
+      --border:#DCE5D5; --border-strong:#C6D4BE;
+      --ink:#26362B; --ink-muted:#61705F; --ink-soft:#899482;
+      --green:#17634A; --green-dark:#104632; --green-soft:#E5F0E7;
+      --red:#A83B32; --red-dark:#842B25; --gold:#C6A04B; --gold-soft:#F8F0D8;
+    }
+    [data-theme="idul_fitri"] .topbar,
+    [data-theme="idul_fitri"] .controls { background:rgba(247,245,233,.95); }
+    [data-theme="idul_fitri"] .hero-card { background:linear-gradient(135deg,#103E30 0%,#17634A 62%,#A17A37 125%); }
+    [data-theme="idul_fitri"] .season-banner { background:#104632;color:#FFF0C4; }
+
+    [data-theme="idul_adha"] {
+      --bg:#F7F2E9; --surface:#FFFEFA; --surface-soft:#EFE7D9;
+      --border:#E2D6C4; --border-strong:#CEBDA4;
+      --ink:#33291F; --ink-muted:#716354; --ink-soft:#938474;
+      --green:#665039; --green-dark:#493725; --green-soft:#EEE8DE;
+      --red:#A64A36; --red-dark:#813727; --gold:#B98B4B; --gold-soft:#F7EEDC;
+    }
+    [data-theme="idul_adha"] .topbar,
+    [data-theme="idul_adha"] .controls { background:rgba(247,242,233,.95); }
+    [data-theme="idul_adha"] .hero-card { background:linear-gradient(135deg,#403A2B 0%,#76502D 62%,#A77B4A 100%); }
+    [data-theme="idul_adha"] .season-banner { background:#493725;color:#F9E8C8; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .menu-card, .menu-media img, .hl-card { transition:none !important; }
+      .menu-card:hover, .hl-card:hover { transform:none !important; }
+    }
+  </style>
+
 </head>
 <body>
 
@@ -6744,7 +6831,10 @@ selectedScheduleAdminWa: '',
           </div>
         `).join('');
       } else {
-        wrap.innerHTML = `<div class="menu-grid">${filtered.map(buildMenuCardHtml).join('')}</div>`;
+        const heading = state.category !== 'Semua'
+          ? `<div class="menu-group-heading menu-filter-heading"><h3>${escapeHtml(state.category)}</h3><span>${filtered.length} pilihan</span></div>`
+          : '';
+        wrap.innerHTML = `${heading}<div class="menu-grid">${filtered.map(buildMenuCardHtml).join('')}</div>`;
       }
       updateModeTabHints();
     }
@@ -9047,9 +9137,27 @@ service cloud.firestore {
             document.getElementById('daftar-menu').scrollIntoView({ behavior: 'smooth' });
           } else {
             state.menuMode = 'regular';
-            state.category = target || 'Semua';
+            // Cocokkan nama kategori secara toleran agar shortcut tetap bekerja
+            // meskipun ada variasi apostrof/spasi pada data kategori.
+            const normalizeCategory = (value) => String(value || '').toLowerCase()
+              .replace(/[’‘`]/g, "'").replace(/\s+/g, ' ').trim();
+            const requested = normalizeCategory(target || 'Semua');
+            const availableCategory = state.data.menus.find((menu) =>
+              normalizeCategory(menu.category) === requested
+            );
+            state.category = requested === 'semua' ? 'Semua' : (availableCategory ? availableCategory.category : (target || 'Semua'));
+            state.search = '';
+            const searchInput = document.getElementById('searchInput');
+            if (searchInput) searchInput.value = '';
             renderAll();
-            document.getElementById('daftar-menu').scrollIntoView({ behavior: 'smooth' });
+            // Arahkan langsung ke judul kategori dan kartu menu, bukan ke filter.
+            requestAnimationFrame(() => {
+              const resultSection = document.getElementById('regularView');
+              const categoryHeading = resultSection && resultSection.querySelector('.menu-filter-heading');
+              const firstMenuCard = resultSection && resultSection.querySelector('.menu-card');
+              const destination = categoryHeading || firstMenuCard || resultSection;
+              if (destination) destination.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            });
           }
           return;
         }
@@ -11241,8 +11349,8 @@ renderAdminPanel = function () {
   </script>
 
 <script>
-/* Instrumental orisinal Depot Bu Laura — Web Audio API, tanpa file/lagu pihak ketiga.
-   Audio baru berjalan setelah tombol disentuh agar mematuhi kebijakan autoplay browser. */
+/* Instrumental orisinal Depot Bu Laura — hangat, lebih hidup, dan tetap ringan.
+   Audio hanya berjalan setelah pelanggan menekan tombol (tanpa autoplay). */
 (function initDepotThemeMusic(){
   const btn = document.getElementById('themeMusicBtn');
   if (!btn || !('AudioContext' in window || 'webkitAudioContext' in window)) {
@@ -11250,19 +11358,19 @@ renderAdminPanel = function () {
     return;
   }
   const AudioCtor = window.AudioContext || window.webkitAudioContext;
-  let ctx = null, master = null, timer = null, step = 0, playing = false;
+  let ctx = null, master = null, timer = null, step = 0, playing = false, noiseBuffer = null;
   const patterns = {
-    default:   {notes:[60,64,67,72,67,64,62,64], bass:[48,55,50,55], tempo:620},
-    natal:     {notes:[67,71,74,79,76,74,71,69], bass:[43,50,47,50], tempo:650},
-    tahun_baru:{notes:[62,66,69,74,78,76,74,69], bass:[38,45,42,45], tempo:520},
-    ramadhan:  {notes:[62,63,66,69,74,73,69,66], bass:[38,45,41,45], tempo:720},
-    idul_fitri:{notes:[62,65,69,74,77,74,69,65], bass:[38,45,41,45], tempo:590},
-    idul_adha: {notes:[55,59,62,67,71,67,64,62], bass:[43,50,45,50], tempo:680},
-    imlek:     {notes:[60,64,67,72,74,72,67,64], bass:[48,55,50,55], tempo:570},
-    kemerdekaan:{notes:[60,64,67,72,76,72,67,64],bass:[48,43,45,48],tempo:560},
-    valentine: {notes:[60,64,67,71,72,71,67,64], bass:[36,43,40,43], tempo:760},
-    terracotta:{notes:[57,60,64,69,67,64,60,59], bass:[45,52,48,52], tempo:700},
-    dark:      {notes:[57,60,64,69,72,69,64,60], bass:[33,40,36,40], tempo:760}
+    default:    {notes:[60,64,67,72,69,67,64,62], chords:[48,55,53,50], bass:[36,43,41,38], tempo:520, feel:'home'},
+    natal:      {notes:[67,71,74,79,76,74,71,69], chords:[43,50,48,45], bass:[31,38,36,33], tempo:540, feel:'sparkle'},
+    tahun_baru: {notes:[62,66,69,74,78,76,74,69], chords:[38,45,43,40], bass:[31,38,36,33], tempo:450, feel:'bright'},
+    ramadhan:   {notes:[62,63,66,69,74,73,69,66], chords:[38,45,41,45], bass:[31,38,34,38], tempo:600, feel:'gentle'},
+    idul_fitri: {notes:[62,65,69,74,77,74,69,65], chords:[38,45,41,45], bass:[31,38,34,38], tempo:500, feel:'celebrate'},
+    idul_adha:  {notes:[55,59,62,67,71,67,64,62], chords:[43,50,45,50], bass:[31,38,33,38], tempo:570, feel:'home'},
+    imlek:      {notes:[60,64,67,72,74,72,67,64], chords:[48,55,50,55], bass:[36,43,38,43], tempo:480, feel:'bright'},
+    kemerdekaan:{notes:[60,64,67,72,76,72,67,64], chords:[48,43,45,48], bass:[36,31,33,36], tempo:470, feel:'march'},
+    valentine:  {notes:[60,64,67,71,72,71,67,64], chords:[36,43,40,43], bass:[29,36,33,36], tempo:620, feel:'gentle'},
+    terracotta: {notes:[57,60,64,69,67,64,60,59], chords:[45,52,48,52], bass:[33,40,36,40], tempo:570, feel:'home'},
+    dark:       {notes:[57,60,64,69,72,69,64,60], chords:[33,40,36,40], bass:[28,35,31,35], tempo:620, feel:'gentle'}
   };
   function midiHz(n){ return 440 * Math.pow(2,(n-69)/12); }
   function tone(freq, start, duration, volume, type, filterFreq){
@@ -11270,10 +11378,33 @@ renderAdminPanel = function () {
     osc.type=type||'sine'; osc.frequency.setValueAtTime(freq,start);
     filter.type='lowpass'; filter.frequency.setValueAtTime(filterFreq||1800,start);
     gain.gain.setValueAtTime(.0001,start);
-    gain.gain.exponentialRampToValueAtTime(Math.max(.0002,volume),start+.025);
+    gain.gain.exponentialRampToValueAtTime(Math.max(.0002,volume),start+.018);
     gain.gain.exponentialRampToValueAtTime(.0001,start+duration);
     osc.connect(filter);filter.connect(gain);gain.connect(master);
-    osc.start(start);osc.stop(start+duration+.04);
+    osc.start(start);osc.stop(start+duration+.035);
+  }
+  function makeNoise(){
+    if(noiseBuffer)return noiseBuffer;
+    noiseBuffer=ctx.createBuffer(1,Math.floor(ctx.sampleRate*.12),ctx.sampleRate);
+    const data=noiseBuffer.getChannelData(0);
+    for(let i=0;i<data.length;i++) data[i]=(Math.random()*2-1)*(1-i/data.length);
+    return noiseBuffer;
+  }
+  function shaker(start, volume){
+    const src=ctx.createBufferSource(), filter=ctx.createBiquadFilter(), gain=ctx.createGain();
+    src.buffer=makeNoise(); filter.type='highpass'; filter.frequency.value=5200;
+    gain.gain.setValueAtTime(Math.max(.0001,volume),start);
+    gain.gain.exponentialRampToValueAtTime(.0001,start+.075);
+    src.connect(filter);filter.connect(gain);gain.connect(master);src.start(start);src.stop(start+.09);
+  }
+  function softKick(start){
+    const osc=ctx.createOscillator(), gain=ctx.createGain();
+    osc.type='sine'; osc.frequency.setValueAtTime(105,start);
+    osc.frequency.exponentialRampToValueAtTime(48,start+.13);
+    gain.gain.setValueAtTime(.0001,start);
+    gain.gain.exponentialRampToValueAtTime(.075,start+.012);
+    gain.gain.exponentialRampToValueAtTime(.0001,start+.19);
+    osc.connect(gain);gain.connect(master);osc.start(start);osc.stop(start+.21);
   }
   function currentPattern(){
     const id=document.documentElement.getAttribute('data-theme')||'default';
@@ -11283,28 +11414,38 @@ renderAdminPanel = function () {
     if(!playing||!ctx)return;
     const p=currentPattern(), now=ctx.currentTime+.025;
     const note=p.notes[step%p.notes.length];
-    // Melodi utama + lapisan pad akor lembut agar musik terasa lebih penuh.
-    tone(midiHz(note),now,.48,.082,'triangle',2400);
-    tone(midiHz(note+12),now,.72,.018,'sine',3200);
-    tone(midiHz(note-12),now,.58,.022,'sine',760);
-    if(step%2===0) {
-      tone(midiHz(p.bass[(step/2)%p.bass.length]),now,.92,.045,'sine',560);
-      const chordRoot = p.bass[(step/2)%p.bass.length] + 12;
-      tone(midiHz(chordRoot+7),now,1.18,.014,'sine',1100);
-      tone(midiHz(chordRoot+12),now,1.35,.012,'sine',1450);
+    // Melodi glockenspiel lembut, petikan hangat, dan harmoni yang lebih berlapis.
+    tone(midiHz(note),now,.42,.065,'triangle',2600);
+    tone(midiHz(note+12),now,.58,.012,'sine',3600);
+    tone(midiHz(note-12),now,.52,.018,'sine',900);
+    if(step%2===0){
+      const chord=p.chords[(step/2)%p.chords.length]+12;
+      tone(midiHz(chord),now,.95,.022,'sine',1500);
+      tone(midiHz(chord+7),now,1.05,.014,'sine',1900);
+      tone(midiHz(chord+12),now,.78,.010,'triangle',2600);
+      tone(midiHz(p.bass[(step/2)%p.bass.length]),now,.72,.035,'sine',430);
     }
-    if(step%4===0) tone(midiHz(note+19),now,.30,.012,'sine',3800);
+    // Ketukan ringan seperti perkusi akustik; tidak terlalu ramai atau mengganggu.
+    if(step%4===0) softKick(now);
+    if(step%2===1) shaker(now+.02,p.feel==='bright'?.018:.011);
+    if(step%4===2) tone(midiHz(note+19),now,.22,.009,'sine',4200);
+    if(p.feel==='sparkle' && step%4===3) shaker(now+.10,.015);
     step++;
+  }
+  function setTimer(){
+    if(timer)window.clearInterval(timer);
+    timer=window.setInterval(tick,currentPattern().tempo);
   }
   async function start(){
     if(!ctx){
       ctx=new AudioCtor();
-      master=ctx.createGain();master.gain.value=.42;master.connect(ctx.destination);
+      master=ctx.createGain();master.gain.value=.24;master.connect(ctx.destination);
     }
     if(ctx.state==='suspended') await ctx.resume();
     if(playing)return;
-    playing=true;step=0;
-    tick();timer=window.setInterval(tick,currentPattern().tempo);
+    master.gain.cancelScheduledValues(ctx.currentTime);
+    master.gain.setTargetAtTime(.24,ctx.currentTime,.08);
+    playing=true;step=0;tick();setTimer();
     btn.setAttribute('aria-pressed','true');
     btn.setAttribute('aria-label','Hentikan musik latar');
     btn.title='Musik latar aktif — tekan untuk menghentikan';
@@ -11312,11 +11453,10 @@ renderAdminPanel = function () {
   function stop(){
     playing=false;
     if(timer){window.clearInterval(timer);timer=null;}
-    if(master&&ctx) master.gain.setTargetAtTime(.0001,ctx.currentTime,.08);
+    if(master&&ctx) master.gain.setTargetAtTime(.0001,ctx.currentTime,.07);
     btn.setAttribute('aria-pressed','false');
     btn.setAttribute('aria-label','Putar musik latar');
-    btn.title='Putar instrumental orisinal';
-    if(master&&ctx) window.setTimeout(()=>{if(!playing&&master)master.gain.setTargetAtTime(.42,ctx.currentTime,.05)},180);
+    btn.title='Putar instrumental orisinal Depot Bu Laura';
   }
   btn.addEventListener('click',()=>{
     if(playing)stop(); else start().catch(err=>{
@@ -11324,6 +11464,9 @@ renderAdminPanel = function () {
       btn.setAttribute('aria-pressed','false');
     });
   });
+  // Tempo dan karakter musik ikut berubah saat pemilik mengganti tema.
+  const themeObserver=new MutationObserver(()=>{if(playing)setTimer();});
+  themeObserver.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
   document.addEventListener('visibilitychange',()=>{if(document.hidden&&playing)stop();});
   window.addEventListener('pagehide',stop);
 })();
