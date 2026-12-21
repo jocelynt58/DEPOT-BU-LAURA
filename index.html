@@ -5098,7 +5098,6 @@ input, textarea, select { max-width: 100%; }
         <button class="tab-btn" data-tab="highlights" type="button">Highlight &amp; Testimoni</button>
                 <button class="tab-btn" data-tab="theme" type="button">Tema &amp; Tampilan</button>
         <button class="tab-btn" data-tab="analytics" type="button">Analisa Pesanan</button>
-        <button class="tab-btn" data-tab="ops" type="button">Operasional &amp; Stok</button>
         <button class="tab-btn" data-tab="security" type="button">Keamanan, Offline &amp; Export</button>
       </div>
       <div class="modal-body" id="adminBody"></div>
@@ -7901,7 +7900,7 @@ renderLunchView();
       const footEl = document.getElementById('orderAccFoot');
 
       badgeEl.className = `order-badge ${o.status}`;
-      badgeEl.textContent = o.status === 'selesai' ? '✓ ACC' : (o.status === 'batal' ? 'Batal' : 'Pending');
+      badgeEl.textContent = o.status === 'selesai' ? '✓ ACC' : (o.status === 'batal' ? 'Dibatalkan' : 'Menunggu');
 
       const pendingList = state.orders.filter((x) => x.status === 'pending');
       const pendingIdx = pendingList.findIndex((x) => x.id === orderId);
@@ -7985,7 +7984,7 @@ renderLunchView();
       return rows.map((o) => {
         const dtLabel = o.createdAt ? getWibDateParts(o.createdAt).dateTimeLabel : '—';
         const itemsHtml = o.items.map((it) => `${escapeHtml(it.qty)}× ${escapeHtml(it.name)}`).join('<br/>');
-        const statusLabel = o.status === 'selesai' ? '✓ ACC' : (o.status === 'batal' ? 'Batal' : 'Pending');
+        const statusLabel = o.status === 'selesai' ? '✓ ACC' : (o.status === 'batal' ? 'Dibatalkan' : 'Menunggu');
         return `
           <tr class="order-row-tap" data-oacc-row="${escapeHtml(o.id)}">
             <td style="white-space:nowrap;">${escapeHtml(dtLabel)}</td>
@@ -7998,8 +7997,8 @@ renderLunchView();
             <td><span class="order-badge ${escapeHtml(o.status)}">${statusLabel}</span></td>
             <td>
               ${o.status === 'pending'
-                ? `<button class="btn btn-primary btn-xs" type="button" data-oacc="${escapeHtml(o.id)}">✓ ACC</button>`
-                : `<button class="btn btn-outline btn-xs" type="button" data-oacc="${escapeHtml(o.id)}">Atur</button>`}
+                ? `<div style="display:flex;gap:6px;flex-wrap:wrap;"><button class="btn btn-primary btn-xs" type="button" data-oaccept="${escapeHtml(o.id)}">✓ Terima</button><button class="btn btn-outline btn-xs" type="button" data-oacc="${escapeHtml(o.id)}">Detail</button></div>`
+                : `<button class="btn btn-outline btn-xs" type="button" data-oacc="${escapeHtml(o.id)}">Detail</button>`}
             </td>
           </tr>
         `;
@@ -8130,8 +8129,8 @@ renderLunchView();
 
         ${stats.pendingCount > 0 ? `
           <div class="acc-queue-banner">
-            <span><strong>${stats.pendingCount} pesanan</strong> menunggu di-ACC</span>
-            <button class="btn btn-primary btn-sm" type="button" id="openPendingAccBtn">✓ ACC Lewat Pop-up</button>
+            <span><strong>${stats.pendingCount} pesanan</strong> menunggu diterima</span>
+            <button class="btn btn-primary btn-sm" type="button" id="openPendingAccBtn">✓ Terima Pesanan Pertama</button>
           </div>
         ` : ''}
 
@@ -8141,6 +8140,9 @@ renderLunchView();
             <input id="analyticsSearchInput" type="search" value="${escapeHtml(state.analyticsSearch)}" placeholder="Cari kode DBL-... / menu" style="padding:6px 10px;border:1px solid var(--border-strong);border-radius:999px;font-size:0.78rem;min-width:190px;" />
             <button class="btn btn-outline btn-sm" type="button" id="exportOrdersCsvBtn" ${!filteredRows.length ? 'disabled' : ''}>⬇ CSV Riwayat</button>
           </div>
+        </div>
+        <div class="alert-box alert-info" style="margin:8px 0 12px;padding:10px 12px;">
+          <strong>Cara menerima pesanan:</strong> tekan tombol <strong>✓ Terima</strong> pada pesanan berstatus Menunggu. Pesanan langsung berubah menjadi Selesai/ACC. Tombol Detail dipakai untuk melihat rincian atau membatalkan pesanan.
         </div>
         <div class="analytics-table-wrap">
           <table class="analytics-table">
@@ -8201,12 +8203,27 @@ renderLunchView();
       document.getElementById('refreshOrdersBtn').onclick = () => fetchOrdersForRange();
       const pendingPopupBtn = document.getElementById('openPendingAccBtn');
       if (pendingPopupBtn) {
-        pendingPopupBtn.onclick = () => {
+        pendingPopupBtn.onclick = async () => {
           const firstPending = state.orders.find((o) => o.status === 'pending');
-          if (firstPending) openOrderAccModal(firstPending.id, true);
+          if (!firstPending) return;
+          if (!confirm(`Terima pesanan ${firstPending.orderCode}? Status akan berubah menjadi Selesai/ACC.`)) return;
+          pendingPopupBtn.disabled = true;
+          pendingPopupBtn.textContent = 'Memproses...';
+          await updateOrderStatus(firstPending.id, 'selesai', false);
         };
       }
       const bindOrderRowActions = () => {
+        body.querySelectorAll('[data-oaccept]').forEach((btn) => {
+          btn.onclick = async (e) => {
+            e.stopPropagation();
+            const order = state.orders.find((o) => o.id === btn.dataset.oaccept);
+            if (!order || order.status !== 'pending') return;
+            if (!confirm(`Terima pesanan ${order.orderCode}? Status akan berubah menjadi Selesai/ACC.`)) return;
+            btn.disabled = true;
+            btn.textContent = 'Memproses...';
+            await updateOrderStatus(order.id, 'selesai', false);
+          };
+        });
         body.querySelectorAll('[data-oacc]').forEach((btn) => {
           btn.onclick = (e) => {
             e.stopPropagation();
@@ -8254,52 +8271,6 @@ renderLunchView();
       persistChanges('Catatan stok tersimpan dan disinkronkan!');
       return true;
     }
-    function renderOpsTab(body, foot, fbMode) {
-      const stock = readStockMap();
-      const menus = Array.isArray(state.data.menus) ? state.data.menus : [];
-      if (fbMode && !state.ordersLoaded && !state.ordersLoading) fetchOrdersForRange();
-      const pending = state.orders.filter(o => o.status === 'pending').sort((a,b) => (a.createdAt||0)-(b.createdAt||0));
-      const doneToday = state.orders.filter(o => o.status === 'selesai' && o.createdAt && getWibDateParts(o.createdAt).dateStr === getWibDateParts(new Date()).dateStr);
-      const revenueToday = doneToday.reduce((sum,o) => sum + o.total, 0);
-      const stockRows = menus.map(m => {
-        const qty = Number.isFinite(Number(stock[m.id])) ? Math.max(0, Math.floor(Number(stock[m.id]))) : '';
-        const low = qty !== '' && qty <= 5;
-        return `<tr><td><strong>${escapeHtml(m.name || 'Menu')}</strong><div class="field-hint">${escapeHtml(m.category || '')}</div></td><td><input type="number" min="0" max="99999" step="1" inputmode="numeric" data-stock-id="${escapeHtml(m.id)}" value="${qty}" placeholder="Belum diatur" style="width:105px;padding:7px;border:1px solid var(--border-strong);border-radius:9px;" /></td><td>${qty === '' ? '<span class="field-hint">Belum diatur</span>' : (low ? '<span class="order-badge pending">Stok menipis</span>' : '<span class="order-badge selesai">Tersedia</span>')}</td></tr>`;
-      }).join('');
-      body.innerHTML = `
-        <div class="kpi-grid">
-          <div class="kpi-card"><div class="kpi-label">Antrean Pending</div><div class="kpi-value">${pending.length}</div><div class="kpi-sub">Perlu ditinjau pemilik</div></div>
-          <div class="kpi-card"><div class="kpi-label">Pesanan Selesai Hari Ini</div><div class="kpi-value">${doneToday.length}</div><div class="kpi-sub">Dari data yang termuat</div></div>
-          <div class="kpi-card"><div class="kpi-label">Omzet Selesai Hari Ini</div><div class="kpi-value" style="font-size:1.05rem;">${escapeHtml(formatRupiah(revenueToday))}</div><div class="kpi-sub">Tidak termasuk pesanan batal/pending</div></div>
-        </div>
-        ${!fbMode ? '<div class="alert-box alert-warn">Firebase belum aktif. Dashboard pesanan tidak dapat memuat data server.</div>' : (state.ordersError ? `<div class="alert-box alert-danger">${escapeHtml(state.ordersError)}</div>` : '')}
-        <div class="analytics-section-head"><h3>Antrean Pesanan</h3><button class="btn btn-soft btn-sm" id="opsRefreshBtn" type="button" ${state.ordersLoading?'disabled':''}>↻ Perbarui</button></div>
-        ${pending.length ? pending.slice(0,20).map(o => `<div class="acc-queue-banner" style="margin:8px 0;"><span><strong>${escapeHtml(o.orderCode)}</strong> · ${escapeHtml(o.items.map(i=>`${i.qty}× ${i.name}`).join(', '))}<br><small>${escapeHtml(o.createdAt ? getWibDateParts(o.createdAt).dateTimeLabel+' WIB' : 'Waktu tidak tersedia')} · ${escapeHtml(formatRupiah(o.total))}</small></span><button class="btn btn-primary btn-sm" type="button" data-ops-order="${escapeHtml(o.id)}">Tinjau</button></div>`).join('') : '<p class="field-hint">Tidak ada pesanan pending pada data yang sedang dimuat.</p>'}
-        <div class="analytics-section-head"><h3>Manajemen Stok Menu</h3><span class="field-hint">Ambang stok menipis: 5 atau kurang</span></div>
-        <div class="alert-box alert-info">Data stok disimpan bersama katalog di Firebase saat tersambung, sehingga dapat ikut tersinkron ke perangkat lain dan masuk ke backup JSON katalog. Angka kosong berarti stok belum dicatat.</div>
-        <div class="analytics-table-wrap"><table class="analytics-table"><thead><tr><th>Menu</th><th>Stok</th><th>Kondisi</th></tr></thead><tbody>${stockRows || '<tr><td colspan="3">Belum ada menu.</td></tr>'}</tbody></table></div>
-        <div class="field-hint" style="margin-top:8px;">Pengingat: stok di sini adalah catatan manual dan belum otomatis berkurang saat pesanan dibuat.</div>
-      `;
-      foot.innerHTML = `<button class="btn btn-outline btn-sm" type="button" id="adminLogoutBtn">Keluar</button><button class="btn btn-primary" type="button" id="saveStockBtn">Simpan Stok</button>`;
-      const refresh = document.getElementById('opsRefreshBtn');
-      if (refresh) refresh.onclick = () => { state.ordersLoaded = false; fetchOrdersForRange(); };
-      body.querySelectorAll('[data-ops-order]').forEach(btn => btn.onclick = () => openOrderAccModal(btn.dataset.opsOrder));
-      document.getElementById('saveStockBtn').onclick = () => {
-        const next = readStockMap();
-        body.querySelectorAll('[data-stock-id]').forEach(input => {
-          const v = input.value.trim();
-          if (v === '') delete next[input.dataset.stockId];
-          else next[input.dataset.stockId] = Math.max(0, Math.min(99999, Math.floor(Number(v)||0)));
-        });
-        if (writeStockMap(next)) { showToast('Catatan stok diperbarui.'); renderAdminPanel(); }
-      };
-      const logout = document.getElementById('adminLogoutBtn');
-      if (logout) logout.onclick = async () => {
-        if (isFirebaseConfigured() && state.firebaseAuth && state.firebaseAuth.currentUser) await state.firebaseMod.authMod.signOut(state.firebaseAuth);
-        state.currentUser = null; state.lastAuthError = ''; clearOrdersState(); updateOwnerButtonLabel(); renderAdminPanel();
-      };
-    }
-
     function renderAdminPanel() {
       const tabsBar = document.getElementById('adminTabsBar');
       const body = document.getElementById('adminBody');
@@ -8359,7 +8330,6 @@ renderLunchView();
         highlights: ['⭐ Sorotan & Ulasan', 'Kelola bagian unggulan dan testimoni yang tampil di halaman utama.'],
         theme: ['🎨 Tema & Tampilan', 'Pilih suasana visual, ornamen, dan tampilan katalog. Pratinjau dahulu sebelum menyimpan.'],
         analytics: ['📊 Laporan Pesanan', 'Lihat ringkasan penjualan dan menu yang diminati berdasarkan periode laporan.'],
-        ops: ['📦 Operasional & Stok', 'Pantau antrean pesanan dan catat jumlah stok menu. Periksa stok secara berkala.'],
         security: ['🔐 Keamanan & Cadangan', 'Periksa konfigurasi akses, panduan offline, serta ekspor atau impor cadangan data.']
       };
       const guide = guideCopy[state.adminTab] || ['Panduan Panel Pemilik', 'Pilih menu di atas untuk mengelola bagian website.'];
@@ -8785,8 +8755,6 @@ renderLunchView();
             btn.disabled = false;
           }
         };
-      } else if (state.adminTab === 'ops') {
-        renderOpsTab(body, foot, fbMode);
       } else if (state.adminTab === 'analytics') {
         renderAnalyticsTab(body, foot, fbMode);
       } else if (state.adminTab === 'security') {
