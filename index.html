@@ -3067,7 +3067,7 @@
   box-shadow: 0 8px 18px -6px rgba(var(--theme-rgb), 0.62);
 }
 
-/* Stepper sinkron 9 tema (hapus border hijau hardcoded) */
+/* Stepper sinkron tema (hapus border hijau hardcoded) */
 .stepper {
   border-color: rgba(var(--theme-rgb), 0.28);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5);
@@ -4223,718 +4223,147 @@ body.welcome-lock {
   color: #9DE2AC;
 }
 
-  
-/* ===== FIX RESPONSIVE: WELCOME POPUP + PAKET MAKAN SIANG ===== */
-
-/* Welcome must be a real modal layer, never ordinary page content. */
-#welcomeOverlay.welcome-overlay {
-  position: fixed !important;
-  inset: 0 !important;
-  z-index: 9999 !important;
-  display: none !important;
-  align-items: center !important;
-  justify-content: center !important;
-  width: 100% !important;
-  height: 100% !important;
-  min-height: 100dvh;
-  padding: max(16px, env(safe-area-inset-top)) 16px
-           max(16px, env(safe-area-inset-bottom)) !important;
-  overflow-y: auto !important;
-  background: rgba(20, 16, 13, .66) !important;
-  -webkit-backdrop-filter: blur(5px);
-  backdrop-filter: blur(5px);
-}
-#welcomeOverlay.welcome-overlay.open {
-  display: flex !important;
-}
-#welcomeOverlay .welcome-card {
-  position: relative !important;
-  display: block !important;
-  width: min(100%, 440px) !important;
-  max-width: 440px !important;
-  max-height: calc(100dvh - 32px) !important;
-  margin: auto !important;
-  overflow-x: hidden !important;
-  overflow-y: auto !important;
-  border-radius: 24px !important;
-  flex: 0 1 auto !important;
-}
-body.welcome-lock {
-  overflow: hidden !important;
-  overscroll-behavior: none;
-}
-#welcomeOverlay .welcome-hero {
-  padding: 28px 20px 22px;
-}
-#welcomeOverlay .welcome-title {
-  font-size: clamp(1.45rem, 6vw, 2rem);
-  line-height: 1.2;
-  overflow-wrap: anywhere;
-}
-#welcomeOverlay .welcome-body {
-  padding: 18px;
-}
-#welcomeOverlay .welcome-shortcuts {
-  display: grid !important;
-  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
-  gap: 8px !important;
-  width: 100%;
-}
-#welcomeOverlay .welcome-shortcut {
-  min-width: 0;
-  padding: 10px 5px;
-  overflow-wrap: anywhere;
-}
-#welcomeOverlay .welcome-shortcut small {
-  white-space: normal;
-}
-@media (max-width: 360px) {
-  #welcomeOverlay .welcome-shortcuts {
-    grid-template-columns: 1fr !important;
-  }
-  #welcomeOverlay .welcome-shortcut {
-    display: grid;
-    grid-template-columns: 28px 1fr;
-    text-align: left;
-    align-items: center;
-    column-gap: 8px;
-  }
-  #welcomeOverlay .welcome-shortcut small {
-    grid-column: 2;
-  }
-}
-
-/* Lunch list: consistent full-width cards, compact on phones. */
-#lunchScheduleContainer .lunch-list {
-  display: grid !important;
-  grid-template-columns: minmax(0, 1fr) !important;
-  gap: 12px !important;
-  width: 100%;
-}
-#lunchScheduleContainer .lunch-head-row {
-  display: none !important;
-}
-#lunchScheduleContainer .lunch-row:not(.is-libur) {
-  position: relative !important;
-  display: grid !important;
-  grid-template-columns: 76px minmax(0, 1fr) !important;
-  grid-template-rows: auto auto !important;
-  grid-template-areas:
-    "thumb info"
-    "thumb footer" !important;
-  align-items: center !important;
-  gap: 8px 12px !important;
-  width: 100% !important;
-  min-width: 0 !important;
-  padding: 12px !important;
-  margin: 0 !important;
-  overflow: hidden !important;
-  border: 1px solid var(--border) !important;
-  border-radius: 16px !important;
-  background: var(--surface) !important;
-  box-shadow: var(--shadow-sm) !important;
-}
-#lunchScheduleContainer .lunch-row.is-today:not(.is-libur) {
-  border: 2px solid var(--green) !important;
-  box-shadow: 0 5px 16px rgba(49,81,52,.12) !important;
-}
-#lunchScheduleContainer .lunch-row:not(.is-libur) .lunch-day-col {
-  position: static !important;
-  display: none !important;
-}
-#lunchScheduleContainer .lunch-row:not(.is-libur) .lunch-thumb {
-  grid-area: thumb !important;
-  align-self: stretch !important;
-  width: 76px !important;
-  height: 76px !important;
-  aspect-ratio: 1 / 1 !important;
-  border-radius: 12px !important;
-  overflow: hidden !important;
-  border: 1px solid var(--border) !important;
-}
-#lunchScheduleContainer .lunch-row:not(.is-libur) .lunch-thumb img,
-#lunchScheduleContainer .lunch-row:not(.is-libur) .lunch-thumb svg {
-  display: block !important;
-  width: 100% !important;
-  height: 100% !important;
-  object-fit: cover !important;
-}
-#lunchScheduleContainer .lunch-row:not(.is-libur) .lunch-info {
-  grid-area: info !important;
-  display: flex !important;
-  flex-direction: column !important;
-  min-width: 0 !important;
-  padding: 0 !important;
-  gap: 4px !important;
-}
-#lunchScheduleContainer .lunch-row:not(.is-libur) .lunch-day-mobile {
-  display: flex !important;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin: 0 0 2px !important;
-}
-#lunchScheduleContainer .lunch-row:not(.is-libur) .lunch-menu-title {
-  font-family: var(--font-sans) !important;
-  font-size: .98rem !important;
-  line-height: 1.3 !important;
-  overflow-wrap: anywhere;
-}
-#lunchScheduleContainer .lunch-row:not(.is-libur) .lunch-menu-desc {
-  margin: 0 !important;
-  font-size: .78rem !important;
-  line-height: 1.4 !important;
-  color: var(--ink-muted) !important;
-}
-#lunchScheduleContainer .lunch-row:not(.is-libur) .lunch-price {
-  grid-area: footer !important;
-  padding-right: 112px !important;
-  align-self: center !important;
-  justify-self: start !important;
-  margin: 0 !important;
-  padding: 0 !important;
-  border: 0 !important;
-  font-size: 1rem !important;
-  white-space: nowrap;
-}
-#lunchScheduleContainer .lunch-row:not(.is-libur) .lunch-actions {
-  position: absolute !important;
-  right: 12px !important;
-  bottom: 12px !important;
-  margin: 0 !important;
-  padding: 0 !important;
-  border: 0 !important;
-  display: flex !important;
-  justify-content: flex-end !important;
-  min-width: 0;
-}
-#lunchScheduleContainer .lunch-row.is-libur {
-  display: flex !important;
-  align-items: center !important;
-  justify-content: space-between !important;
-  gap: 10px !important;
-  width: 100% !important;
-  min-width: 0 !important;
-  margin: 0 !important;
-  padding: 12px 14px !important;
-  border: 1px solid var(--border) !important;
-  border-radius: 14px !important;
-  background: var(--surface-soft) !important;
-}
-#lunchScheduleContainer .lunch-row.is-libur .lunch-day-col {
-  display: flex !important;
-  flex-direction: column;
-  flex: 0 0 auto;
-  gap: 4px;
-}
-#lunchScheduleContainer .lunch-row.is-libur .lunch-info {
-  min-width: 0;
-  flex: 1 1 auto;
-}
-@media (min-width: 560px) {
-  #lunchScheduleContainer .lunch-row:not(.is-libur) {
-    grid-template-columns: 92px minmax(0, 1fr) !important;
-    gap: 10px 16px !important;
-    padding: 14px 16px !important;
-  }
-  #lunchScheduleContainer .lunch-row:not(.is-libur) .lunch-thumb {
-    width: 92px !important;
-    height: 92px !important;
-  }
-}
-@media (max-width: 360px) {
-  #lunchScheduleContainer .lunch-row:not(.is-libur) {
-    grid-template-columns: 64px minmax(0, 1fr) !important;
-    gap: 7px 9px !important;
-    padding: 10px !important;
-  }
-  #lunchScheduleContainer .lunch-row:not(.is-libur) .lunch-thumb {
-    width: 64px !important;
-    height: 64px !important;
-  }
-  #lunchScheduleContainer .lunch-row:not(.is-libur) .lunch-menu-title {
-    font-size: .9rem !important;
-  }
-  #lunchScheduleContainer .lunch-row:not(.is-libur) .lunch-actions .btn {
-    padding: 6px 10px;
-    font-size: .75rem;
-  }
-}
-
-</style>
+  </style>
 <style>
 
-/* =========================================================
-   DEPOT BU LAURA — CUSTOMER EXPERIENCE POLISH
-   Fokus: hierarki informasi, keterbacaan, dan mobile-first.
-   Tidak mengubah alur keranjang, Firebase, maupun panel admin.
-   ========================================================= */
-:root {
-  --page-width: 1160px;
-  --radius: 20px;
-  --radius-sm: 14px;
+/* FIX POP-UP: selalu berada di lapisan paling atas dan responsif */
+.welcome-overlay {
+  z-index: 2147483000 !important;
+  min-height: 100vh;
+  min-height: 100dvh;
+  overflow-y: auto;
+  padding: max(16px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom));
 }
-* { box-sizing: border-box; }
-html { scroll-behavior: smooth; scroll-padding-top: 92px; }
-body {
-  background: var(--bg);
-  color: var(--ink);
-  font-family: var(--font-sans);
-  line-height: 1.55;
-  -webkit-font-smoothing: antialiased;
-}
-.container {
-  width: min(var(--page-width), calc(100% - 36px)) !important;
-  margin-inline: auto !important;
-}
-button, input, select, textarea { font: inherit; }
-button, a { -webkit-tap-highlight-color: transparent; }
-button:focus-visible, a:focus-visible, input:focus-visible,
-select:focus-visible, textarea:focus-visible {
-  outline: 3px solid rgba(49, 81, 52, .28);
-  outline-offset: 3px;
+.welcome-card {
+  max-height: calc(100vh - 32px);
+  max-height: calc(100dvh - 32px);
+  margin: auto;
+  overscroll-behavior: contain;
 }
 
-/* Header: identitas dan keranjang selalu mudah ditemukan */
-.topbar {
-  position: sticky !important;
-  top: 0;
-  z-index: 100;
-  border-bottom: 1px solid var(--border);
-  box-shadow: 0 3px 16px rgba(31,26,23,.045);
-  -webkit-backdrop-filter: blur(14px);
-  backdrop-filter: blur(14px);
+/* ===== Tema Hari Raya: Idul Fitri & Idul Adha ===== */
+[data-theme="idul_fitri"] {
+  --bg:#F7F7F0; --surface:#FFFEFA; --surface-soft:#EAF2EB;
+  --border:#D8E4D8; --border-strong:#B9CFBE; --green:#17634A;
+  --green-dark:#104634; --green-soft:#E5F0E8; --red:#B88B35; --red-dark:#8E6824; --gold:#D9B45B;
 }
-.topbar-inner {
-  min-height: 76px;
-  gap: 14px;
+[data-theme="idul_fitri"] .topbar {background:rgba(247,247,240,.96)}
+[data-theme="idul_fitri"] .hero-card {background:linear-gradient(125deg,#104634 0%,#17634A 58%,#B18B43 100%)}
+[data-theme="idul_fitri"] .season-banner {background:#104634;color:#FFF4D6}
+[data-theme="idul_fitri"] body {background-image:radial-gradient(circle at 8% 12%,rgba(217,180,91,.10) 0 2px,transparent 3px),radial-gradient(circle at 92% 30%,rgba(23,99,74,.07) 0 2px,transparent 3px)}
+[data-theme="idul_adha"] {
+  --bg:#F7F3EC; --surface:#FFFCF7; --surface-soft:#F0E9DD;
+  --border:#E4D8C7; --border-strong:#CCB99D; --green:#76502D;
+  --green-dark:#57391F; --green-soft:#EFE5D7; --red:#A65C42; --red-dark:#7D402E; --gold:#B58A4B;
 }
-.brand-mini-name { font-size: 1.08rem; font-weight: 800; letter-spacing: -.02em; }
-.brand-mini-meta { gap: 7px; flex-wrap: wrap; }
-.status-dot { font-size: .76rem; font-weight: 700; }
-.topbar-actions { gap: 8px; }
-#openCartBtn { min-height: 44px; border-radius: 999px; padding-inline: 17px; }
+[data-theme="idul_adha"] .topbar {background:rgba(247,243,236,.96)}
+[data-theme="idul_adha"] .hero-card {background:linear-gradient(125deg,#493B2B 0%,#76502D 58%,#B58A4B 100%)}
+[data-theme="idul_adha"] .season-banner {background:#57391F;color:#FFF1D8}
+[data-theme="idul_adha"] body {background-image:radial-gradient(circle at 10% 18%,rgba(181,138,75,.10) 0 2px,transparent 3px),radial-gradient(circle at 90% 36%,rgba(118,80,45,.07) 0 2px,transparent 3px)}
 
-/* Hero: tampil sebagai pengenalan singkat, bukan blok teks panjang */
-.hero-wrap { margin: 24px auto 20px !important; }
-.hero-card {
-  position: relative;
-  overflow: hidden;
-  border-radius: 26px !important;
-  padding: clamp(22px, 4vw, 42px) !important;
-  box-shadow: var(--shadow-md);
-}
-.hero-head { align-items: center; gap: 18px; }
-.hero-logo { flex: 0 0 auto; }
-.hero-title {
-  font-size: clamp(2rem, 5vw, 3.2rem) !important;
-  line-height: 1.06 !important;
-  letter-spacing: -.04em;
-  margin: 8px 0 !important;
-}
-.hero-desc {
-  max-width: 660px;
-  font-size: clamp(.95rem, 1.6vw, 1.08rem) !important;
-  line-height: 1.65 !important;
-}
-.hero-cta { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
-.hero-cta .btn { min-height: 44px; padding: 11px 17px; }
-.hero-info-panel {
-  margin-top: 26px !important;
-  border-radius: 18px !important;
-  gap: 12px !important;
-}
-.info-row { min-width: 0; }
-.info-row > div:last-child { min-width: 0; }
-.info-row span, .info-row strong { overflow-wrap: anywhere; }
-
-/* Shortcut dan pemilihan jenis pesanan */
-.highlights { margin: 18px auto 28px !important; gap: 12px !important; }
-.controls {
-  position: relative !important;
-  top: auto !important;
-  z-index: 10;
-  margin: 26px 0 30px !important;
-  padding: clamp(16px, 2.5vw, 24px) !important;
-  border: 1px solid var(--border) !important;
-  border-radius: 22px !important;
-  background: var(--surface) !important;
-  box-shadow: var(--shadow-sm);
-}
-.mode-tabs-head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 4px 12px;
-  margin-bottom: 14px;
-}
-.mode-tabs-label { font-size: 1.08rem; font-weight: 800; color: var(--ink); }
-.mode-tabs-note { font-size: .84rem; color: var(--ink-muted); }
-.mode-tabs {
-  display: grid !important;
-  grid-template-columns: repeat(3, minmax(0,1fr)) !important;
-  gap: 10px !important;
-  padding: 0 !important;
-  background: transparent !important;
-}
-.mode-tab {
-  display: flex !important;
-  min-width: 0;
-  min-height: 112px;
-  flex-direction: column;
-  align-items: flex-start !important;
-  justify-content: center;
-  gap: 3px !important;
-  padding: 14px !important;
-  border: 1px solid var(--border) !important;
-  border-radius: 16px !important;
-  background: var(--bg) !important;
-  color: var(--ink-muted) !important;
-  text-align: left !important;
-  transition: border-color .18s ease, background .18s ease, transform .18s ease;
-}
-.mode-tab:hover { transform: translateY(-2px); border-color: var(--green) !important; }
-.mode-tab.active {
-  background: var(--green) !important;
-  border-color: var(--green) !important;
-  color: #fff !important;
-  box-shadow: 0 7px 18px rgba(49,81,52,.16);
-}
-.mode-tab-ico { font-size: 1.35rem; }
-.mode-tab-title { font-size: .96rem; font-weight: 800; }
-.mode-tab-scope { font-size: .88rem; font-weight: 600; }
-.mode-tab-sub { font-size: .74rem; opacity: .82; line-height: 1.35; }
-.controls-inner { margin-top: 16px !important; gap: 12px !important; }
-.chip-row {
-  display: flex;
-  flex-wrap: nowrap !important;
-  gap: 8px !important;
-  overflow-x: auto;
-  padding: 2px 1px 7px;
-  scrollbar-width: thin;
-}
-.cat-chip { flex: 0 0 auto; min-height: 38px; border-radius: 999px !important; }
-.search-box {
-  min-height: 48px !important;
-  border: 1px solid var(--border-strong) !important;
-  border-radius: 13px !important;
-  background: var(--bg) !important;
-}
-.search-box input { min-width: 0; }
-
-/* Konsistensi judul dan jarak antarbagian */
-main.container > section { margin-bottom: 34px; }
-.section-head {
-  align-items: end !important;
-  gap: 10px 16px !important;
-  margin: 28px 0 16px !important;
-}
-.section-title {
-  margin: 0 !important;
-  font-size: clamp(1.45rem, 3.5vw, 2rem) !important;
-  line-height: 1.2 !important;
-  letter-spacing: -.025em;
-}
-.section-sub { display: block; margin-top: 5px; color: var(--ink-muted); line-height: 1.5; }
-.section-hint-pill { font-size: .76rem !important; }
-
-/* Menu harian: kartu konsisten dan harga/aksi mudah dipindai */
-.menu-group { margin: 0 0 26px !important; }
-.menu-group-heading {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  margin: 0 0 12px !important;
-  padding-bottom: 9px;
-  border-bottom: 1px solid var(--border);
-}
-.menu-group-heading h3 { margin: 0 !important; font-size: 1.08rem !important; font-weight: 800; }
-.menu-grid {
-  display: grid !important;
-  grid-template-columns: repeat(3, minmax(0,1fr)) !important;
-  gap: 16px !important;
-}
-.menu-card {
-  display: flex !important;
-  min-width: 0;
-  flex-direction: column !important;
-  overflow: hidden !important;
-  border: 1px solid var(--border) !important;
-  border-radius: 18px !important;
-  background: var(--surface) !important;
-  box-shadow: var(--shadow-sm) !important;
-  transition: transform .18s ease, box-shadow .18s ease;
-}
-.menu-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-md) !important; }
-.menu-media {
-  position: relative;
-  width: 100% !important;
-  aspect-ratio: 4 / 3 !important;
-  height: auto !important;
-  overflow: hidden;
-  background: var(--surface-soft);
-}
-.menu-media img, .menu-media svg {
-  display: block;
-  width: 100% !important;
-  height: 100% !important;
-  object-fit: cover !important;
-}
-.menu-body {
-  display: flex !important;
-  flex: 1 1 auto;
-  flex-direction: column !important;
-  gap: 7px !important;
-  padding: 14px !important;
-}
-.menu-name {
-  margin: 0 !important;
-  font-size: 1rem !important;
-  line-height: 1.35 !important;
-  font-weight: 800 !important;
-}
-.menu-desc {
-  display: -webkit-box;
-  min-height: 2.7em;
-  margin: 0 !important;
-  overflow: hidden;
-  color: var(--ink-muted) !important;
-  font-size: .82rem !important;
-  line-height: 1.4 !important;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-}
-.menu-foot {
-  display: flex !important;
-  align-items: center !important;
-  justify-content: space-between !important;
-  flex-wrap: wrap;
-  gap: 8px !important;
-  margin-top: auto !important;
-  padding-top: 10px !important;
-  border-top: 1px solid var(--border);
-}
-.menu-price { font-size: 1.03rem !important; font-weight: 850 !important; color: var(--green) !important; }
-.menu-foot .btn { min-height: 38px; }
-.stepper { border-radius: 999px !important; min-height: 38px; }
-.stepper button { min-width: 34px; min-height: 34px; border-radius: 50%; }
-
-/* Katering dan paket makan siang */
-#cateringGrid {
-  display: grid !important;
-  grid-template-columns: repeat(3, minmax(0,1fr)) !important;
-  align-items: stretch;
-  gap: 16px !important;
-}
-.catering-card {
-  min-width: 0;
-  overflow: hidden;
-  border-radius: 18px !important;
-  border: 1px solid var(--border) !important;
-  background: var(--surface) !important;
-  box-shadow: var(--shadow-sm) !important;
-}
-.catering-body { padding: 14px !important; }
-.catering-day-title { gap: 8px; flex-wrap: wrap; }
-.catering-list { padding-left: 18px; color: var(--ink-muted); line-height: 1.55; }
-.catering-actions { margin-top: 12px; }
-.portion-global-bar {
-  border: 1px solid var(--border) !important;
-  border-radius: 16px !important;
-  background: var(--surface) !important;
-  padding: 14px !important;
-  gap: 12px !important;
-}
-.portion-toggle-group { flex-wrap: wrap; gap: 8px !important; }
-.portion-btn { min-height: 40px; border-radius: 999px !important; }
-
-#lunchScheduleContainer .lunch-list {
-  display: grid !important;
-  grid-template-columns: repeat(2, minmax(0,1fr)) !important;
-  gap: 14px !important;
-}
-#lunchScheduleContainer .lunch-head-row { display: none !important; }
-#lunchScheduleContainer .lunch-row:not(.is-libur) {
-  display: grid !important;
-  grid-template-columns: 88px minmax(0,1fr) !important;
-  grid-template-rows: auto auto !important;
-  grid-template-areas: "thumb info" "thumb footer" !important;
-  align-items: center !important;
-  gap: 8px 12px !important;
-  min-width: 0;
-  margin: 0 !important;
-  padding: 13px !important;
-  border: 1px solid var(--border) !important;
-  border-radius: 18px !important;
-  background: var(--surface) !important;
-  box-shadow: var(--shadow-sm);
-}
-#lunchScheduleContainer .lunch-row.is-today:not(.is-libur) {
-  border: 2px solid var(--green) !important;
-  background: var(--green-soft) !important;
-}
-#lunchScheduleContainer .lunch-row:not(.is-libur) .lunch-day-col { display: none !important; }
-#lunchScheduleContainer .lunch-row:not(.is-libur) .lunch-thumb {
-  grid-area: thumb !important;
-  width: 88px !important;
-  height: 88px !important;
-  border-radius: 13px !important;
-  overflow: hidden;
-  background: var(--surface-soft);
-}
-#lunchScheduleContainer .lunch-row:not(.is-libur) .lunch-thumb img,
-#lunchScheduleContainer .lunch-row:not(.is-libur) .lunch-thumb svg {
-  display: block; width: 100% !important; height: 100% !important; object-fit: cover !important;
-}
-#lunchScheduleContainer .lunch-row:not(.is-libur) .lunch-info {
-  grid-area: info !important; min-width: 0; display: flex !important; flex-direction: column; gap: 4px;
-}
-#lunchScheduleContainer .lunch-row:not(.is-libur) .lunch-day-mobile {
-  display: flex !important; align-items: center; flex-wrap: wrap; gap: 6px;
-}
-#lunchScheduleContainer .lunch-row:not(.is-libur) .lunch-menu-title {
-  font-size: .98rem !important; font-weight: 800; line-height: 1.35; overflow-wrap: anywhere;
-}
-#lunchScheduleContainer .lunch-row:not(.is-libur) .lunch-menu-desc {
-  color: var(--ink-muted) !important; font-size: .8rem !important; line-height: 1.4;
-}
-#lunchScheduleContainer .lunch-row:not(.is-libur) .lunch-price {
-  grid-area: footer !important; justify-self: start; margin: 0 !important;
-  font-size: .98rem; font-weight: 850; color: var(--green);
-}
-#lunchScheduleContainer .lunch-row:not(.is-libur) .lunch-actions {
-  grid-area: footer !important; justify-self: end; margin: 0 !important;
-}
-#lunchScheduleContainer .lunch-row.is-libur {
-  grid-column: 1 / -1;
-  display: flex !important; align-items: center; gap: 14px;
-  padding: 14px 16px !important; border-radius: 16px !important;
-  border: 1px dashed var(--border-strong) !important;
-  background: var(--surface-soft) !important;
-}
-.weekly-callout, .pudding-highlight-card {
-  border-radius: 17px !important;
-  margin: 14px 0 18px !important;
-}
-.weekly-bundle-card {
-  margin-top: 18px !important;
-  border-radius: 20px !important;
-  padding: 20px !important;
-}
-
-/* Informasi depot, testimoni, footer */
-.info-card {
-  margin: 38px 0 28px !important;
-  padding: clamp(16px, 3vw, 24px) !important;
-  border: 1px solid var(--border) !important;
-  border-radius: 20px !important;
-  background: var(--surface) !important;
-  box-shadow: var(--shadow-sm);
-}
-.info-card h3 { line-height: 1.3; }
-footer { margin-top: 36px !important; }
-.footer-inner { gap: 14px; line-height: 1.6; }
+/* ===== Keranjang bawah: satu bar ringkas, tidak menutupi checkout ===== */
 .floating-cart {
-  z-index: 120 !important;
-  border: 1px solid var(--border) !important;
-  box-shadow: 0 -8px 28px rgba(31,26,23,.12) !important;
-  padding-bottom: max(12px, env(safe-area-inset-bottom)) !important;
+  width:min(520px,calc(100% - 28px));
+  min-height:72px;
+  padding:11px 13px 11px 17px;
+  border-radius:22px;
+  gap:10px;
 }
-.btn { min-height: 42px; font-weight: 750 !important; border-radius: 12px !important; }
-.btn-primary { box-shadow: 0 4px 12px rgba(49,81,52,.12); }
-.empty-state { border-radius: 18px !important; padding: 26px !important; }
+.fc-meta {flex:1 1 auto; min-width:0}
+.fc-meta span {font-size:.78rem;opacity:.9}
+.fc-meta strong {font-size:1.02rem;letter-spacing:-.01em}
+.fc-actions {gap:8px}
+.fc-actions .btn {min-height:42px;white-space:nowrap;border-radius:14px}
+.fc-detail-btn {padding-inline:14px}
+#fcWaBtn {padding-inline:15px}
+@media (max-width:600px) {
+  .floating-cart {left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));width:auto;max-width:none;border-radius:19px;padding:10px 11px 10px 14px;min-height:68px}
+  .fc-meta span {font-size:.72rem}
+  .fc-meta strong {font-size:.94rem}
+  .fc-actions {gap:6px}
+  .fc-actions .btn {min-height:40px;padding:8px 11px;font-size:.82rem}
+}
+/* Jangan tampilkan floating cart ketika drawer/modal lain aktif.
+   Ini mencegah bar menimpa tombol checkout di dalam drawer. */
+body:has(#cartOverlay.open) #floatingCart,
+body:has(#orderReceivedOverlay.open) #floatingCart,
+body:has(.overlay.open:not(#welcomeOverlay)) #floatingCart {display:none !important}
 
-/* Welcome dialog lebih ringkas dan berorientasi pilihan */
-#welcomeOverlay .welcome-card {
-  width: min(100%, 460px) !important;
-  border: 1px solid rgba(255,255,255,.5);
-  box-shadow: 0 24px 70px rgba(0,0,0,.28) !important;
+/* ===== Konfirmasi pesanan: lebih hangat, tetap jelas statusnya ===== */
+#orderReceivedOverlay .modal {
+  width:min(460px,calc(100vw - 28px));
+  max-height:min(88dvh,780px);
+  overflow-y:auto;
+  border-radius:26px;
+  box-shadow:0 24px 80px rgba(18,35,25,.28);
 }
-#welcomeOverlay .welcome-desc { line-height: 1.6; }
-#welcomeOverlay .welcome-shortcut {
-  border: 1px solid var(--border) !important;
-  border-radius: 14px !important;
-  background: var(--surface) !important;
-  color: var(--ink) !important;
-  text-align: center;
+#orderReceivedOverlay .modal-body {padding:8px 22px 18px}
+#orderReceivedOverlay .order-received-icon {
+  width:76px;height:76px;font-size:2.25rem;
+  box-shadow:0 0 0 8px rgba(185,212,186,.16);
+  animation:orderPop .48s cubic-bezier(.2,.8,.2,1) both;
 }
-#welcomeOverlay .welcome-shortcut:focus-visible { outline: 3px solid var(--gold); }
-#welcomeOverlay .welcome-cta { min-height: 48px; border-radius: 13px !important; }
+#orderReceivedOverlay .order-received-title {
+  font-size:clamp(1.35rem,5vw,1.75rem);
+  line-height:1.2;margin:15px 0 9px;
+}
+#orderReceivedOverlay .order-received-text {font-size:.98rem;line-height:1.6}
+#orderReceivedOverlay .order-received-meta {
+  max-width:100%;overflow-wrap:anywhere;padding:9px 15px;
+  font-size:.88rem;background:var(--green-soft);
+}
+#orderReceivedOverlay .order-steps {
+  text-align:left;margin:18px 0 14px;padding:16px 16px 16px 38px;
+  border-radius:18px;background:var(--surface-soft);border:1px solid var(--border);
+}
+#orderReceivedOverlay .order-steps li {margin:0 0 12px;line-height:1.5}
+#orderReceivedOverlay .order-steps li:last-child {margin-bottom:0}
+#orderReceivedOverlay .order-received-note {
+  padding:0 4px;font-size:.84rem;line-height:1.55;
+}
+#orderReceivedOverlay .order-received-foot {
+  padding:16px 20px 20px;gap:10px;background:var(--surface-soft);
+  border-top:1px solid var(--border);
+}
+#orderReceivedOverlay .order-received-primary,
+#orderReceivedOverlay .order-received-resend {
+  min-height:49px;border-radius:15px;display:flex;align-items:center;justify-content:center;
+}
+#orderReceivedOverlay .order-received-resend {background:var(--surface);border:1px solid var(--border-strong)}
+@keyframes orderPop {0%{transform:scale(.72);opacity:.2}75%{transform:scale(1.08)}100%{transform:scale(1);opacity:1}}
+@media(max-width:480px) {
+  #orderReceivedOverlay .modal {width:calc(100vw - 22px);max-height:calc(100dvh - 28px);border-radius:22px}
+  #orderReceivedOverlay .modal-body {padding:6px 16px 14px}
+  #orderReceivedOverlay .order-steps {padding:14px 12px 14px 34px;margin:14px 0 12px}
+  #orderReceivedOverlay .order-received-foot {padding:13px 15px 16px}
+}
 
-/* Responsif: tablet */
-@media (max-width: 900px) {
-  .menu-grid, #cateringGrid { grid-template-columns: repeat(2, minmax(0,1fr)) !important; }
-  #lunchScheduleContainer .lunch-list { grid-template-columns: 1fr !important; }
-  .hero-info-panel { grid-template-columns: repeat(2, minmax(0,1fr)); }
+/* Tombol musik: audio hanya mulai setelah pelanggan menekan tombol (aturan browser). */
+#themeMusicBtn {
+  width:42px;height:42px;min-width:42px;padding:0;
+  display:inline-flex;align-items:center;justify-content:center;
+  border:1px solid var(--border-strong);border-radius:50%;
+  background:var(--surface);color:var(--green);font-size:1.05rem;
+  box-shadow:var(--shadow-sm);cursor:pointer;
 }
-/* Responsif: ponsel */
-@media (max-width: 600px) {
-  .container { width: min(100% - 28px, var(--page-width)) !important; }
-  .topbar-inner { min-height: 68px; }
-  .brand-mini-name { font-size: .98rem; }
-  .brand-mini-logo { width: 42px; height: 42px; }
-  .hero-wrap { margin: 14px auto 18px !important; }
-  .hero-card { padding: 20px !important; border-radius: 21px !important; }
-  .hero-head { align-items: flex-start; gap: 12px; }
-  .hero-logo { width: 58px; height: 58px; }
-  .hero-title { font-size: clamp(1.75rem, 8vw, 2.35rem) !important; }
-  .hero-desc { margin-top: 10px !important; }
-  .hero-cta { display: grid; grid-template-columns: 1fr 1fr; }
-  .hero-cta #heroWaBtn { grid-column: 1 / -1; }
-  .hero-cta .btn { justify-content: center; }
-  .hero-info-panel { grid-template-columns: 1fr !important; padding: 14px !important; }
-  .highlights { grid-template-columns: repeat(2, minmax(0,1fr)) !important; }
-  .controls { margin: 18px 0 24px !important; padding: 14px !important; border-radius: 18px !important; }
-  .mode-tabs-head { display: block; }
-  .mode-tabs-note { display: block; margin-top: 2px; }
-  .mode-tabs { gap: 7px !important; }
-  .mode-tab { min-height: 104px; padding: 10px 8px !important; border-radius: 13px !important; }
-  .mode-tab-title { font-size: .82rem; line-height: 1.25; }
-  .mode-tab-scope { font-size: .76rem; }
-  .mode-tab-sub { font-size: .67rem; }
-  .mode-tab-ico { font-size: 1.2rem; }
-  .section-head { align-items: flex-start !important; flex-direction: column; margin: 22px 0 13px !important; }
-  .section-hint-pill { align-self: flex-start; }
-  .menu-grid, #cateringGrid { grid-template-columns: repeat(2, minmax(0,1fr)) !important; gap: 10px !important; }
-  .menu-card { border-radius: 14px !important; }
-  .menu-body { padding: 10px !important; gap: 6px !important; }
-  .menu-name { font-size: .88rem !important; }
-  .menu-desc { font-size: .74rem !important; min-height: 2.6em; }
-  .menu-foot { align-items: flex-start !important; flex-direction: column; gap: 7px !important; }
-  .menu-price { font-size: .94rem !important; }
-  .menu-foot .btn, .menu-foot .stepper { width: 100%; justify-content: center; }
-  .catering-body { padding: 11px !important; }
-  .catering-day-title { font-size: .9rem !important; }
-  .catering-list { font-size: .78rem; padding-left: 16px; }
-  .portion-global-bar { align-items: stretch !important; flex-direction: column; }
-  .portion-toggle-group { display: grid !important; grid-template-columns: 1fr 1fr; }
-  .portion-btn { min-width: 0; padding: 8px 5px !important; font-size: .78rem; }
-  #lunchScheduleContainer .lunch-list { grid-template-columns: 1fr !important; gap: 10px !important; }
-  #lunchScheduleContainer .lunch-row:not(.is-libur) {
-    grid-template-columns: 72px minmax(0,1fr) !important;
-    gap: 7px 10px !important; padding: 11px !important;
-  }
-  #lunchScheduleContainer .lunch-row:not(.is-libur) .lunch-thumb {
-    width: 72px !important; height: 72px !important;
-  }
-  #lunchScheduleContainer .lunch-row:not(.is-libur) .lunch-menu-title { font-size: .9rem !important; }
-  #lunchScheduleContainer .lunch-row:not(.is-libur) .lunch-menu-desc { font-size: .74rem !important; }
-  #lunchScheduleContainer .lunch-row:not(.is-libur) .lunch-actions .btn { min-height: 36px; padding: 7px 12px; }
-  .info-card { grid-template-columns: 1fr !important; gap: 20px !important; }
-  .footer-inner { align-items: flex-start !important; flex-direction: column; }
-}
-@media (max-width: 360px) {
-  .mode-tabs { grid-template-columns: 1fr !important; }
-  .mode-tab { min-height: 70px; display: grid !important; grid-template-columns: 32px 1fr; align-content: center; }
-  .mode-tab-ico { grid-row: 1 / span 2; }
-  .mode-tab-sub { grid-column: 2; }
-  .menu-grid, #cateringGrid { grid-template-columns: 1fr !important; }
-}
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
-}
+#themeMusicBtn[aria-pressed="true"] {background:var(--green-soft);border-color:var(--green)}
+#themeMusicBtn .music-state {font-size:.62rem;position:absolute;transform:translate(11px,11px)}
+.theme-music-hint {font-size:.72rem;color:var(--ink-muted)}
+
+
+/* Galeri foto katering: responsif, swipe, dan tombol navigasi yang mudah disentuh. */
+.catering-photo-gallery{position:relative;aspect-ratio:16/10;width:100%;margin:0 0 14px;border:1px solid var(--border);border-radius:16px;overflow:hidden;background:var(--surface-soft);touch-action:pan-y;user-select:none}
+.catering-gallery-track,.catering-gallery-track img{width:100%;height:100%}
+.catering-gallery-track img{display:block;object-fit:cover}
+.catering-gallery-track img[hidden]{display:none}
+.catering-gallery-arrow{position:absolute;top:50%;transform:translateY(-50%);width:42px;height:42px;border:1px solid rgba(255,255,255,.72);border-radius:50%;background:rgba(24,42,31,.78);color:#fff;font-size:30px;line-height:1;display:grid;place-items:center;box-shadow:0 2px 12px rgba(0,0,0,.18)}
+.catering-gallery-arrow.prev{left:12px}.catering-gallery-arrow.next{right:12px}
+.catering-gallery-count{position:absolute;right:12px;top:12px;padding:5px 10px;border-radius:999px;background:rgba(24,42,31,.78);color:#fff;font-size:12px;font-weight:700}
+.catering-gallery-dots{position:absolute;left:0;right:0;bottom:12px;display:flex;justify-content:center;gap:7px}
+.catering-gallery-dots button{width:8px;height:8px;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.65)}
+.catering-gallery-dots button.active{width:22px;border-radius:999px;background:#fff}
+.catering-gallery-hint{margin:10px 0 0;color:var(--ink-muted);font-size:.78rem;text-align:center}
+@media(max-width:480px){.catering-gallery-arrow{width:38px;height:38px}.catering-gallery-count{font-size:11px}}
 
 </style>
 </head>
@@ -4965,6 +4394,9 @@ footer { margin-top: 36px !important; }
         <button id="installBtn" class="btn btn-soft btn-sm hidden" type="button" title="Simpan pintasan ke layar utama">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0-4-4m4 4 4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
           <span class="hide-mobile">Pasang</span>
+        </button>
+        <button id="themeMusicBtn" type="button" aria-label="Putar musik latar" aria-pressed="false" title="Putar instrumental orisinal">
+          <span aria-hidden="true">♫</span><span class="music-state" aria-hidden="true">♪</span>
         </button>
         <button id="openCartBtn" class="btn btn-primary btn-sm" type="button" aria-label="Buka keranjang pesanan">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.7 13.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L23 6H6"/></svg>
@@ -5372,27 +4804,29 @@ footer { margin-top: 36px !important; }
       </div>
       <div class="modal-body" style="padding-top: 4px;">
         <div class="order-received-icon">✓</div>
-        <h2 id="orderReceivedTitle" class="order-received-title">Pesananmu Sudah Diterima!</h2>
+        <div aria-hidden="true" style="font-size:1.35rem;letter-spacing:.2em;margin:2px 0 5px;">✨ 🍃 ✨</div>
+        <h2 id="orderReceivedTitle" class="order-received-title">Yeay! Pesananmu Kami Terima 💚</h2>
         <p class="order-received-text">
-          Terima kasih sudah memesan di <strong>Depot Bu Laura</strong>.
+          Terima kasih sudah memilih masakan rumahan <strong>Depot Bu Laura</strong>.
+          Kepercayaanmu berarti banget untuk kami. Semoga setiap suapan membawa bahagia!
         </p>
 
         <div id="orderReceivedMeta" class="order-received-meta" style="display: none;"></div>
 
         <ol class="order-steps">
-          <li><span><strong>Tunggu chat dari admin</strong> — Kami segera konfirmasi pesanan &amp; total bayar lewat WhatsApp.</span></li>
-          <li><span><strong>Pesanan dibuat</strong> — Makanan langsung disiapkan setelah terkonfirmasi.</span></li>
-          <li><span><strong>Siap diantar / diambil</strong> — Info lengkap kami kirim lewat WA.</span></li>
+          <li><span><strong>Admin segera menyapamu</strong> — Kami cek pesanan dan konfirmasi total pembayaran melalui WhatsApp.</span></li>
+          <li><span><strong>Dapur mulai beraksi</strong> — Pesanan disiapkan setelah detailnya dikonfirmasi.</span></li>
+          <li><span><strong>Siap dinikmati!</strong> — Makanan diantar atau bisa diambil sesuai pilihanmu.</span></li>
         </ol>
 
         <p class="order-received-note">
-          Jika tadi belum sempat tekan <strong>Kirim</strong> di WhatsApp, pakai tombol di bawah ya.
+          Belum berpindah ke WhatsApp atau pesannya belum terkirim? Tenang, kamu bisa mengirim ulang lewat tombol di bawah.
         </p>
       </div>
       <div class="modal-foot order-received-foot">
-        <button type="button" class="btn order-received-primary" data-close="orderReceivedOverlay">Oke, Kembali ke Menu</button>
+        <button type="button" class="btn order-received-primary" data-close="orderReceivedOverlay">Sip, Kembali Pilih Menu 🍃</button>
         <a id="orderReceivedResendBtn" class="btn btn-outline order-received-resend" href="#" target="_blank" rel="noopener noreferrer" style="display: none;">
-          Belum Terkirim? Kirim Ulang ke WA
+          Kirim Ulang Pesanan ke WhatsApp
         </a>
       </div>
     </div>
@@ -5510,10 +4944,10 @@ footer { margin-top: 36px !important; }
     "highlights": [
       {
         "id": "hl-1",
-        "title": "Nasi Kuning",
-        "subtitle": "Gurih & komplit",
-        "emoji": "🍚",
-        "filterCategory": "Nasi Kuning"
+        "title": "Katering Rumahan",
+        "subtitle": "Lauk harian 2–4 orang",
+        "emoji": "🍲",
+        "filterCategory": "__KATERING__"
       },
       {
         "id": "hl-2",
@@ -6713,6 +6147,9 @@ selectedScheduleAdminWa: '',
               emoji: strOr(h.emoji, '⭐', 8).trim() || '⭐',
               filterCategory: strOr(h.filterCategory, 'Semua', 50).trim() || 'Semua'
             }))
+            .map((h) => (h.title.toLowerCase() === 'nasi kuning' || h.filterCategory === 'Nasi Kuning')
+              ? { ...h, title: 'Katering Rumahan', subtitle: 'Lauk harian 2–4 orang', emoji: '🍲', filterCategory: '__KATERING__' }
+              : h)
             .filter((h) => h.title)
         : d.store.highlights;
       const testimonials = Array.isArray(s.testimonials)
@@ -7485,10 +6922,26 @@ renderLunchView();
       document.getElementById('detailTitle').textContent = m.name;
       const isSold = m.status === 'soldout';
       const statusLabel = isSold ? 'Habis' : (m.status === 'preorder' ? 'Pre-Order' : 'Tersedia');
-      document.getElementById('detailBody').innerHTML = `
-        <div style="border-radius:16px;overflow:hidden;border:1px solid var(--border);margin-bottom:14px;background:var(--surface-soft);aspect-ratio:16/10;">
-          ${renderMenuMedia(m)}
+      const galleryImages = Array.isArray(m.imageUrls) ? m.imageUrls.filter((url) => safeUrl(url, true)) : [];
+      if (!galleryImages.length && safeUrl(m.imageUrl, true)) galleryImages.push(safeUrl(m.imageUrl, true));
+      const hasGallery = String(menuId).startsWith('katering-') && galleryImages.length > 1;
+      const galleryHtml = hasGallery ? `
+        <div class="catering-photo-gallery" id="cateringPhotoGallery" aria-label="Galeri foto menu katering">
+          <div class="catering-gallery-track" id="cateringGalleryTrack">
+            ${galleryImages.map((url, i) => `<img src="${escapeHtml(url)}" alt="${escapeHtml(m.name)} — foto ${i+1}" loading="${i === 0 ? 'eager' : 'lazy'}" ${i === 0 ? '' : 'hidden'} />`).join('')}
+          </div>
+          <button type="button" class="catering-gallery-arrow prev" id="cateringGalleryPrev" aria-label="Foto sebelumnya">‹</button>
+          <button type="button" class="catering-gallery-arrow next" id="cateringGalleryNext" aria-label="Foto berikutnya">›</button>
+          <div class="catering-gallery-count" id="cateringGalleryCount">1 / ${galleryImages.length}</div>
+          <div class="catering-gallery-dots" id="cateringGalleryDots">${galleryImages.map((_,i)=>`<button type="button" class="${i===0?'active':''}" data-gallery-index="${i}" aria-label="Lihat foto ${i+1}"></button>`).join('')}</div>
         </div>
+      ` : `
+        <div style="border-radius:16px;overflow:hidden;border:1px solid var(--border);margin-bottom:14px;background:var(--surface-soft);aspect-ratio:16/10;">
+          ${galleryImages.length ? `<img src="${escapeHtml(galleryImages[0])}" alt="${escapeHtml(m.name)}" style="width:100%;height:100%;object-fit:cover;" />` : renderMenuMedia(m)}
+        </div>
+      `;
+      document.getElementById('detailBody').innerHTML = `
+        ${galleryHtml}
         <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
           <span class="status-dot ${isSold ? 'status-closed' : 'status-open'}">${statusLabel}</span>
           <span style="font-size:0.8rem;font-weight:600;color:var(--ink-muted);">${escapeHtml(m.category)}</span>
@@ -7496,6 +6949,7 @@ renderLunchView();
         </div>
         <div style="font-size:1.35rem;font-weight:800;color:var(--red-dark);margin-bottom:8px;">${escapeHtml(formatRupiah(m.price))}</div>
         <p style="margin:0;color:var(--ink-muted);font-size:0.93rem;">${escapeHtml(m.description || 'Tidak ada deskripsi tambahan.')}</p>
+        ${hasGallery ? `<p class="catering-gallery-hint">Geser foto ke kiri atau kanan untuk melihat semua pilihan lauk.</p>` : ''}
       `;
       document.getElementById('detailFoot').innerHTML = isSold
         ? `<button class="btn btn-outline" type="button" data-close="detailOverlay">Tutup</button>`
@@ -7505,6 +6959,28 @@ renderLunchView();
         `;
       const addBtn = document.getElementById('detailAddBtn');
       if (addBtn) addBtn.onclick = () => { changeCartQty(m.id, 1); closeModal('detailOverlay'); };
+
+      if (hasGallery) {
+        const gallery = document.getElementById('cateringPhotoGallery');
+        const imgs = [...gallery.querySelectorAll('.catering-gallery-track img')];
+        const dots = [...gallery.querySelectorAll('[data-gallery-index]')];
+        let current = 0;
+        const show = (index) => {
+          current = (index + imgs.length) % imgs.length;
+          imgs.forEach((img, i) => { img.hidden = i !== current; });
+          dots.forEach((dot, i) => dot.classList.toggle('active', i === current));
+          document.getElementById('cateringGalleryCount').textContent = `${current + 1} / ${imgs.length}`;
+        };
+        document.getElementById('cateringGalleryPrev').onclick = () => show(current - 1);
+        document.getElementById('cateringGalleryNext').onclick = () => show(current + 1);
+        dots.forEach((dot) => { dot.onclick = () => show(Number(dot.dataset.galleryIndex) || 0); });
+        let touchX = 0;
+        gallery.addEventListener('touchstart', (ev) => { touchX = ev.changedTouches[0].clientX; }, { passive: true });
+        gallery.addEventListener('touchend', (ev) => {
+          const delta = ev.changedTouches[0].clientX - touchX;
+          if (Math.abs(delta) > 35) show(current + (delta < 0 ? 1 : -1));
+        }, { passive: true });
+      }
       openModal('detailOverlay');
     }
 
@@ -9821,7 +9297,7 @@ service cloud.firestore {
     };
 
     /* =====================================================================
-     * SISTEM 9 TEMA MUSIMAN & TAMPILAN (KHUSUS PEMILIK / ADMIN)
+     * SISTEM TEMA MUSIMAN & TAMPILAN (KHUSUS PEMILIK / ADMIN)
      * ===================================================================== */
     const THEME_LIST = [
       {
@@ -9895,6 +9371,24 @@ service cloud.firestore {
         swatches: ['#8C3F28', '#C87B28', '#FAF3EC'],
         bannerDefault: '',
         desc: 'Cokelat tanah liat hangat & kekinian.'
+      },
+      {
+        id: 'idul_fitri',
+        name: 'Idul Fitri',
+        emoji: '🌙',
+        metaColor: '#17634A',
+        swatches: ['#17634A', '#D9B45B', '#F7F4E8'],
+        bannerDefault: '🌙 Selamat Hari Raya Idul Fitri. Mohon maaf lahir dan batin. Terima kasih telah menjadi bagian dari keluarga Depot Bu Laura.',
+        desc: 'Hijau zamrud, ivory, dan emas lembut dengan nuansa ketupat.'
+      },
+      {
+        id: 'idul_adha',
+        name: 'Idul Adha',
+        emoji: '🐑',
+        metaColor: '#76502D',
+        swatches: ['#76502D', '#B58A4B', '#F8F2E8'],
+        bannerDefault: '🤎 Selamat Hari Raya Idul Adha. Semoga kehangatan berbagi membawa berkah untuk kita semua.',
+        desc: 'Warna tanah, sage, dan emas hangat yang tenang.'
       },
       {
         id: 'dark',
@@ -10358,6 +9852,37 @@ service cloud.firestore {
             <circle cx="364" cy="60" r="1.8"/><circle cx="526" cy="70" r="1.8"/><circle cx="242" cy="268" r="2"/>
             <circle cx="754" cy="176" r="2"/><circle cx="64" cy="144" r="1.6"/>
           </g>
+        </svg>`,
+        idul_fitri: `<svg viewBox="0 0 800 320" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+          <g fill="none" stroke="#F7E6B0" stroke-width="2" opacity=".72">
+            <path d="M650 38 L650 110 M614 74 L686 74 M624 48 L676 100 M676 48 L624 100"/>
+            <path d="M120 180 L120 238 M91 209 L149 209 M99 188 L141 230 M141 188 L99 230"/>
+            <path d="M400 22 L400 66 M378 44 L422 44"/>
+          </g>
+          <g fill="#F7E6B0" opacity=".7">
+            <path d="M250 56 L278 84 L250 112 L222 84 Z"/><path d="M250 66 L268 84 L250 102 L232 84 Z" fill="#17634A"/>
+            <path d="M550 176 L578 204 L550 232 L522 204 Z"/><path d="M550 186 L568 204 L550 222 L532 204 Z" fill="#17634A"/>
+            <circle cx="715" cy="145" r="3"/><circle cx="180" cy="70" r="3"/><circle cx="460" cy="260" r="3"/>
+          </g>
+          <g fill="none" stroke="#F7E6B0" stroke-width="2" opacity=".65">
+            <path d="M340 180 C300 145 305 95 345 70 C320 120 342 150 370 158 C350 160 344 170 340 180Z"/>
+            <path d="M340 180 C380 145 375 95 335 70 C360 120 338 150 310 158 C330 160 336 170 340 180Z"/>
+          </g>
+        </svg>`,
+        idul_adha: `<svg viewBox="0 0 800 320" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+          <g fill="none" stroke="#E9D2A8" stroke-width="2" opacity=".72">
+            <path d="M650 42 L650 116 M612 79 L688 79 M623 52 L677 106 M677 52 L623 106"/>
+            <path d="M150 176 L150 242 M117 209 L183 209 M127 186 L173 232 M173 186 L127 232"/>
+            <path d="M420 28 L420 70 M399 49 L441 49"/>
+          </g>
+          <g fill="#E9D2A8" opacity=".65">
+            <circle cx="250" cy="80" r="4"/><circle cx="540" cy="245" r="4"/><circle cx="730" cy="190" r="3"/>
+            <path d="M330 188 L360 218 L330 248 L300 218 Z"/><path d="M330 198 L350 218 L330 238 L310 218 Z" fill="#76502D"/>
+          </g>
+          <g fill="none" stroke="#E9D2A8" stroke-width="2" opacity=".6">
+            <path d="M90 42 C110 22 130 22 150 42 C130 62 110 62 90 42Z"/>
+            <path d="M92 42 L148 42 M120 22 L120 62"/>
+          </g>
         </svg>`
       };
       return ornaments[themeId] || ornaments.default;
@@ -10795,7 +10320,9 @@ function sanitizeWeeklySchedules(raw) {
           status: f.status === 'libur' ? 'libur' : 'open',
           items: items.length ? items : (f.status === 'libur' ? [] : fb.items),
           svgType: sanitizeSvgType(f.svgType || fb.svgType),
-          imageUrl: safeUrl(f.imageUrl, true)
+          imageUrl: safeUrl(f.imageUrl || (Array.isArray(f.imageUrls) ? f.imageUrls[0] : ''), true),
+          imageUrls: (Array.isArray(f.imageUrls) ? f.imageUrls : (f.imageUrl ? [f.imageUrl] : []))
+            .slice(0, 8).map((url) => safeUrl(url, true)).filter(Boolean)
         };
       })
     },
@@ -10869,7 +10396,8 @@ function resolveCatalogItemById(itemId) {
       badge: dayObj.label,
       status: dayObj.status === 'libur' ? 'soldout' : 'preorder',
       svgType: dayObj.svgType,
-      imageUrl: dayObj.imageUrl,
+      imageUrl: (dayObj.imageUrls && dayObj.imageUrls[0]) || dayObj.imageUrl,
+      imageUrls: (dayObj.imageUrls && dayObj.imageUrls.length) ? dayObj.imageUrls : (dayObj.imageUrl ? [dayObj.imageUrl] : []),
       description: dishes
     };
   }
@@ -11188,9 +10716,11 @@ renderAdminPanel = function () {
         <div class="upload-row" style="align-items:center;">
           <div class="admin-slot-preview">${renderMenuMedia({ name: d.label, imageUrl: d.imageUrl, svgType: d.svgType })}</div>
           <div style="flex:1;min-width:180px;display:grid;gap:6px;">
-            <input type="text" class="wc-img" value="${escapeHtml(d.imageUrl || '')}" placeholder="URL foto https://... (opsional)" style="padding:6px 10px;border:1px solid var(--border-strong);border-radius:9px;font-size:0.8rem;" />
+            <input type="text" class="wc-img" value="${escapeHtml(d.imageUrl || '')}" placeholder="URL foto utama https://... (opsional)" style="padding:6px 10px;border:1px solid var(--border-strong);border-radius:9px;font-size:0.8rem;" />
+            <textarea class="wc-imgs" rows="2" placeholder="URL foto tambahan (satu URL per baris, maks. 8 foto)">${escapeHtml((d.imageUrls || []).filter((url) => url !== d.imageUrl).join('\n'))}</textarea>
             <div style="display:flex;flex-wrap:wrap;gap:6px;">
-              <label class="btn btn-soft btn-sm" style="cursor:pointer;padding:4px 10px;font-size:0.75rem;">📷 Upload<input type="file" class="wc-file hidden" accept="image/jpeg,image/png,image/webp,image/gif" /></label>
+              <label class="btn btn-soft btn-sm" style="cursor:pointer;padding:4px 10px;font-size:0.75rem;">📷 Upload 1 foto<input type="file" class="wc-file hidden" accept="image/jpeg,image/png,image/webp,image/gif" /></label>
+              <label class="btn btn-soft btn-sm" style="cursor:pointer;padding:4px 10px;font-size:0.75rem;">＋ Beberapa foto<input type="file" class="wc-files hidden" accept="image/jpeg,image/png,image/webp,image/gif" multiple /></label>
               <select class="wc-svg" style="padding:4px 8px;border:1px solid var(--border-strong);border-radius:8px;font-size:0.75rem;">${weeklySvgOptions(d.svgType)}</select>
               <button type="button" class="btn btn-outline btn-xs wc-clear">SVG</button>
             </div>
@@ -11284,6 +10814,34 @@ renderAdminPanel = function () {
   bindMedia('[data-wcat-day]', '.wc-img', '.wc-svg', '.wc-file', '.wc-clear');
   bindMedia('[data-wlunch-day]', '.wl-img', '.wl-svg', '.wl-file', '.wl-clear');
 
+  // Foto katering dapat terdiri dari beberapa gambar; urutan URL mengikuti urutan slide.
+  body.querySelectorAll('[data-wcat-day]').forEach((slot) => {
+    const mainInput = slot.querySelector('.wc-img');
+    const extraInput = slot.querySelector('.wc-imgs');
+    const filesInput = slot.querySelector('.wc-files');
+    const preview = slot.querySelector('.admin-slot-preview');
+    const refreshCateringPreview = () => {
+      const firstExtra = (extraInput.value.split('\n').map((x) => x.trim()).filter(Boolean)[0]) || '';
+      preview.innerHTML = renderMenuMedia({ name: 'Preview', imageUrl: mainInput.value.trim() || firstExtra, svgType: slot.querySelector('.wc-svg').value });
+    };
+    mainInput.addEventListener('input', refreshCateringPreview);
+    extraInput.addEventListener('input', refreshCateringPreview);
+    filesInput.addEventListener('change', async () => {
+      const files = [...(filesInput.files || [])];
+      if (!files.length) return;
+      try {
+        const urls = (extraInput.value.split('\n').map((x) => x.trim()).filter(Boolean));
+        if (mainInput.value.trim()) urls.unshift(mainInput.value.trim());
+        for (const file of files.slice(0, 8 - urls.length)) urls.push(await compressImageFile(file, 640, 0.76));
+        mainInput.value = urls.shift() || '';
+        extraInput.value = urls.join('\n');
+        refreshCateringPreview();
+        showToast(`${files.length} foto diproses. Maksimal 8 foto per hari.`);
+      } catch (err) { showToast(err.message || 'Gagal memproses foto.'); }
+      filesInput.value = '';
+    });
+  });
+
     foot.innerHTML = `<button class="btn btn-outline btn-sm" type="button" id="adminLogoutBtn">Keluar</button><button class="btn btn-primary" type="button" id="saveWeeklyBtn">Simpan Jadwal Mingguan</button>`;
   const wkLogout = document.getElementById('adminLogoutBtn');
   if (wkLogout) {
@@ -11319,7 +10877,8 @@ renderAdminPanel = function () {
           status,
           items,
           svgType: sanitizeSvgType(slot.querySelector('.wc-svg').value),
-          imageUrl: slot.querySelector('.wc-img').value.trim()
+          imageUrl: slot.querySelector('.wc-img').value.trim(),
+          imageUrls: [slot.querySelector('.wc-img').value.trim(), ...slot.querySelector('.wc-imgs').value.split('\n').map((url) => url.trim()).filter(Boolean)].filter((url, idx, arr) => url && arr.indexOf(url) === idx).slice(0, 8)
         };
       });
 
@@ -11338,7 +10897,8 @@ renderAdminPanel = function () {
         };
       });
 
-      const badImg = [...catDays, ...lunchDays].find((d) => d.imageUrl && !safeUrl(d.imageUrl, true));
+      const badImg = catDays.find((d) => d.imageUrls.some((url) => !safeUrl(url, true))) ||
+        lunchDays.find((d) => d.imageUrl && !safeUrl(d.imageUrl, true));
       if (badImg) {
         showToast(`URL foto pada hari ${badImg.label} tidak valid. Gunakan foto upload atau https://`);
         return;
@@ -11399,7 +10959,7 @@ renderAdminPanel = function () {
              // Pop-up Sambutan Awal
     // Tautan WA Puding + Pop-up Sambutan (1 sumber, ID benar)
 (function initWelcomeAndPudding() {
-  const WELCOME_KEY = 'dbl_welcome_seen_v1';
+  // Sambutan ditampilkan setiap kali halaman dimuat, termasuk setelah refresh.
 
     function bindPuddingWaLink() {
     const btn = document.getElementById('askPuddingWaBtn');
@@ -11433,8 +10993,6 @@ renderAdminPanel = function () {
     function closeWelcome(targetMode) {
       if (isClosing || !overlay.classList.contains('open')) return;
       isClosing = true;
-      try { sessionStorage.setItem(WELCOME_KEY, '1'); } catch (_) {}
-
       overlay.classList.add('closing');
       document.body.classList.remove('welcome-lock');
       window.setTimeout(() => {
@@ -11468,21 +11026,97 @@ renderAdminPanel = function () {
       if (e.key === 'Escape' && overlay.classList.contains('open')) closeWelcome('');
     });
 
-    const forceShow = /[?&]welcome=1(?:&|$)/.test(window.location.search);
-    let alreadySeen = false;
-    try { alreadySeen = sessionStorage.getItem(WELCOME_KEY) === '1'; } catch (_) {}
-
-    if (forceShow || !alreadySeen) {
-      window.setTimeout(() => {
-        if (document.querySelector('.overlay.open')) return;
-        overlay.classList.add('open');
-        overlay.setAttribute('aria-hidden', 'false');
-        document.body.classList.add('welcome-lock');
-      }, 350);
-    }
+    // Buka langsung setiap page load. Tidak ada flag session/local storage,
+    // sehingga refresh atau kunjungan berikutnya selalu menampilkan sambutan.
+    overlay.classList.remove('closing');
+    overlay.classList.add('open');
+    overlay.setAttribute('aria-hidden', 'false');
+    document.body.classList.add('welcome-lock');
   }
   setup();
 })();
   </script>
+
+<script>
+/* Instrumental orisinal Depot Bu Laura — Web Audio API, tanpa file/lagu pihak ketiga.
+   Audio baru berjalan setelah tombol disentuh agar mematuhi kebijakan autoplay browser. */
+(function initDepotThemeMusic(){
+  const btn = document.getElementById('themeMusicBtn');
+  if (!btn || !('AudioContext' in window || 'webkitAudioContext' in window)) {
+    if (btn) { btn.disabled = true; btn.title = 'Audio tidak didukung browser ini'; }
+    return;
+  }
+  const AudioCtor = window.AudioContext || window.webkitAudioContext;
+  let ctx = null, master = null, timer = null, step = 0, playing = false;
+  const patterns = {
+    default:   {notes:[60,64,67,72,67,64,62,64], bass:[48,55,50,55], tempo:620},
+    natal:     {notes:[67,71,74,79,76,74,71,69], bass:[43,50,47,50], tempo:650},
+    tahun_baru:{notes:[62,66,69,74,78,76,74,69], bass:[38,45,42,45], tempo:520},
+    ramadhan:  {notes:[62,63,66,69,74,73,69,66], bass:[38,45,41,45], tempo:720},
+    idul_fitri:{notes:[62,65,69,74,77,74,69,65], bass:[38,45,41,45], tempo:590},
+    idul_adha: {notes:[55,59,62,67,71,67,64,62], bass:[43,50,45,50], tempo:680},
+    imlek:     {notes:[60,64,67,72,74,72,67,64], bass:[48,55,50,55], tempo:570},
+    kemerdekaan:{notes:[60,64,67,72,76,72,67,64],bass:[48,43,45,48],tempo:560},
+    valentine: {notes:[60,64,67,71,72,71,67,64], bass:[36,43,40,43], tempo:760},
+    terracotta:{notes:[57,60,64,69,67,64,60,59], bass:[45,52,48,52], tempo:700},
+    dark:      {notes:[57,60,64,69,72,69,64,60], bass:[33,40,36,40], tempo:760}
+  };
+  function midiHz(n){ return 440 * Math.pow(2,(n-69)/12); }
+  function tone(freq, start, duration, volume, type, filterFreq){
+    const osc=ctx.createOscillator(), gain=ctx.createGain(), filter=ctx.createBiquadFilter();
+    osc.type=type||'sine'; osc.frequency.setValueAtTime(freq,start);
+    filter.type='lowpass'; filter.frequency.setValueAtTime(filterFreq||1800,start);
+    gain.gain.setValueAtTime(.0001,start);
+    gain.gain.exponentialRampToValueAtTime(Math.max(.0002,volume),start+.025);
+    gain.gain.exponentialRampToValueAtTime(.0001,start+duration);
+    osc.connect(filter);filter.connect(gain);gain.connect(master);
+    osc.start(start);osc.stop(start+duration+.04);
+  }
+  function currentPattern(){
+    const id=document.documentElement.getAttribute('data-theme')||'default';
+    return patterns[id]||patterns.default;
+  }
+  function tick(){
+    if(!playing||!ctx)return;
+    const p=currentPattern(), now=ctx.currentTime+.025;
+    const note=p.notes[step%p.notes.length];
+    tone(midiHz(note),now,.42,.105,'triangle',2200);
+    tone(midiHz(note-12),now,.5,.025,'sine',700);
+    if(step%2===0) tone(midiHz(p.bass[(step/2)%p.bass.length]),now,.78,.055,'sine',520);
+    step++;
+  }
+  async function start(){
+    if(!ctx){
+      ctx=new AudioCtor();
+      master=ctx.createGain();master.gain.value=.42;master.connect(ctx.destination);
+    }
+    if(ctx.state==='suspended') await ctx.resume();
+    if(playing)return;
+    playing=true;step=0;
+    tick();timer=window.setInterval(tick,currentPattern().tempo);
+    btn.setAttribute('aria-pressed','true');
+    btn.setAttribute('aria-label','Hentikan musik latar');
+    btn.title='Musik latar aktif — tekan untuk menghentikan';
+  }
+  function stop(){
+    playing=false;
+    if(timer){window.clearInterval(timer);timer=null;}
+    if(master&&ctx) master.gain.setTargetAtTime(.0001,ctx.currentTime,.08);
+    btn.setAttribute('aria-pressed','false');
+    btn.setAttribute('aria-label','Putar musik latar');
+    btn.title='Putar instrumental orisinal';
+    if(master&&ctx) window.setTimeout(()=>{if(!playing&&master)master.gain.setTargetAtTime(.42,ctx.currentTime,.05)},180);
+  }
+  btn.addEventListener('click',()=>{
+    if(playing)stop(); else start().catch(err=>{
+      console.warn('Musik latar tidak dapat diputar:',err);
+      btn.setAttribute('aria-pressed','false');
+    });
+  });
+  document.addEventListener('visibilitychange',()=>{if(document.hidden&&playing)stop();});
+  window.addEventListener('pagehide',stop);
+})();
+</script>
+
 </body>
 </html>
