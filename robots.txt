@@ -1,3 +1,0 @@
-User-agent: *
-Allow: /
-Sitemap: https://jocelynt58.github.io/DEPOT-BU-LAURA/sitemap.xml
