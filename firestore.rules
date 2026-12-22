@@ -1,13 +1,58 @@
 rules_version = '2';
-
 service cloud.firestore {
   match /databases/{database}/documents {
-
     function isOwner() {
       return request.auth != null
         && request.auth.token.email_verified == true
         && request.auth.token.email is string
-        && request.auth.token.email.lower() in ['pratamaariya445@gmail.com'];
+        && request.auth.token.email.lower() in [
+          'pratamaariya445@gmail.com',
+          'depotbulaura@gmail.com'
+        ];
+    }
+
+    function validDelivery(d) {
+      return !('delivery' in d)
+        || (
+          d.orderType == 'Jasa Antar Makanan'
+          && d.delivery is map
+          && d.delivery.keys().hasOnly([
+            'address', 'lat', 'lng', 'distanceKm', 'distanceSource', 'mapUrl'
+          ])
+          && (!('address' in d.delivery)
+            || (d.delivery.address is string && d.delivery.address.size() <= 240))
+          && (!('lat' in d.delivery)
+            || (d.delivery.lat is number && d.delivery.lat >= -90 && d.delivery.lat <= 90))
+          && (!('lng' in d.delivery)
+            || (d.delivery.lng is number && d.delivery.lng >= -180 && d.delivery.lng <= 180))
+          && ((!('lat' in d.delivery) && !('lng' in d.delivery))
+            || ('lat' in d.delivery && 'lng' in d.delivery))
+          && (!('distanceKm' in d.delivery)
+            || (d.delivery.distanceKm is number && d.delivery.distanceKm > 0 && d.delivery.distanceKm <= 200))
+          && (!('distanceSource' in d.delivery)
+            || (d.delivery.distanceSource is string && d.delivery.distanceSource in ['gps', 'link', 'manual']))
+          && (!('mapUrl' in d.delivery)
+            || (d.delivery.mapUrl is string && d.delivery.mapUrl.size() <= 500
+              && d.delivery.mapUrl.matches('^https://((www\\.)?google\\.com/maps|maps\\.google\\.com|maps\\.app\\.goo\\.gl|goo\\.gl/maps)([/?#].*)?$')))
+        );
+    }
+
+    function validOrderData(d) {
+      return d.items is list
+        && d.items.size() >= 1
+        && d.items.size() <= 50
+        && d.subtotal is number
+        && d.subtotal >= 0
+        && d.subtotal <= 100000000
+        && d.total is number
+        && d.total >= 0
+        && d.total <= 100000000
+        && d.total == d.subtotal
+        && d.orderType is string
+        && d.orderType in ['Jasa Antar Makanan', 'Ambil di Depot']
+        && d.note is string
+        && d.note.size() <= 300
+        && validDelivery(d);
     }
 
     function validCatalog() {
@@ -24,33 +69,163 @@ service cloud.firestore {
 
     function validOrderCreate(orderId) {
       let d = request.resource.data;
-      return orderId.matches('^DBL-[0-9]{6}-[A-Z0-9]{4}$')
-        && d.keys().hasOnly(['orderCode', 'items', 'subtotal', 'total', 'orderType', 'note', 'status', 'createdAt'])
-        && d.keys().hasAll(['orderCode', 'items', 'subtotal', 'total', 'orderType', 'note', 'status', 'createdAt'])
+      return orderId.matches('^DBL-[0-9]{6}-[A-Z0-9]{4,6}$')
+        && d.keys().hasOnly([
+          'orderCode', 'editToken', 'items', 'delivery', 'subtotal', 'total',
+          'orderType', 'note', 'status', 'createdAt'
+        ])
+        && d.keys().hasAll([
+          'orderCode', 'items', 'subtotal', 'total', 'orderType', 'note', 'status', 'createdAt'
+        ])
+        && (!('editToken' in d) || (d.editToken is string && d.editToken.size() == 32))
         && d.orderCode is string
         && d.orderCode == orderId
-        && d.items is list
-        && d.items.size() >= 1
-        && d.items.size() <= 50
-        && d.subtotal is number
-        && d.subtotal >= 0
-        && d.subtotal <= 100000000
-        && d.total is number
-        && d.total >= 0
-        && d.total <= 100000000
-        && d.total == d.subtotal
-        && d.orderType is string
-        && d.orderType in ['Jasa Antar Makanan', 'Ambil di Depot']
-        && d.note is string
-        && d.note.size() <= 300
+        && validOrderData(d)
         && d.status == 'pending'
         && d.createdAt == request.time;
     }
 
-    function validOrderUpdate() {
+    function validOwnerOrderUpdate() {
+      let d = request.resource.data;
+      return d.diff(resource.data).affectedKeys().hasOnly([
+          'items', 'delivery', 'subtotal', 'total', 'orderType', 'note',
+          'revisionNumber', 'status', 'updatedAt', 'updatedBy'
+        ])
+        && d.orderCode == resource.data.orderCode
+        && validOrderData(d)
+        && (!('revisionNumber' in d) || (d.revisionNumber is int && d.revisionNumber >= 1 && d.revisionNumber <= 999))
+        && d.status in ['pending', 'selesai', 'batal']
+        && d.updatedAt == request.time
+        && d.updatedBy is string
+        && d.updatedBy.lower() == request.auth.token.email.lower();
+    }
+
+    // Status customer dibuat dalam batch yang sama dengan orders/{orderId}.
+    // getAfter/existsAfter mencegah pembuatan status palsu tanpa dokumen pesanan.
+    function validCustomerStatusCreate(orderId) {
+      let d = request.resource.data;
+      let orderPath = /databases/$(database)/documents/orders/$(orderId);
+      return orderId.matches('^DBL-[0-9]{6}-[A-Z0-9]{4,6}$')
+        && d.keys().hasOnly(['orderCode', 'status', 'createdAt', 'updatedAt'])
+        && d.keys().hasAll(['orderCode', 'status', 'createdAt', 'updatedAt'])
+        && d.orderCode == orderId
+        && d.status == 'pending'
+        && d.createdAt == request.time
+        && d.updatedAt == request.time
+        && existsAfter(orderPath)
+        && getAfter(orderPath).data.orderCode == orderId
+        && getAfter(orderPath).data.status == 'pending';
+    }
+
+    function validOwnerStatusWrite(orderId) {
+      let d = request.resource.data;
+      return orderId.matches('^DBL-[0-9]{6}-[A-Z0-9]{4,6}$')
+        && d.keys().hasOnly(['orderCode', 'status', 'createdAt', 'updatedAt'])
+        && d.keys().hasAll(['orderCode', 'status', 'updatedAt'])
+        && d.orderCode == orderId
+        && d.status in ['pending', 'selesai', 'batal']
+        && d.updatedAt == request.time
+        && (!('createdAt' in d) || d.createdAt is timestamp);
+    }
+
+    // Customer hanya boleh menambahkan revisi jika memiliki token dari pesanan awal
+    // dan pesanan tersebut masih menunggu admin. Dokumen utama tetap privat.
+    function validCustomerRevisionCreate(revisionId) {
+      let d = request.resource.data;
+      let orderPath = /databases/$(database)/documents/orders/$(d.orderCode);
+      let statusPath = /databases/$(database)/documents/order_status/$(d.orderCode);
+      return revisionId.matches('^DBL-[0-9]{6}-[A-Z0-9]{4,6}-R[1-9][0-9]{0,2}$')
+        && d.keys().hasOnly([
+          'orderCode', 'editToken', 'revisionNumber', 'items', 'delivery',
+          'subtotal', 'total', 'orderType', 'note', 'status', 'createdAt'
+        ])
+        && d.keys().hasAll([
+          'orderCode', 'editToken', 'revisionNumber', 'items', 'subtotal',
+          'total', 'orderType', 'note', 'status', 'createdAt'
+        ])
+        && d.orderCode is string
+        && d.orderCode.matches('^DBL-[0-9]{6}-[A-Z0-9]{4,6}$')
+        && d.revisionNumber is string
+        && d.revisionNumber.matches('^[1-9][0-9]{0,2}$')
+        && d.editToken is string
+        && d.editToken.size() == 32
+        && revisionId == d.orderCode + '-R' + d.revisionNumber
+        && exists(orderPath)
+        && get(orderPath).data.orderCode == d.orderCode
+        && get(orderPath).data.status == 'pending'
+        && get(orderPath).data.editToken == d.editToken
+        && exists(statusPath)
+        && get(statusPath).data.status == 'pending'
+        && validOrderData(d)
+        && d.status == 'pending'
+        && d.createdAt == request.time;
+    }
+
+    // Customer dapat retry/memperbarui revisi dengan token yang sama selagi pesanan Pending.
+    // Ini membuat percobaan ulang idempoten tanpa memberi akses ke dokumen pesanan utama.
+    function validCustomerRevisionUpdate(revisionId) {
+      let d = request.resource.data;
+      let orderPath = /databases/$(database)/documents/orders/$(d.orderCode);
+      let statusPath = /databases/$(database)/documents/order_status/$(d.orderCode);
+      return revisionId.matches('^DBL-[0-9]{6}-[A-Z0-9]{4,6}-R[1-9][0-9]{0,2}$')
+        && d.keys().hasOnly([
+          'orderCode', 'editToken', 'revisionNumber', 'items', 'delivery',
+          'subtotal', 'total', 'orderType', 'note', 'status', 'createdAt'
+        ])
+        && d.keys().hasAll([
+          'orderCode', 'editToken', 'revisionNumber', 'items', 'subtotal',
+          'total', 'orderType', 'note', 'status', 'createdAt'
+        ])
+        && d.orderCode is string
+        && d.orderCode == resource.data.orderCode
+        && d.revisionNumber is string
+        && d.revisionNumber == resource.data.revisionNumber
+        && revisionId == d.orderCode + '-R' + d.revisionNumber
+        && d.editToken is string
+        && d.editToken == resource.data.editToken
+        && d.status == 'pending'
+        && d.createdAt == request.time
+        && validOrderData(d)
+        && exists(orderPath)
+        && get(orderPath).data.status == 'pending'
+        && get(orderPath).data.editToken == d.editToken
+        && exists(statusPath)
+        && get(statusPath).data.status == 'pending';
+    }
+
+    // Hanya admin yang dapat menandai revisi sudah diterapkan atau ditolak.
+    function validOwnerRevisionUpdate() {
+      let d = request.resource.data;
+      return d.diff(resource.data).affectedKeys().hasOnly(['status', 'appliedAt', 'appliedBy'])
+        && d.status in ['applied', 'rejected']
+        && d.appliedAt == request.time
+        && d.appliedBy is string
+        && d.appliedBy.lower() == request.auth.token.email.lower();
+    }
+
+    function validReviewCreate() {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['author', 'rating', 'menuName', 'comment', 'status', 'createdAt'])
+        && d.keys().hasAll(['author', 'rating', 'menuName', 'comment', 'status', 'createdAt'])
+        && d.author is string
+        && d.author.size() >= 2
+        && d.author.size() <= 60
+        && d.rating is int
+        && d.rating >= 1
+        && d.rating <= 5
+        && d.menuName is string
+        && d.menuName.size() <= 80
+        && d.comment is string
+        && d.comment.size() >= 3
+        && d.comment.size() <= 500
+        && d.status == 'pending'
+        && d.createdAt == request.time;
+    }
+
+    function validReviewUpdate() {
       let d = request.resource.data;
       return d.diff(resource.data).affectedKeys().hasOnly(['status', 'updatedAt', 'updatedBy'])
-        && d.status in ['pending', 'selesai', 'batal']
+        && d.status in ['pending', 'approved', 'hidden']
         && d.updatedAt == request.time
         && d.updatedBy is string
         && d.updatedBy.lower() == request.auth.token.email.lower();
@@ -64,7 +239,37 @@ service cloud.firestore {
     match /orders/{orderId} {
       allow read, delete: if isOwner();
       allow create: if validOrderCreate(orderId);
-      allow update: if isOwner() && validOrderUpdate();
+      allow update: if isOwner() && validOwnerOrderUpdate();
+    }
+
+    // Hanya kode + status + timestamp yang dapat dibaca customer; tidak bisa list.
+    match /order_status/{orderId} {
+      allow get: if orderId.matches('^DBL-[0-9]{6}-[A-Z0-9]{4,6}$')
+        && (resource == null || resource.data.orderCode == orderId);
+      allow list: if false;
+      allow create: if validCustomerStatusCreate(orderId)
+        || (isOwner() && validOwnerStatusWrite(orderId));
+      allow update: if isOwner()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'updatedAt'])
+        && request.resource.data.status in ['pending', 'selesai', 'batal']
+        && request.resource.data.orderCode == resource.data.orderCode
+        && request.resource.data.updatedAt == request.time;
+      allow delete: if isOwner();
+    }
+
+    match /order_revisions/{revisionId} {
+      allow read, list: if isOwner();
+      allow create: if validCustomerRevisionCreate(revisionId);
+      allow update: if (isOwner() && validOwnerRevisionUpdate())
+        || validCustomerRevisionUpdate(revisionId);
+      allow delete: if isOwner();
+    }
+
+    match /reviews/{reviewId} {
+      allow read: if resource.data.status == 'approved' || isOwner();
+      allow create: if validReviewCreate();
+      allow update: if isOwner() && validReviewUpdate();
+      allow delete: if isOwner();
     }
 
     match /{document=**} {
