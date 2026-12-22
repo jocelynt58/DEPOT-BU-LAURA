@@ -1,0 +1,26 @@
+{
+  "name": "Depot Bu Laura",
+  "short_name": "Depot Bu Laura",
+  "description": "Menu & Pemesanan Online Masakan Rumahan Depot Bu Laura Surabaya",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#fbf8f3",
+  "theme_color": "#315134",
+  "lang": "id",
+  "icons": [
+    {
+      "src": "./assets/logo.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./assets/logo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
