@@ -1079,6 +1079,8 @@
 
     /* Form Controls */
     .field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 12px; }
+    .cart-section-title { margin:18px 0 9px; padding-top:13px; border-top:1px solid var(--border); font-size:.98rem; font-weight:800; color:var(--ink); }
+    .cart-section-help { margin:-4px 0 11px; color:var(--ink-muted); font-size:.82rem; line-height:1.45; }
     .field label { font-size: 0.8rem; font-weight: 700; color: var(--ink-muted); }
     .field input[type="text"],
     .field input[type="email"],
@@ -4949,6 +4951,49 @@ input, textarea, select { max-width: 100%; }
 }
 </style>
 
+<style>
+
+/* ===== Keranjang modern: kartu menu, kontrol jelas, mengikuti token tema ===== */
+#cartOverlay .drawer { background:var(--surface); color:var(--ink); }
+#cartOverlay .modal-head { background:var(--bg); color:var(--ink); }
+#cartOverlay .modal-body { background:var(--surface); padding:14px 16px 22px; }
+#cartOverlay .modal-foot { background:var(--bg); padding:12px 16px max(14px, env(safe-area-inset-bottom)); box-shadow:0 -8px 24px rgba(20,16,13,.06); }
+.cart-order-meta { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; padding:2px 0 14px; border-bottom:1px solid var(--border); }
+.cart-order-meta > div { display:flex; flex-direction:column; gap:5px; align-items:flex-start; }
+.cart-meta-label,.cart-meta-hint { color:var(--ink-muted); font-size:.75rem; }
+.cart-meta-hint { text-align:right; }
+.cart-items-heading { display:flex; justify-content:space-between; align-items:center; margin:15px 0 9px; color:var(--ink); font-size:.9rem; }
+.cart-items-heading span { color:var(--ink-muted); font-size:.76rem; }
+#cartItemsWrap .cart-item { display:grid; grid-template-columns:76px minmax(0,1fr); gap:12px; align-items:center; margin:0 0 10px; padding:11px; border:1px solid var(--border); border-radius:17px; background:var(--surface); box-shadow:0 3px 12px rgba(31,26,23,.045); }
+.cart-item-media { width:76px; height:76px; overflow:hidden; border-radius:13px; background:var(--surface-soft); border:1px solid var(--border); display:grid; place-items:center; }
+.cart-item-media img,.cart-item-media svg { width:100%; height:100%; object-fit:cover; display:block; }
+.cart-item-main { min-width:0; }
+.cart-item-topline,.cart-item-bottomline { display:flex; justify-content:space-between; align-items:center; gap:8px; }
+.cart-item-title { min-width:0; color:var(--ink); font-size:.91rem; font-weight:800; line-height:1.3; }
+.cart-remove-btn { border:0; background:transparent; color:var(--red-dark); font-family:inherit; font-size:.72rem; font-weight:700; padding:4px 2px 4px 7px; cursor:pointer; flex-shrink:0; }
+.cart-item-unit { color:var(--ink-muted); font-size:.74rem; margin:4px 0 9px; }
+.cart-item-bottomline { border-top:1px solid var(--border); padding-top:8px; }
+.cart-item-subtotal { color:var(--red-dark); font-size:.9rem; }
+.cart-qty-control { display:flex; align-items:center; gap:9px; padding:3px 5px; border:1px solid var(--border-strong); border-radius:999px; background:var(--green-soft); color:var(--green-dark); }
+.cart-qty-control button { width:28px; height:28px; border:0; border-radius:50%; background:var(--surface); color:var(--green-dark); font-size:1.05rem; font-weight:800; cursor:pointer; box-shadow:0 1px 4px rgba(0,0,0,.08); }
+.cart-qty-control span { min-width:13px; text-align:center; font-size:.84rem; font-weight:800; }
+#cartSummaryBox { margin-top:14px; }
+#cartFormWrap { padding-top:3px; }
+#cartOverlay .cart-section-title { font-size:.93rem; }
+#cartOverlay .radio-pill { min-height:48px; justify-content:center; font-size:.84rem; }
+#cartOverlay .wa-preview { overflow-wrap:anywhere; }
+@media (max-width:380px) {
+  #cartOverlay .modal-body { padding-left:12px; padding-right:12px; }
+  #cartItemsWrap .cart-item { grid-template-columns:64px minmax(0,1fr); gap:9px; padding:9px; }
+  .cart-item-media { width:64px; height:64px; }
+  .cart-item-title { font-size:.84rem; }
+  .cart-qty-control { gap:6px; }
+  .cart-qty-control button { width:26px; height:26px; }
+}
+[data-theme="dark"] #cartOverlay .modal-foot { box-shadow:0 -8px 24px rgba(0,0,0,.22); }
+[data-theme="dark"] #cartItemsWrap .cart-item { box-shadow:none; }
+
+</style>
 </head>
 <body>
 
@@ -5254,8 +5299,11 @@ input, textarea, select { max-width: 100%; }
         <button class="btn btn-outline btn-icon" type="button" data-close="cartOverlay" aria-label="Tutup">✕</button>
       </div>
       <div class="modal-body">
+        <div id="cartStatusNotice" class="field-hint" style="display:none;margin:0 0 12px;padding:12px 14px;border:1px solid var(--border-strong);border-radius:14px;background:var(--surface-soft);line-height:1.5;"></div>
         <div id="cartItemsWrap"></div>
         <div id="cartFormWrap" class="hidden" style="margin-top:14px;">
+          <div class="cart-section-title" style="margin-top:4px;padding-top:0;border-top:0;">1. Pilih cara menerima pesanan</div>
+          <p class="cart-section-help">Pilih diantar ke alamatmu atau ambil langsung di depot.</p>
           <div class="field">
             <label>Metode Pengambilan</label>
             <div class="radio-row">
@@ -5263,6 +5311,8 @@ input, textarea, select { max-width: 100%; }
               <button type="button" class="radio-pill" data-method="Ambil di Depot">🏪 Ambil di Depot</button>
             </div>
           </div>
+          <div class="cart-section-title">2. Data pemesan</div>
+          <div class="cart-section-help">Isi nama dan waktu yang kamu inginkan.</div>
           <div class="grid-2">
             <div class="field">
               <label for="custName">Nama Pemesan</label>
@@ -5273,6 +5323,8 @@ input, textarea, select { max-width: 100%; }
               <input id="custTime" type="text" maxlength="60" placeholder="Contoh: Jam 11.30 / Sekarang" />
             </div>
           </div>
+          <div class="cart-section-title" id="cartDeliveryTitle">3. Detail pengantaran</div>
+          <div class="cart-section-help" id="cartDeliveryHelp">Isi alamat dengan lengkap agar admin dan kurir mudah menemukan lokasi.</div>
           <div class="field" id="custAddrField">
             <label for="custAddress">Alamat Pengantaran</label>
             <textarea id="custAddress" maxlength="240" style="min-height:58px;" placeholder="Nama jalan, nomor rumah, patokan di Surabaya..."></textarea>
@@ -5300,12 +5352,16 @@ input, textarea, select { max-width: 100%; }
             <div id="shippingStatusBox" class="shipping-status hidden"></div>
             <div id="shippingRateHint" class="field-hint" style="margin-top:6px;"></div>
           </div>
+          <div class="cart-section-title">4. Catatan makanan (opsional)</div>
+          <div class="cart-section-help">Contoh: sambal dipisah, tanpa timun, atau tingkat pedas.</div>
           <div class="field">
             <label for="custNote">Catatan Tambahan</label>
             <input id="custNote" type="text" maxlength="300" placeholder="Contoh: sambal dipisah, tanpa timun" />
             <span class="field-hint">Tulis catatan makanan saja (hindari menulis No. HP atau alamat di kolom ini).</span>
             <span class="field-hint">Nama, nomor WA &amp; alamat tidak disimpan di server — hanya terkirim lewat chat WhatsApp.</span>
           </div>
+          <div class="cart-section-title">5. Periksa & kirim pesanan</div>
+          <div class="cart-section-help">Periksa ringkasan pesan sebelum membuka WhatsApp.</div>
           <div class="field">
             <label for="waTargetSelect">Kirim ke Nomor Admin</label>
             <select id="waTargetSelect"></select>
@@ -5385,28 +5441,27 @@ input, textarea, select { max-width: 100%; }
       <div class="modal-body" style="padding-top: 4px;">
         <div class="order-received-icon">✓</div>
         <div aria-hidden="true" style="font-size:1.35rem;letter-spacing:.2em;margin:2px 0 5px;">✨ 🍃 ✨</div>
-        <h2 id="orderReceivedTitle" class="order-received-title">Yeay! Pesananmu Kami Terima 💚</h2>
+        <h2 id="orderReceivedTitle" class="order-received-title">WhatsApp Sudah Dibuka 💚</h2>
         <p class="order-received-text">
-          Terima kasih sudah memilih masakan rumahan <strong>Depot Bu Laura</strong>.
-          Kepercayaanmu berarti banget untuk kami. Semoga setiap suapan membawa bahagia!
+          Terima kasih sudah memilih masakan rumahan <strong>Depot Bu Laura</strong>. Detail pesananmu tetap tersimpan di keranjang pada perangkat ini.
         </p>
 
         <div id="orderReceivedMeta" class="order-received-meta" style="display: none;"></div>
 
         <ol class="order-steps">
-          <li><span><strong>Admin segera menyapamu</strong> — Kami cek pesanan dan konfirmasi total pembayaran melalui WhatsApp.</span></li>
-          <li><span><strong>Dapur mulai beraksi</strong> — Pesanan disiapkan setelah detailnya dikonfirmasi.</span></li>
-          <li><span><strong>Siap dinikmati!</strong> — Makanan diantar atau bisa diambil sesuai pilihanmu.</span></li>
+          <li><span><strong>Pastikan pesan terkirim</strong> — Periksa WhatsApp dan tekan tombol Kirim. Membuka WhatsApp saja belum mengirim pesanan.</span></li>
+          <li><span><strong>Tunggu konfirmasi admin</strong> — Pesanan baru diproses setelah admin menyetujuinya.</span></li>
+          <li><span><strong>Perlu perubahan?</strong> — Kembali ke keranjang untuk mengoreksi pesanan dengan kode yang sama.</span></li>
         </ol>
 
         <p class="order-received-note">
-          Belum berpindah ke WhatsApp atau pesannya belum terkirim? Tenang, kamu bisa mengirim ulang lewat tombol di bawah.
+          Pesananmu tidak dihapus saat kembali dari WhatsApp. Kamu bisa membuka keranjang untuk memeriksa atau mengoreksi detailnya.
         </p>
       </div>
       <div class="modal-foot order-received-foot">
-        <button type="button" class="btn order-received-primary" data-close="orderReceivedOverlay">Sip, Kembali Pilih Menu 🍃</button>
+        <button type="button" class="btn order-received-primary" data-close="orderReceivedOverlay">Lihat Keranjang 🍃</button>
         <a id="orderReceivedResendBtn" class="btn btn-outline order-received-resend" href="#" target="_blank" rel="noopener noreferrer" style="display: none;">
-          Kirim Ulang Pesanan ke WhatsApp
+          Buka WhatsApp Lagi
         </a>
       </div>
     </div>
@@ -5776,9 +5831,11 @@ input, textarea, select { max-width: 100%; }
     const STORAGE_KEY_CATALOG = 'dbl_catalog_cache_v1';
     const STORAGE_KEY_CART = 'dbl_cart_v1';
     const STORAGE_KEY_CUST = 'dbl_customer_v1';
+    const STORAGE_KEY_ORDER_DRAFT = 'dbl_order_draft_v1';
     const FIRESTORE_COLLECTION = 'catalog';
     const FIRESTORE_DOC = 'main';
     const FIRESTORE_ORDERS_COLLECTION = 'orders';
+    const FIRESTORE_ORDER_STATUS_COLLECTION = 'order_status';
     const ORDERS_FETCH_LIMIT = 500;
     const VALID_ORDER_METHODS = ['Jasa Antar Makanan', 'Ambil di Depot'];
     const VALID_ORDER_STATUSES = ['pending', 'selesai', 'batal'];
@@ -5804,7 +5861,9 @@ input, textarea, select { max-width: 100%; }
       syncSource: 'default',
       currentOrderCode: '',
       lastCartSignature: '',
+      orderDraft: null,
       recordedOrderCodes: new Set(),
+      customerOrderStatusUnsub: null,
       checkoutCooldownUntil: 0,
       orders: [],
       ordersLoaded: false,
@@ -6722,6 +6781,26 @@ selectedScheduleAdminWa: '',
           }
         }
       } catch (_) {}
+
+      // Pulihkan identitas dan status pesanan agar tidak hilang saat refresh.
+      try {
+        const savedOrder = JSON.parse(localStorage.getItem(STORAGE_KEY_ORDER_DRAFT) || 'null');
+        if (savedOrder && typeof savedOrder === 'object' && typeof savedOrder.orderCode === 'string'
+          && /^DBL-[0-9]{6}-[A-Z0-9]{4}$/.test(savedOrder.orderCode)) {
+          state.orderDraft = {
+            orderCode: savedOrder.orderCode,
+            status: ['draft', 'wa_opened', 'revision_ready', 'saved_history'].includes(savedOrder.status) ? savedOrder.status : 'draft',
+            lastSentAt: Number(savedOrder.lastSentAt) || 0,
+            revisionNumber: Math.max(0, Math.min(99, Number(savedOrder.revisionNumber) || 0)),
+            lastSentPayload: savedOrder.lastSentPayload && typeof savedOrder.lastSentPayload === 'object' ? savedOrder.lastSentPayload : null,
+            isDirty: Boolean(savedOrder.isDirty),
+            firebaseStatus: ['pending', 'selesai', 'batal'].includes(savedOrder.firebaseStatus) ? savedOrder.firebaseStatus : '',
+            firebaseStatusUpdatedAt: Number(savedOrder.firebaseStatusUpdatedAt) || 0
+          };
+          state.currentOrderCode = savedOrder.orderCode;
+          state.lastCartSignature = typeof savedOrder.lastCartSignature === 'string' ? savedOrder.lastCartSignature : '';
+        }
+      } catch (_) {}
     }
 
     function normalizeCatalog(raw) {
@@ -6831,8 +6910,24 @@ selectedScheduleAdminWa: '',
       }
     }
 
+    function saveOrderDraft() {
+      try {
+        if (!state.orderDraft) {
+          localStorage.removeItem(STORAGE_KEY_ORDER_DRAFT);
+          return;
+        }
+        localStorage.setItem(STORAGE_KEY_ORDER_DRAFT, JSON.stringify({
+          ...state.orderDraft,
+          lastCartSignature: state.lastCartSignature || ''
+        }));
+      } catch (_) {}
+    }
+
     function saveCart() {
-      try { localStorage.setItem(STORAGE_KEY_CART, JSON.stringify(state.cart)); } catch (_) {}
+      try {
+        localStorage.setItem(STORAGE_KEY_CART, JSON.stringify(state.cart));
+        saveOrderDraft();
+      } catch (_) {}
     }
 
     function saveCustomerDraft() {
@@ -7200,7 +7295,14 @@ selectedScheduleAdminWa: '',
         if (nextQty <= 0) state.cart.splice(idx, 1);
         else state.cart[idx].qty = nextQty;
       }
-      state.currentOrderCode = '';
+      if (state.orderDraft && ['wa_opened', 'revision_ready'].includes(state.orderDraft.status)) {
+        state.orderDraft.isDirty = true;
+        state.orderDraft.status = 'revision_ready';
+      } else {
+        state.currentOrderCode = '';
+        state.lastCartSignature = '';
+        state.orderDraft = null;
+      }
       saveCart();
       renderMenuGrid();
       renderCateringView();
@@ -7226,10 +7328,21 @@ renderLunchView();
 
     function ensureCurrentOrderCode(items) {
       const sig = items.map((it) => `${it.menu.id}:${it.qty}:${it.menu.price}`).join('|');
-      if (!state.currentOrderCode || state.lastCartSignature !== sig) {
-        state.currentOrderCode = generateOrderCode();
+      const hasSentOrder = state.orderDraft && ['wa_opened', 'revision_ready'].includes(state.orderDraft.status);
+      if (hasSentOrder && state.orderDraft.orderCode) {
+        state.currentOrderCode = state.orderDraft.orderCode;
         state.lastCartSignature = sig;
+        saveOrderDraft();
+        return state.currentOrderCode;
       }
+      if (!state.currentOrderCode || (state.lastCartSignature && state.lastCartSignature !== sig)) {
+        state.currentOrderCode = generateOrderCode();
+      }
+      state.lastCartSignature = sig;
+      if (!state.orderDraft || state.orderDraft.orderCode !== state.currentOrderCode) {
+        state.orderDraft = { orderCode: state.currentOrderCode, status: 'draft', lastSentAt: 0, revisionNumber: 0, lastSentPayload: null, isDirty: false };
+      }
+      saveOrderDraft();
       return state.currentOrderCode;
     }
 
@@ -7277,6 +7390,10 @@ renderLunchView();
 
       const lines = [];
       if (orderCode) lines.push(`*Kode Pesanan:* ${orderCode}`);
+      if (state.orderDraft && state.orderDraft.status === 'revision_ready') {
+        lines.push(`*KOREKSI PESANAN — REVISI KE-${(state.orderDraft.revisionNumber || 0) + 1}*`);
+        lines.push('Mohon gunakan rincian terbaru ini sebagai pengganti rincian sebelumnya.');
+      }
       lines.push(`Halo *${s.name}*, saya mau pesan:`);
       lines.push('');
       items.forEach((it, i) => {
@@ -7392,6 +7509,20 @@ renderLunchView();
 
       syncAllWaLinks();
       const payload = buildOrderPayload();
+      if (payload) {
+        const isRevision = state.orderDraft && state.orderDraft.status === 'revision_ready';
+        state.orderDraft = {
+          orderCode: payload.orderCode,
+          status: 'wa_opened',
+          lastSentAt: now,
+          revisionNumber: (state.orderDraft && state.orderDraft.revisionNumber || 0) + (isRevision ? 1 : 0),
+          lastSentPayload: payload,
+          isDirty: false
+        };
+        state.currentOrderCode = payload.orderCode;
+        state.lastCartSignature = getCartDetails().items.map((it) => `${it.menu.id}:${it.qty}:${it.menu.price}`).join('|');
+        saveOrderDraft();
+      }
       state.checkoutCooldownUntil = now + 5000;
 
       if (btnEl) {
@@ -7414,6 +7545,33 @@ renderLunchView();
       if (payload) recordOrderToFirestore(payload);
     }
 
+    function customerOrderStatusLabel(status) {
+      return status === 'selesai' ? 'Pesanan diterima admin' :
+        status === 'batal' ? 'Pesanan dibatalkan admin' :
+        status === 'pending' ? 'Menunggu konfirmasi admin' : 'Menunggu status dari admin';
+    }
+
+    function startCustomerOrderStatusListener(orderCode) {
+      if (!orderCode || !/^DBL-[0-9]{6}-[A-Z0-9]{4}$/.test(orderCode) || !state.firebaseReady || !state.firebaseDb || !state.firebaseMod) return;
+      if (state.customerOrderStatusUnsub) {
+        try { state.customerOrderStatusUnsub(); } catch (_) {}
+        state.customerOrderStatusUnsub = null;
+      }
+      const { fsMod } = state.firebaseMod;
+      const statusRef = fsMod.doc(state.firebaseDb, FIRESTORE_ORDER_STATUS_COLLECTION, orderCode);
+      state.customerOrderStatusUnsub = fsMod.onSnapshot(statusRef, (snap) => {
+        if (!snap.exists() || !state.orderDraft || state.orderDraft.orderCode !== orderCode) return;
+        const data = snap.data() || {};
+        if (!['pending', 'selesai', 'batal'].includes(data.status)) return;
+        state.orderDraft.firebaseStatus = data.status;
+        const updated = data.updatedAt && typeof data.updatedAt.toMillis === 'function' ? data.updatedAt.toMillis() : 0;
+        state.orderDraft.firebaseStatusUpdatedAt = updated;
+        saveOrderDraft();
+        const notice = document.getElementById('cartStatusNotice');
+        if (notice) renderCartUI();
+      }, (err) => console.warn('Customer order status listener:', err && err.message ? err.message : err));
+    }
+
     async function recordOrderToFirestore(payload) {
       if (!payload || !isFirebaseConfigured() || !navigator.onLine) return;
       if (state.recordedOrderCodes.has(payload.orderCode)) return;
@@ -7424,14 +7582,18 @@ renderLunchView();
         if (!state.firebaseReady || !state.firebaseDb || !state.firebaseMod) return;
         const { fsMod } = state.firebaseMod;
         const orderRef = fsMod.doc(state.firebaseDb, FIRESTORE_ORDERS_COLLECTION, payload.orderCode);
-        await withTimeout(
-          fsMod.setDoc(orderRef, {
-            ...payload,
-            createdAt: fsMod.serverTimestamp()
-          }),
-          3000
-        );
+        const statusRef = fsMod.doc(state.firebaseDb, FIRESTORE_ORDER_STATUS_COLLECTION, payload.orderCode);
+        const batch = fsMod.writeBatch(state.firebaseDb);
+        batch.set(orderRef, { ...payload, createdAt: fsMod.serverTimestamp() });
+        batch.set(statusRef, {
+          orderCode: payload.orderCode,
+          status: 'pending',
+          createdAt: fsMod.serverTimestamp(),
+          updatedAt: fsMod.serverTimestamp()
+        });
+        await withTimeout(batch.commit(), 5000);
         state.recordedOrderCodes.add(payload.orderCode);
+        startCustomerOrderStatusListener(payload.orderCode);
       } catch (err) {
         console.warn('Order log skipped:', err && err.message ? err.message : err);
       }
@@ -7443,12 +7605,35 @@ renderLunchView();
       document.getElementById('floatingCart').classList.toggle('show', count > 0);
       updateShippingAndSummaryUI(items, total, count);
 
+      const statusNotice = document.getElementById('cartStatusNotice');
+      if (statusNotice) {
+        const od = state.orderDraft;
+        if (od && od.firebaseStatus) {
+          const statusColor = od.firebaseStatus === 'selesai' ? 'var(--success, #28734a)' : (od.firebaseStatus === 'batal' ? 'var(--danger, #a12d24)' : 'var(--ink)');
+          statusNotice.style.display = 'block';
+          statusNotice.innerHTML = `<strong>📦 Status pesanan dari admin</strong><br><span style="font-weight:800;color:${statusColor};">${escapeHtml(customerOrderStatusLabel(od.firebaseStatus))}</span><br>Kode: <strong>${escapeHtml(od.orderCode)}</strong><br><small>Status diperbarui otomatis dari sistem depot. Data pesanan tersimpan di perangkat ini.</small>${od.status === 'revision_ready' ? '<br><br>✏️ Perubahanmu siap dikirim sebagai revisi dengan kode yang sama.' : ''}`;
+        } else if (od && od.status === 'revision_ready') {
+          statusNotice.style.display = 'block';
+          statusNotice.innerHTML = `<strong>✏️ Mode koreksi pesanan</strong><br>Pesanan ${escapeHtml(od.orderCode)} sudah pernah dibuka di WhatsApp. Perubahan ini akan dikirim sebagai revisi dengan kode yang sama. Status admin akan muncul setelah sinkronisasi.`;
+        } else if (od && od.status === 'wa_opened') {
+          statusNotice.style.display = 'block';
+          statusNotice.innerHTML = `<strong>📲 Pesanan pernah dibuka di WhatsApp</strong><br>Kode ${escapeHtml(od.orderCode)} tetap tersimpan di perangkat ini. Membuka WhatsApp belum berarti pesan sudah terkirim atau dikonfirmasi admin. Status admin akan diperbarui otomatis saat tersedia.`;
+        } else if (od && od.status === 'saved_history') {
+          statusNotice.style.display = 'block';
+          statusNotice.innerHTML = `<strong>🗂️ Pesanan sebelumnya tetap tersimpan</strong><br>Kode ${escapeHtml(od.orderCode)} · ${escapeHtml(customerOrderStatusLabel(od.firebaseStatus))}. Kamu bisa mulai memilih pesanan baru tanpa menghapus catatan status sebelumnya.`;
+        } else {
+          statusNotice.style.display = 'none';
+          statusNotice.textContent = '';
+        }
+      }
+
       const wrap = document.getElementById('cartItemsWrap');
       const formWrap = document.getElementById('cartFormWrap');
       const foot = document.getElementById('cartFooter');
 
       if (!items.length) {
-        state.currentOrderCode = '';
+        const hasPreviousOrder = state.orderDraft && ['wa_opened', 'revision_ready'].includes(state.orderDraft.status);
+        if (!hasPreviousOrder) state.currentOrderCode = '';
         wrap.innerHTML = `<div class="empty-state" style="padding:28px 16px;">Keranjang masih kosong.<br/>Pilih menu favoritmu terlebih dahulu.</div>`;
         formWrap.classList.add('hidden');
         foot.innerHTML = `<button class="btn btn-outline" type="button" data-close="cartOverlay">Pilih Menu</button>`;
@@ -7458,22 +7643,30 @@ renderLunchView();
 
       const orderCode = ensureCurrentOrderCode(items);
       wrap.innerHTML = `
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;font-size:0.78rem;color:var(--ink-muted);">
-          <span>Kode Pesanan:</span>
-          <span class="order-code-chip">${escapeHtml(orderCode)}</span>
+        <div class="cart-order-meta">
+          <div><span class="cart-meta-label">Kode pesanan</span><strong class="order-code-chip">${escapeHtml(orderCode)}</strong></div>
+          <span class="cart-meta-hint">Periksa menu dan jumlah sebelum checkout</span>
         </div>
+        <div class="cart-items-heading"><strong>Pesanan kamu</strong><span>${count} item</span></div>
       ` + items.map((it) => `
-        <div class="cart-item">
-          <div>
-            <div class="cart-item-title">${escapeHtml(it.menu.name)}</div>
-            <div class="cart-item-price">${escapeHtml(formatRupiah(it.menu.price))} × ${it.qty} = <strong>${escapeHtml(formatRupiah(it.subtotal))}</strong></div>
+        <article class="cart-item">
+          <div class="cart-item-media">${renderMenuMedia(it.menu)}</div>
+          <div class="cart-item-main">
+            <div class="cart-item-topline">
+              <div class="cart-item-title">${escapeHtml(it.menu.name)}</div>
+              <button class="cart-remove-btn" type="button" data-remove-cart="${escapeHtml(it.menu.id)}" aria-label="Hapus ${escapeHtml(it.menu.name)} dari keranjang">Hapus</button>
+            </div>
+            <div class="cart-item-unit">${escapeHtml(formatRupiah(it.menu.price))} / porsi</div>
+            <div class="cart-item-bottomline">
+              <strong class="cart-item-subtotal">${escapeHtml(formatRupiah(it.subtotal))}</strong>
+              <div class="cart-qty-control" aria-label="Jumlah ${escapeHtml(it.menu.name)}">
+                <button type="button" data-dec="${escapeHtml(it.menu.id)}" aria-label="Kurangi ${escapeHtml(it.menu.name)}">−</button>
+                <span>${it.qty}</span>
+                <button type="button" data-inc="${escapeHtml(it.menu.id)}" aria-label="Tambah ${escapeHtml(it.menu.name)}">+</button>
+              </div>
+            </div>
           </div>
-          <div class="stepper">
-            <button type="button" data-dec="${escapeHtml(it.menu.id)}">−</button>
-            <span>${it.qty}</span>
-            <button type="button" data-inc="${escapeHtml(it.menu.id)}">+</button>
-          </div>
-        </div>
+        </article>
       `).join('') + `<div id="cartSummaryBox" class="price-summary-box"></div>`;
 
       formWrap.classList.remove('hidden');
@@ -7519,7 +7712,15 @@ renderLunchView();
             document.getElementById('clearCartBtn').onclick = () => {
         if (!confirm('Kosongkan semua item di keranjang?')) return;
         state.cart = [];
-        state.currentOrderCode = '';
+        const hasPreviousOrder = state.orderDraft && ['wa_opened', 'revision_ready'].includes(state.orderDraft.status);
+        if (!hasPreviousOrder) {
+          state.currentOrderCode = '';
+          state.lastCartSignature = '';
+          state.orderDraft = null;
+        } else {
+          state.orderDraft.status = 'saved_history';
+          state.orderDraft.isDirty = false;
+        }
         saveCart();
         renderMenuGrid();
         renderCateringView();
@@ -7693,6 +7894,9 @@ renderLunchView();
           state.firebaseDb = fsMod.getFirestore(app);
           state.firebaseMod = { authMod, fsMod };
           state.firebaseReady = true;
+          if (state.orderDraft && state.orderDraft.orderCode && state.orderDraft.status !== 'draft') {
+            startCustomerOrderStatusListener(state.orderDraft.orderCode);
+          }
 
           const docRef = fsMod.doc(state.firebaseDb, FIRESTORE_COLLECTION, FIRESTORE_DOC);
           fsMod.onSnapshot(docRef, (snap) => {
@@ -7894,11 +8098,18 @@ renderLunchView();
       if (!VALID_ORDER_STATUSES.includes(newStatus) || !isOwnerActive() || !state.firebaseReady) return;
       try {
         const { fsMod } = state.firebaseMod;
-        await fsMod.updateDoc(fsMod.doc(state.firebaseDb, FIRESTORE_ORDERS_COLLECTION, orderId), {
+        const batch = fsMod.writeBatch(state.firebaseDb);
+        batch.update(fsMod.doc(state.firebaseDb, FIRESTORE_ORDERS_COLLECTION, orderId), {
           status: newStatus,
           updatedAt: fsMod.serverTimestamp(),
           updatedBy: state.currentUser.email || ''
         });
+        batch.set(fsMod.doc(state.firebaseDb, FIRESTORE_ORDER_STATUS_COLLECTION, orderId), {
+          orderCode: orderId,
+          status: newStatus,
+          updatedAt: fsMod.serverTimestamp()
+        }, { merge: true });
+        await batch.commit();
         const target = state.orders.find((o) => o.id === orderId);
         if (target) target.status = newStatus;
 
@@ -9486,6 +9697,25 @@ service cloud.firestore {
         const decBtn = e.target.closest('[data-dec]');
         if (decBtn) { changeCartQty(decBtn.dataset.dec, -1); return; }
 
+        const removeCartBtn = e.target.closest('[data-remove-cart]');
+        if (removeCartBtn) {
+          const menuId = removeCartBtn.dataset.removeCart;
+          const entry = state.cart.find((row) => String(row.menuId || row.id || row.menu?.id) === String(menuId));
+          const menu = entry?.menu || resolveCatalogItemById(menuId);
+          if (!confirm(`Hapus ${menu?.name || 'menu ini'} dari keranjang?`)) return;
+          state.cart = state.cart.filter((row) => String(row.menuId || row.id || row.menu?.id) !== String(menuId));
+          if (state.orderDraft && ['wa_opened', 'revision_ready'].includes(state.orderDraft.status)) {
+            state.orderDraft.status = 'revision_ready';
+            state.orderDraft.isDirty = true;
+          }
+          saveCart();
+          renderMenuGrid();
+          renderCateringView();
+          renderLunchView();
+          renderCartUI();
+          return;
+        }
+
         const detBtn = e.target.closest('[data-detail]');
         if (detBtn) { openDetailModal(detBtn.dataset.detail); return; }
 
@@ -10875,7 +11105,11 @@ service cloud.firestore {
     if (now - pending.leftAt < 400) return;
 
     clearPending();
-    clearCartNow();
+    // Membuka WhatsApp bukan bukti pesan terkirim. Pertahankan keranjang dan tandai status lokal.
+    if (typeof state !== 'undefined' && state.orderDraft && state.orderDraft.orderCode === pending.code) {
+      state.orderDraft.status = 'wa_opened';
+      saveOrderDraft();
+    }
     showOrderReceivedPopup(pending);
   }
 
