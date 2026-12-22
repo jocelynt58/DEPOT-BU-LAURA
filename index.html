@@ -3837,17 +3837,19 @@ body.welcome-lock {
 
 .welcome-sparkle {
   position: absolute;
-  font-size: 1.15rem;
-  opacity: 0.9;
+  z-index: 1;
+  font-size: 1.1rem;
+  opacity: 0.85;
   pointer-events: none;
+  will-change: transform;
   animation: welcomeFloat 3.4s ease-in-out infinite;
 }
 
-.welcome-sparkle.s1 { top: 18px; left: 22px; animation-delay: 0s; }
-.welcome-sparkle.s2 { top: 58px; left: 48px; font-size: 0.9rem; animation-delay: 0.7s; }
-.welcome-sparkle.s3 { top: 44px; right: 56px; font-size: 0.95rem; animation-delay: 1.1s; }
-.welcome-sparkle.s4 { bottom: 20px; right: 24px; animation-delay: 1.5s; }
-.welcome-sparkle.s5 { bottom: 18px; left: 28px; font-size: 0.95rem; animation-delay: 0.4s; }
+.welcome-sparkle.s1 { top: 14px; left: 18px; animation-delay: 0s; }
+.welcome-sparkle.s2 { top: 52px; left: 40px; font-size: 0.88rem; animation-delay: 0.7s; }
+.welcome-sparkle.s3 { top: 56px; right: 44px; font-size: 0.92rem; animation-delay: 1.1s; }
+.welcome-sparkle.s4 { top: 96px; right: 20px; font-size: 0.95rem; animation-delay: 1.5s; }
+.welcome-sparkle.s5 { top: 98px; left: 18px; font-size: 0.9rem; animation-delay: 0.4s; }
 
 .welcome-avatar {
   position: relative;
@@ -4408,6 +4410,24 @@ body.welcome-lock {
       }
       .ongkir-promo-title {
         font-size: 1.02rem;
+      }
+    }
+
+    /* Performance optimizations (keeps all animations & features intact) */
+    .menu-card {
+      content-visibility: auto;
+      contain-intrinsic-size: 320px;
+    }
+    @media (max-width: 768px) {
+      .welcome-overlay,
+      .overlay {
+        -webkit-backdrop-filter: blur(2px);
+        backdrop-filter: blur(2px);
+      }
+      .top-bar,
+      .floating-cart {
+        -webkit-backdrop-filter: blur(4px);
+        backdrop-filter: blur(4px);
       }
     }
   </style>
@@ -5764,7 +5784,7 @@ input, textarea, select { max-width: 100%; }
         <span class="welcome-sparkle s3" aria-hidden="true">⭐</span>
         <span class="welcome-sparkle s4" aria-hidden="true">🍮</span>
         <span class="welcome-sparkle s5" aria-hidden="true">✨</span>
-        <div class="welcome-avatar" id="welcomeAvatarBox">🍱</div>
+        <div class="welcome-avatar" id="welcomeAvatarBox"><img src="./assets/logo.png" alt="Logo Depot Bu Laura" decoding="async" /></div>
         <div class="welcome-pill" id="welcomeStatusPill">👋 Selamat Datang</div>
         <h2 class="welcome-title" id="welcomeTitle">Halo, Mau Makan Apa Hari Ini?</h2>
       </div>
@@ -6582,6 +6602,17 @@ selectedScheduleAdminWa: '',
             if (msg) {
               statusBox.className = `shipping-status ${cls}`;
               statusBox.textContent = msg;
+              if (state.shortMapUrl && /^https:\/\/(maps\.app\.goo\.gl|goo\.gl\/maps)/i.test(state.shortMapUrl)) {
+                const a = document.createElement('a');
+                a.href = state.shortMapUrl;
+                a.target = '_blank';
+                a.rel = 'noopener noreferrer';
+                a.className = 'btn btn-outline btn-sm';
+                a.style.cssText = 'display:inline-flex;margin-top:6px;width:fit-content;';
+                a.textContent = '↗ Buka Link Maps & Salin URL Lengkap';
+                statusBox.appendChild(document.createElement('br'));
+                statusBox.appendChild(a);
+              }
               statusBox.classList.remove('hidden');
             } else {
               statusBox.classList.add('hidden');
@@ -6774,9 +6805,11 @@ selectedScheduleAdminWa: '',
     }
 
     function renderLogoInto(container, srcUrl, altText) {
-      const clean = safeUrl(srcUrl, true);
-      if (!clean) {
-        container.innerHTML = getLogoFallbackSvg();
+      if (!container) return;
+      const clean = safeUrl(srcUrl, true) || './assets/logo.png';
+      const existing = container.querySelector('img');
+      if (existing && existing.getAttribute('src') === clean && existing.complete && existing.naturalWidth > 0) {
+        if (altText) existing.alt = altText;
         return;
       }
       container.innerHTML = '';
@@ -6784,7 +6817,16 @@ selectedScheduleAdminWa: '',
       img.src = clean;
       img.alt = altText || 'Logo Depot Bu Laura';
       img.loading = 'eager';
-      img.onerror = () => { container.innerHTML = getLogoFallbackSvg(); };
+      img.decoding = 'async';
+      img.onerror = () => {
+        if (clean !== './assets/logo.png' && !img.dataset.retriedLocal) {
+          img.dataset.retriedLocal = '1';
+          img.src = './assets/logo.png';
+          return;
+        }
+        img.dataset.logoFailed = '1';
+        container.innerHTML = getLogoFallbackSvg();
+      };
       container.appendChild(img);
     }
 
@@ -7018,7 +7060,7 @@ selectedScheduleAdminWa: '',
       const fallbackType = sanitizeSvgType(item.svgType);
       const clean = safeUrl(item.imageUrl, true);
       if (clean) {
-        return `<img src="${escapeHtml(clean)}" alt="${escapeHtml(item.name)}" loading="lazy" data-fallback-svg="${fallbackType}" />`;
+        return `<img src="${escapeHtml(clean)}" alt="${escapeHtml(item.name)}" loading="lazy" data-fallback-svg="${fallbackType}" decoding="async" />`;
       }
       return getFoodSvg(fallbackType);
     }
@@ -8729,7 +8771,7 @@ renderLunchView();
       const galleryHtml = hasGallery ? `
         <div class="catering-photo-gallery" id="cateringPhotoGallery" aria-label="Galeri foto menu katering">
           <div class="catering-gallery-track" id="cateringGalleryTrack">
-            ${galleryImages.map((url, i) => `<img src="${escapeHtml(url)}" alt="${escapeHtml(m.name)} — foto ${i+1}" loading="${i === 0 ? 'eager' : 'lazy'}" ${i === 0 ? '' : 'hidden'} />`).join('')}
+            ${galleryImages.map((url, i) => `<img src="${escapeHtml(url)}" alt="${escapeHtml(m.name)} — foto ${i+1}" loading="${i === 0 ? 'eager' : 'lazy'}" ${i === 0 ? '' : 'hidden'} decoding="async" />`).join('')}
           </div>
           <button type="button" class="catering-gallery-arrow prev" id="cateringGalleryPrev" aria-label="Foto sebelumnya">‹</button>
           <button type="button" class="catering-gallery-arrow next" id="cateringGalleryNext" aria-label="Foto berikutnya">›</button>
@@ -8738,7 +8780,7 @@ renderLunchView();
         </div>
       ` : `
         <div style="border-radius:16px;overflow:hidden;border:1px solid var(--border);margin-bottom:14px;background:var(--surface-soft);aspect-ratio:16/10;">
-          ${galleryImages.length ? `<img src="${escapeHtml(galleryImages[0])}" alt="${escapeHtml(m.name)}" style="width:100%;height:100%;object-fit:cover;" />` : renderMenuMedia(m)}
+          ${galleryImages.length ? `<img src="${escapeHtml(galleryImages[0])}" alt="${escapeHtml(m.name)}" style="width:100%;height:100%;object-fit:cover;" decoding="async" />` : renderMenuMedia(m)}
         </div>
       `;
       document.getElementById('detailBody').innerHTML = `
@@ -11102,9 +11144,11 @@ service cloud.firestore {
         }
       });
 
+      let _searchTimer = null;
       document.getElementById('searchInput').addEventListener('input', (e) => {
         state.search = e.target.value;
-        renderMenuGrid();
+        clearTimeout(_searchTimer);
+        _searchTimer = setTimeout(renderMenuGrid, 120);
       });
 
       ['custName', 'custAddress', 'custTime', 'custNote', 'waTargetSelect'].forEach((id) => {
@@ -11128,6 +11172,7 @@ service cloud.firestore {
               state.customerCoords = null;
               state.straightKm = null;
             }
+            state.shortMapUrl = '';
             state.shippingInputMsg = '';
             state.shippingInputKind = '';
             updateShippingAndSummaryUI();
@@ -11136,17 +11181,20 @@ service cloud.firestore {
           }
           const parsed = parseCoordsFromInput(raw);
           if (!parsed || parsed.error === 'invalid') {
+            state.shortMapUrl = '';
             state.shippingInputMsg = 'Format koordinat/link belum terbaca. Tempel koordinat (contoh: -7.265, 112.785), URL Google Maps lengkap, atau pakai tombol GPS.';
             state.shippingInputKind = 'warn';
             updateShippingAndSummaryUI();
             return;
           }
           if (parsed.error === 'shortlink') {
-            state.shippingInputMsg = 'Link pendek (maps.app.goo.gl) tidak dapat diurai otomatis di browser. Buka sekali lalu salin URL lengkap atau koordinatnya, atau pakai tombol GPS.';
+            state.shortMapUrl = raw;
+            state.shippingInputMsg = 'Link pendek (maps.app.goo.gl) tidak bisa diurai otomatis di browser. Tekan tombol di bawah untuk membukanya lalu salin URL lengkap/koordinatnya, atau pakai tombol GPS.';
             state.shippingInputKind = 'warn';
             updateShippingAndSummaryUI();
             return;
           }
+          state.shortMapUrl = '';
           applyCustomerCoords(parsed.lat, parsed.lng, 'link');
         };
         mapLinkInput.addEventListener('change', handleMapLink);
@@ -11164,6 +11212,7 @@ service cloud.firestore {
           state.distanceSource = '';
           state.straightKm = null;
           state.customerCoords = null;
+          state.shortMapUrl = '';
           state.shippingInputMsg = '';
           state.shippingInputKind = '';
           if (distInput) distInput.value = '';
