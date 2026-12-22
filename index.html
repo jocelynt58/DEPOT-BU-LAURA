@@ -4430,6 +4430,103 @@ body.welcome-lock {
         backdrop-filter: blur(4px);
       }
     }
+
+    /* Real-time Incoming Order Popup (Owner Only) */
+    .rt-order-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 10050;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background: rgba(20, 28, 22, 0.62);
+      -webkit-backdrop-filter: blur(3px);
+      backdrop-filter: blur(3px);
+    }
+    .rt-order-overlay.open {
+      display: flex;
+    }
+    .rt-order-card {
+      width: min(440px, 100%);
+      max-height: 90vh;
+      overflow-y: auto;
+      background: #FFFFFF;
+      border-radius: 20px;
+      border: 2px solid var(--green);
+      box-shadow: 0 22px 54px rgba(0, 0, 0, 0.28);
+      padding: 18px 18px 16px;
+      animation: rtPopIn 0.22s ease-out;
+    }
+    @keyframes rtPopIn {
+      from { opacity: 0; transform: translateY(14px) scale(0.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .rt-order-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .rt-order-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: #FFFDF7;
+      background: var(--green);
+      padding: 3px 10px;
+      border-radius: var(--radius-pill);
+      margin-bottom: 6px;
+    }
+    .rt-order-title {
+      margin: 0;
+      font-size: 1.18rem;
+      color: var(--ink);
+      line-height: 1.25;
+    }
+    .rt-order-meta {
+      font-size: 0.8rem;
+      color: var(--ink-muted);
+      margin-top: 2px;
+    }
+    .rt-order-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 12px;
+      margin-bottom: 12px;
+      font-size: 0.86rem;
+      line-height: 1.48;
+      color: var(--ink);
+    }
+    .rt-order-items {
+      margin: 0 0 8px;
+      padding-left: 18px;
+    }
+    .rt-order-items li {
+      margin-bottom: 3px;
+    }
+    .rt-order-total {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border-strong);
+      font-weight: 800;
+      font-size: 0.96rem;
+      color: var(--green-dark);
+    }
+    .rt-order-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
   </style>
 <style>
 
@@ -6344,6 +6441,7 @@ selectedScheduleAdminWa: '',
     }
 
     function clearOrdersState() {
+      if (typeof stopOwnerOrdersRealtimeListener === 'function') stopOwnerOrdersRealtimeListener();
       state.orders = [];
       state.orderRevisions = [];
       state.ordersLoaded = false;
@@ -8033,58 +8131,69 @@ renderLunchView();
       const time = safeText(document.getElementById('custTime').value.trim(), 60);
       const note = safeText(document.getElementById('custNote').value.trim(), 300);
 
+      const isRevision = options.includeRevisionHeader !== false && state.orderDraft && state.orderDraft.customerConfirmedSent
+        && (state.orderDraft.status === 'revision_ready' || (state.orderDraft.status === 'awaiting_confirmation' && state.orderDraft.lastSentWasRevision));
       const lines = [];
-      if (orderCode) lines.push(`*Kode Pesanan:* ${orderCode}`);
-      if (options.includeRevisionHeader !== false && state.orderDraft && state.orderDraft.customerConfirmedSent
-        && (state.orderDraft.status === 'revision_ready' || (state.orderDraft.status === 'awaiting_confirmation' && state.orderDraft.lastSentWasRevision))) {
+      if (isRevision) {
         const activeRevisionNumber = state.orderDraft.status === 'awaiting_confirmation' && state.orderDraft.lastSentWasRevision
           ? Math.max(1, Number(state.orderDraft.revisionNumber) || 1)
           : Math.max(1, (Number(state.orderDraft.revisionNumber) || 0) + 1);
-        lines.push(`*KOREKSI PESANAN — REVISI KE-${activeRevisionNumber}*`);
-        lines.push('Mohon gunakan rincian terbaru ini sebagai pengganti rincian sebelumnya.');
+        lines.push(`🔄 *PERUBAHAN PESANAN (REVISI KE-${activeRevisionNumber})*`);
+        if (orderCode) lines.push(`Kode Pesanan: *${orderCode}*`);
+        lines.push('Mohon abaikan pesan sebelumnya — berikut rincian terbaru:');
+      } else {
+        lines.push(`Halo *${s.name}*, saya mau pesan:`);
+        if (orderCode) lines.push(`Kode Pesanan: *${orderCode}*`);
       }
-      lines.push(`Halo *${s.name}*, saya mau pesan:`);
       lines.push('');
+      lines.push(isRevision ? '*PESANAN TERBARU*' : '*DAFTAR PESANAN*');
       items.forEach((it, i) => {
         const unitInfo = it.qty > 1 ? ` (@${formatRupiah(it.menu.price)})` : '';
         lines.push(`${i + 1}. ${it.qty}x ${it.menu.name}${unitInfo} = ${formatRupiah(it.subtotal)}`);
       });
       lines.push('');
+      lines.push('*PENGANTARAN & TOTAL*');
+      lines.push(`Metode: ${state.deliveryMethod}`);
       const est = getShippingEstimate();
       if (est.mode === 'free') {
-        lines.push(`*Subtotal Makanan:* ${formatRupiah(total)}`);
-        lines.push(`*Jarak:* ±${formatKm(est.distanceKm)}`);
-        lines.push('*Ongkir:* GRATIS (hingga 5 km)');
-        lines.push(`*Total:* ${formatRupiah(total)}`);
+        lines.push(`Subtotal: ${formatRupiah(total)}`);
+        lines.push(`Jarak: ±${formatKm(est.distanceKm)}`);
+        lines.push('Ongkir: *GRATIS (promo maks. 5 km)*');
+        lines.push(`Total: *${formatRupiah(total)}*`);
       } else if (est.mode === 'gojek') {
-        lines.push(`*Subtotal Makanan:* ${formatRupiah(total)}`);
-        lines.push(`*Jarak:* ±${formatKm(est.distanceKm)}`);
-        lines.push('*Pengantaran:* Gojek');
-        lines.push('*Ongkir Gojek:* Sesuai tarif aplikasi');
-        lines.push(`*Total sementara:* ${formatRupiah(total)} + ongkir Gojek`);
+        lines.push(`Subtotal: ${formatRupiah(total)}`);
+        lines.push(`Jarak: ±${formatKm(est.distanceKm)}`);
+        lines.push('Ongkir: *Gojek (sesuai tarif aplikasi)*');
+        lines.push(`Total sementara: *${formatRupiah(total)} + ongkir Gojek*`);
       } else if (est.mode === 'pickup') {
-        lines.push(`*Ongkir:* Rp0 (Ambil di Depot)`);
-        lines.push(`*Total Harga:* ${formatRupiah(total)}`);
+        lines.push('Ongkir: *Rp0 (Ambil di Depot)*');
+        lines.push(`Total: *${formatRupiah(total)}*`);
       } else if (est.mode === 'out_of_range') {
-        lines.push(`*Subtotal Makanan:* ${formatRupiah(total)}`);
-        lines.push(`*Estimasi Jarak:* ±${formatKm(est.distanceKm)} (di luar jangkauan estimasi otomatis)`);
-        lines.push(`*Ongkir:* Mohon dikonfirmasi admin`);
+        lines.push(`Subtotal: ${formatRupiah(total)}`);
+        lines.push(`Jarak: ±${formatKm(est.distanceKm)} (di luar area otomatis)`);
+        lines.push('Ongkir: *Konfirmasi admin*');
       } else if (est.mode === 'pending') {
-        lines.push(`*Subtotal Makanan:* ${formatRupiah(total)}`);
-        lines.push(`*Ongkir:* Belum dihitung (mohon konfirmasi sesuai jarak)`);
+        lines.push(`Subtotal: ${formatRupiah(total)}`);
+        lines.push('Ongkir: *Konfirmasi sesuai jarak*');
       } else {
-        lines.push(`*Total Harga:* ${formatRupiah(total)}`);
+        lines.push(`Total: *${formatRupiah(total)}*`);
       }
-      lines.push(`*Metode:* ${state.deliveryMethod}`);
-      if (name) lines.push(`*Nama:* ${name}`);
-      if (state.deliveryMethod === 'Jasa Antar Makanan' && addr) lines.push(`*Alamat:* ${addr}`);
-      if (state.deliveryMethod === 'Jasa Antar Makanan' && state.customerCoords) {
-        lines.push(`*Titik Lokasi:* https://www.google.com/maps?q=${state.customerCoords.lat},${state.customerCoords.lng}`);
+      const hasCustDetails = Boolean(name || (state.deliveryMethod === 'Jasa Antar Makanan' && (addr || state.customerCoords)) || time || note);
+      if (hasCustDetails) {
+        lines.push('');
+        lines.push('*DATA PEMESAN*');
+        if (name) lines.push(`Nama: ${name}`);
+        if (state.deliveryMethod === 'Jasa Antar Makanan' && addr) lines.push(`Alamat: ${addr}`);
+        if (state.deliveryMethod === 'Jasa Antar Makanan' && state.customerCoords) {
+          lines.push(`Lokasi Maps: https://www.google.com/maps?q=${state.customerCoords.lat},${state.customerCoords.lng}`);
+        }
+        if (time) lines.push(`Jam: ${time}`);
+        if (note) lines.push(`Catatan: ${note}`);
       }
-      if (time) lines.push(`*Jam:* ${time}`);
-      if (note) lines.push(`*Catatan:* ${note}`);
       lines.push('');
-      lines.push('Mohon konfirmasi ketersediaan & total akhir (termasuk ongkir aktual) ya. Terima kasih 🙏');
+      lines.push(isRevision
+        ? 'Mohon konfirmasi perubahan pesanan ini ya. Terima kasih 🙏'
+        : 'Mohon konfirmasi ketersediaan & total akhirnya ya. Terima kasih 🙏');
       return lines.join('\n');
     }
 
@@ -8963,7 +9072,10 @@ renderLunchView();
               return;
             }
             state.currentUser = user || null;
-            if (user) state.lastAuthError = '';
+            if (user) {
+              state.lastAuthError = '';
+              if (typeof startOwnerOrdersRealtimeListener === 'function') startOwnerOrdersRealtimeListener();
+            }
             if (!user) clearOrdersState();
             updateOwnerButtonLabel();
             if (document.getElementById('adminOverlay').classList.contains('open')) {
@@ -9099,6 +9211,208 @@ renderLunchView();
         revisionNumber: Math.max(1, Number(raw.revisionNumber) || 1),
         revisionStatus: raw.status === 'applied' ? 'applied' : (raw.status === 'rejected' ? 'rejected' : 'pending')
       };
+    }
+
+
+    /* =====================================================================
+     * REAL-TIME POPUP PESANAN BARU (KHUSUS PEMILIK)
+     * ===================================================================== */
+    const _rtOrderState = {
+      unsub: null,
+      initialized: false,
+      seenIds: new Set(),
+      queue: [],
+      activeOrder: null,
+      busy: false
+    };
+
+    function playNewOrderChime() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const now = ctx.currentTime;
+        [587.33, 880].forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now + idx * 0.14);
+          gain.gain.setValueAtTime(0.0001, now + idx * 0.14);
+          gain.gain.exponentialRampToValueAtTime(0.14, now + idx * 0.14 + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.14 + 0.36);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + idx * 0.14);
+          osc.stop(now + idx * 0.14 + 0.4);
+        });
+      } catch (_) {}
+    }
+
+    function stopOwnerOrdersRealtimeListener() {
+      if (_rtOrderState.unsub) {
+        try { _rtOrderState.unsub(); } catch (_) {}
+        _rtOrderState.unsub = null;
+      }
+      _rtOrderState.initialized = false;
+      _rtOrderState.seenIds.clear();
+      _rtOrderState.queue = [];
+      _rtOrderState.activeOrder = null;
+      const overlay = document.getElementById('realtimeOrderOverlay');
+      if (overlay) overlay.classList.remove('open');
+    }
+
+    function renderNextRealtimeOrderPopup() {
+      const overlay = document.getElementById('realtimeOrderOverlay');
+      if (!overlay) return;
+      if (_rtOrderState.activeOrder || !_rtOrderState.queue.length || !isOwnerActive()) {
+        if (!_rtOrderState.activeOrder) overlay.classList.remove('open');
+        return;
+      }
+      const order = _rtOrderState.queue.shift();
+      _rtOrderState.activeOrder = order;
+
+      const title = document.getElementById('rtOrderTitle');
+      const meta = document.getElementById('rtOrderMeta');
+      const bodyEl = document.getElementById('rtOrderBody');
+      const queueNote = document.getElementById('rtOrderQueueNote');
+      const acceptBtn = document.getElementById('rtOrderAcceptBtn');
+      const rejectBtn = document.getElementById('rtOrderRejectBtn');
+      const laterBtn = document.getElementById('rtOrderLaterBtn');
+      const closeX = document.getElementById('rtOrderCloseX');
+
+      if (title) title.textContent = `Kode: ${order.orderCode || order.id}`;
+      const timeLabel = order.createdAt ? getWibDateParts(order.createdAt).dateTimeLabel + ' WIB' : 'Baru saja';
+      if (meta) meta.textContent = `${timeLabel} · ${order.orderType || 'Pesanan'}`;
+
+      const itemsHtml = (order.items || []).map((it) =>
+        `<li><strong>${Number(it.qty) || 1}x</strong> ${escapeHtml(it.name || 'Menu')} — ${escapeHtml(formatRupiah((Number(it.price) || 0) * (Number(it.qty) || 1)))}</li>`
+      ).join('') || '<li>Rincian item tersedia di daftar pesanan.</li>';
+
+      let extraHtml = '';
+      if (order.delivery && order.delivery.address) {
+        extraHtml += `<div style="margin-top:6px;font-size:0.82rem;color:var(--ink-muted);"><strong>Alamat:</strong> ${escapeHtml(order.delivery.address)}</div>`;
+      }
+      if (order.delivery && Number(order.delivery.distanceKm) > 0) {
+        const km = Number(order.delivery.distanceKm);
+        extraHtml += `<div style="margin-top:4px;font-size:0.82rem;color:${km <= 5 ? 'var(--green)' : 'var(--gold)'};"><strong>Jarak:</strong> ±${escapeHtml(formatKm(km))} (${km <= 5 ? 'GRATIS ongkir ≤ 5 km' : 'Gojek — tarif aplikasi'})</div>`;
+      }
+      if (order.note) {
+        extraHtml += `<div style="margin-top:4px;font-size:0.82rem;color:var(--ink-muted);"><strong>Catatan:</strong> ${escapeHtml(order.note)}</div>`;
+      }
+
+      if (bodyEl) {
+        bodyEl.innerHTML = `
+          <ul class="rt-order-items">${itemsHtml}</ul>
+          ${extraHtml}
+          <div class="rt-order-total">
+            <span>Total Makanan</span>
+            <span>${escapeHtml(formatRupiah(order.total || order.subtotal || 0))}</span>
+          </div>
+        `;
+      }
+      if (queueNote) {
+        queueNote.textContent = _rtOrderState.queue.length
+          ? `Ada ${_rtOrderState.queue.length} pesanan baru lainnya menunggu di antrean.`
+          : '';
+      }
+
+      const dismiss = () => {
+        _rtOrderState.activeOrder = null;
+        overlay.classList.remove('open');
+        setTimeout(renderNextRealtimeOrderPopup, 220);
+      };
+
+      const ensureOrderInState = () => {
+        if (!state.orders.some((o) => o.id === order.id)) {
+          state.orders.unshift({ ...order, includedByRevision: false });
+        }
+      };
+
+      if (acceptBtn) {
+        acceptBtn.disabled = false;
+        acceptBtn.textContent = '✅ Terima / ACC';
+        acceptBtn.onclick = async () => {
+          if (_rtOrderState.busy) return;
+          _rtOrderState.busy = true;
+          acceptBtn.disabled = true;
+          acceptBtn.textContent = 'Menyimpan...';
+          try {
+            ensureOrderInState();
+            await updateOrderStatus(order.id, 'selesai', false);
+            dismiss();
+          } finally {
+            _rtOrderState.busy = false;
+          }
+        };
+      }
+      if (rejectBtn) {
+        rejectBtn.disabled = false;
+        rejectBtn.textContent = '❌ Tolak';
+        rejectBtn.onclick = async () => {
+          if (_rtOrderState.busy) return;
+          if (!confirm(`Tolak / batalkan pesanan ${order.orderCode || order.id}?`)) return;
+          _rtOrderState.busy = true;
+          rejectBtn.disabled = true;
+          rejectBtn.textContent = 'Membatalkan...';
+          try {
+            ensureOrderInState();
+            await updateOrderStatus(order.id, 'batal', false);
+            dismiss();
+          } finally {
+            _rtOrderState.busy = false;
+          }
+        };
+      }
+      if (laterBtn) laterBtn.onclick = dismiss;
+      if (closeX) closeX.onclick = dismiss;
+
+      overlay.classList.add('open');
+      playNewOrderChime();
+    }
+
+    function startOwnerOrdersRealtimeListener() {
+      if (!isFirebaseConfigured() || !state.firebaseReady || !isOwnerActive()) return;
+      if (_rtOrderState.unsub) return;
+      try {
+        const { fsMod } = state.firebaseMod;
+        const q = fsMod.query(
+          fsMod.collection(state.firebaseDb, FIRESTORE_ORDERS_COLLECTION),
+          fsMod.where('status', '==', 'pending')
+        );
+        _rtOrderState.unsub = fsMod.onSnapshot(q, (snap) => {
+          if (!isOwnerActive()) {
+            stopOwnerOrdersRealtimeListener();
+            return;
+          }
+          if (!_rtOrderState.initialized) {
+            snap.docs.forEach((d) => _rtOrderState.seenIds.add(d.id));
+            _rtOrderState.initialized = true;
+            return;
+          }
+          let hasNew = false;
+          snap.docChanges().forEach((change) => {
+            if (change.type === 'added' && !_rtOrderState.seenIds.has(change.doc.id)) {
+              _rtOrderState.seenIds.add(change.doc.id);
+              const order = normalizeOrderDoc(change.doc);
+              if (!state.orders.some((o) => o.id === order.id)) {
+                state.orders.unshift({ ...order, includedByRevision: false });
+              }
+              _rtOrderState.queue.push(order);
+              hasNew = true;
+            }
+          });
+          if (hasNew) {
+            if (document.getElementById('adminOverlay').classList.contains('open') && state.adminTab === 'analytics') {
+              renderAdminPanel();
+            }
+            renderNextRealtimeOrderPopup();
+          }
+        }, (err) => {
+          console.warn('Owner realtime orders listener error:', err && err.message ? err.message : err);
+        });
+      } catch (err) {
+        console.warn('Failed to start owner realtime listener:', err);
+      }
     }
 
     async function fetchOrdersForRange() {
@@ -10348,11 +10662,14 @@ renderLunchView();
         });
       } else if (state.adminTab === 'menus') {
         body.innerHTML = verifyBanner + `
+          <div class="alert-box alert-info" style="margin-bottom:12px;font-size:0.82rem;line-height:1.45;">
+            <strong>Panduan singkat Kelola Menu:</strong><br/>
+            • Klik <strong>+ Tambah Menu Baru</strong> untuk menambah menu.<br/>
+            • Klik <strong>Edit</strong> untuk ubah nama, harga, foto, atau status (Tersedia / Habis / Pre-Order).<br/>
+            • Tombol <strong>↑ ↓</strong> untuk mengatur urutan tampil di halaman pelanggan.
+          </div>
           <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;flex-wrap:wrap;">
-            <div>
-              <strong>Daftar Menu (${state.data.menus.length})</strong>
-              <div class="field-hint">Tip: Periksa &amp; sesuaikan nama varian contoh, harga, serta unggah foto makanan asli.</div>
-            </div>
+            <strong>Daftar Menu (${state.data.menus.length})</strong>
             <button class="btn btn-primary btn-sm" type="button" id="addNewMenuBtn">+ Tambah Menu Baru</button>
           </div>
           <div id="adminMenusList">
@@ -10361,7 +10678,7 @@ renderLunchView();
                 <div class="admin-thumb">${renderMenuMedia(m)}</div>
                 <div class="admin-row-info">
                   <div class="admin-row-title">${escapeHtml(m.name)}</div>
-                  <div class="admin-row-meta">${escapeHtml(m.category)} · ${escapeHtml(formatRupiah(m.price))} · ${m.status === 'soldout' ? 'Habis' : (m.status === 'preorder' ? 'Pre-Order' : 'Tersedia')}</div>
+                  <div class="admin-row-meta">${escapeHtml(m.category)} · ${escapeHtml(formatRupiah(m.price))} · <span style="font-weight:700;color:${m.status === 'soldout' ? 'var(--red)' : (m.status === 'preorder' ? 'var(--gold)' : 'var(--green)')};">${m.status === 'soldout' ? 'Habis' : (m.status === 'preorder' ? 'Pre-Order' : 'Tersedia')}</span></div>
                 </div>
                 <div class="admin-row-actions">
                   <button class="btn btn-outline btn-sm" type="button" data-mvup="${i}" title="Naik" ${i === 0 ? 'disabled' : ''}>↑</button>
@@ -12433,6 +12750,7 @@ service cloud.firestore {
       var od = typeof state !== 'undefined' ? state.orderDraft : null;
       var alreadyConfirmed = Boolean(od && od.currentMessageConfirmed && ['synced', 'disabled'].includes(od.syncState));
       confirmBtn.hidden = alreadyConfirmed;
+      confirmBtn.style.display = alreadyConfirmed ? 'none' : '';
       confirmBtn.disabled = Boolean(od && od.syncState === 'syncing');
       confirmBtn.textContent = od && od.currentMessageConfirmed && od.syncState === 'failed' ? 'Coba lagi' : 'Saya sudah mengirim';
       confirmBtn.onclick = async function () {
@@ -12445,6 +12763,7 @@ service cloud.firestore {
             : await confirmCustomerOrderSent();
           if (result && result.ok) {
             confirmBtn.hidden = true;
+            confirmBtn.style.display = 'none';
             if (title) title.textContent = 'Terima kasih sudah memesan! 💚';
             if (copy) copy.textContent = result.manual
               ? 'Terima kasih sudah memesan di Depot Bu Laura. Pesananmu sudah terkirim melalui WhatsApp. Admin kami akan segera memeriksa pesan dan menghubungimu untuk konfirmasi.'
@@ -13019,8 +13338,14 @@ renderAdminPanel = function () {
         <div class="upload-row" style="align-items:center;">
           <div class="admin-slot-preview">${renderMenuMedia({ name: d.label, imageUrl: d.imageUrl, svgType: d.svgType })}</div>
           <div style="flex:1;min-width:180px;display:grid;gap:6px;">
-            <input type="text" class="wc-img" value="${escapeHtml(d.imageUrl || '')}" placeholder="URL foto utama https://... (opsional)" style="padding:6px 10px;border:1px solid var(--border-strong);border-radius:9px;font-size:0.8rem;" />
-            <textarea class="wc-imgs" rows="2" placeholder="URL foto tambahan (satu URL per baris, maks. 8 foto)">${escapeHtml((d.imageUrls || []).filter((url) => url !== d.imageUrl).join('\n'))}</textarea>
+            <div style="font-size:0.75rem;color:var(--ink-muted);">Upload foto langsung dengan tombol di bawah (opsi URL hanya untuk lanjutan).</div>
+            <details style="font-size:0.75rem;">
+              <summary style="cursor:pointer;color:var(--ink-soft);">Opsi lanjutan: isi link foto (URL)</summary>
+              <div style="display:grid;gap:6px;margin-top:6px;">
+                <input type="text" class="wc-img" value="${escapeHtml(d.imageUrl || '')}" placeholder="URL foto utama https://... (opsional)" style="padding:6px 10px;border:1px solid var(--border-strong);border-radius:9px;font-size:0.8rem;" />
+                <textarea class="wc-imgs" rows="2" placeholder="URL foto tambahan (satu URL per baris, maks. 8 foto)">${escapeHtml((d.imageUrls || []).filter((url) => url !== d.imageUrl).join('\n'))}</textarea>
+              </div>
+            </details>
             <div style="display:flex;flex-wrap:wrap;gap:6px;">
               <label class="btn btn-soft btn-sm" style="cursor:pointer;padding:4px 10px;font-size:0.75rem;">📷 Upload 1 foto<input type="file" class="wc-file hidden" accept="image/jpeg,image/png,image/webp,image/gif" /></label>
               <label class="btn btn-soft btn-sm" style="cursor:pointer;padding:4px 10px;font-size:0.75rem;">＋ Beberapa foto<input type="file" class="wc-files hidden" accept="image/jpeg,image/png,image/webp,image/gif" multiple /></label>
@@ -13059,7 +13384,12 @@ renderAdminPanel = function () {
   }).join('');
 
   body.innerHTML = `
-    <div class="alert-box alert-info"><strong>Rotasi Mingguan:</strong> Tersimpan di dalam <code>store.weeklySchedules</code> (sinkron Firebase tanpa mengubah Firestore Rules).</div>
+    <div class="alert-box alert-info" style="font-size:0.82rem;line-height:1.45;">
+      <strong>Cara mengatur Jadwal Mingguan:</strong><br/>
+      1. Atur <strong>Harga Paket</strong> dan <strong>Info Banner</strong> di bawah.<br/>
+      2. Ubah daftar lauk / status <strong>BUKA atau LIBUR</strong> tiap hari Senin–Jum'at.<br/>
+      3. Kalau sudah selesai, klik tombol <strong>Simpan Jadwal</strong> di bagian paling bawah.
+    </div>
     <h3 style="margin:0 0 8px;">1. Harga Global Paket</h3>
     <div class="grid-3" style="background:var(--bg);border:1px solid var(--border);border-radius:var(--radius-sm);padding:12px;margin-bottom:14px;">
       <div>
@@ -13649,5 +13979,26 @@ renderAdminPanel = function () {
 })();
 </script>
 
+
+  <!-- Real-time Incoming Order Popup (Owner Only) -->
+  <div id="realtimeOrderOverlay" class="rt-order-overlay" role="alertdialog" aria-modal="true" aria-labelledby="rtOrderTitle">
+    <div class="rt-order-card">
+      <div class="rt-order-head">
+        <div>
+          <div class="rt-order-badge">🔔 Pesanan Baru (Real-Time)</div>
+          <h3 class="rt-order-title" id="rtOrderTitle">Konfirmasi Pesanan</h3>
+          <div class="rt-order-meta" id="rtOrderMeta"></div>
+        </div>
+        <button type="button" class="btn btn-outline btn-sm" id="rtOrderCloseX" aria-label="Tutup" style="padding:4px 9px;">✕</button>
+      </div>
+      <div class="rt-order-box" id="rtOrderBody"></div>
+      <div class="rt-order-actions">
+        <button type="button" class="btn btn-primary" id="rtOrderAcceptBtn">✅ Terima / ACC</button>
+        <button type="button" class="btn btn-danger-soft" id="rtOrderRejectBtn">❌ Tolak</button>
+      </div>
+      <button type="button" class="btn btn-outline btn-sm" id="rtOrderLaterBtn" style="width:100%;">Nanti Dulu (Tetap di Daftar Pesanan)</button>
+      <div id="rtOrderQueueNote" class="field-hint" style="text-align:center;margin-top:6px;"></div>
+    </div>
+  </div>
 </body>
 </html>
