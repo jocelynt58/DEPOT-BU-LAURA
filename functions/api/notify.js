@@ -183,6 +183,74 @@ export async function onRequestPost(context) {
       return new Response(JSON.stringify({ ok: false, error: 'Payload tidak valid.' }), { status: 400, headers });
     }
 
+    const serviceAccount = JSON.parse(rawSecret);
+    const accessToken = await getGoogleAccessToken(serviceAccount);
+
+    // Mode tes notifikasi khusus pemilik (terverifikasi token Firebase Auth)
+    if (body.type === 'test') {
+      const authHeader = request.headers.get('Authorization') || '';
+      const idToken = authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : '';
+      if (!idToken) {
+        return new Response(JSON.stringify({ ok: false, error: 'Login pemilik diperlukan untuk tes notif.' }), { status: 401, headers });
+      }
+      const verifyResp = await fetch('https://identitytoolkit.googleapis.com/v1/accounts:lookup', {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${accessToken}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ idToken })
+      });
+      if (!verifyResp.ok) {
+        return new Response(JSON.stringify({ ok: false, error: 'Token login pemilik tidak valid.' }), { status: 401, headers });
+      }
+      const verifyData = await verifyResp.json().catch(() => ({}));
+      const authUser = verifyData && Array.isArray(verifyData.users) ? verifyData.users[0] : null;
+      const authEmail = authUser && typeof authUser.email === 'string' ? authUser.email.toLowerCase() : '';
+      if (!authUser || !authUser.emailVerified || authEmail !== 'pratamaariya445@gmail.com') {
+        return new Response(JSON.stringify({ ok: false, error: 'Hanya akun pemilik yang boleh mengirim tes notif.' }), { status: 403, headers });
+      }
+      const ownerTokens = await listActiveOwnerTokens(accessToken);
+      if (!ownerTokens.length) {
+        return new Response(JSON.stringify({ ok: false, error: 'Belum ada token HP tersimpan di admin_push_tokens.' }), { status: 404, headers });
+      }
+      let sent = 0;
+      let failed = 0;
+      let lastErr = '';
+      const fcmUrl = `https://fcm.googleapis.com/v1/projects/${PROJECT_ID}/messages:send`;
+      await Promise.all(ownerTokens.map(async ({ name, token }) => {
+        const resp = await fetch(fcmUrl, {
+          method: 'POST',
+          headers: { Authorization: `Bearer ${accessToken}`, 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            message: {
+              token,
+              data: {
+                title: '🧪 Tes Notif — Depot Bu Laura',
+                body: 'Mantap! Notifikasi HP sudah aktif dan siap menerima pesanan masuk.',
+                orderCode: 'TEST',
+                type: 'test',
+                url: SITE_URL
+              },
+              webpush: {
+                headers: { Urgency: 'high', TTL: '300' },
+                fcm_options: { link: SITE_URL }
+              }
+            }
+          })
+        });
+        if (resp.ok) sent++;
+        else {
+          failed++;
+          lastErr = await resp.text().catch(() => '');
+          if (lastErr.includes('UNREGISTERED') || lastErr.includes('NOT_FOUND')) {
+            await deleteFirestoreDocByName(accessToken, name);
+          }
+        }
+      }));
+      return new Response(JSON.stringify({ ok: sent > 0, sent, failed, error: sent > 0 ? '' : lastErr.slice(0, 180) }), { status: sent > 0 ? 200 : 500, headers });
+    }
+
     const orderCode = String(body.orderCode || '').trim().toUpperCase();
     const isRevision = body.type === 'revision' || Boolean(body.isRevision);
     const revNum = Math.max(1, Number(body.revisionNumber) || 1);
@@ -190,9 +258,6 @@ export async function onRequestPost(context) {
     if (!/^DBL-[0-9]{6}-[A-Z0-9]{4,6}$/.test(orderCode)) {
       return new Response(JSON.stringify({ ok: false, error: 'Kode pesanan tidak valid.' }), { status: 400, headers });
     }
-
-    const serviceAccount = JSON.parse(rawSecret);
-    const accessToken = await getGoogleAccessToken(serviceAccount);
 
     // Verifikasi langsung ke Firestore agar endpoint ini tidak bisa disalahgunakan untuk spam
     const verifyPath = isRevision
