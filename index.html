@@ -5839,17 +5839,17 @@ input, textarea, select { max-width: 100%; }
         </article>
 
         <!-- Slide 3: Promo Malam Tahun Baru -->
-        <article class="promo-slide promo-slide--newyear" aria-label="Promo Spesial Malam Tahun Baru">
+        <article class="promo-slide promo-slide--newyear" aria-label="Promo SPESIAL TAHUN BARU">
           <div class="promo-slide-top">
             <div class="promo-slide-icon" aria-hidden="true">🎉</div>
             <div class="promo-slide-copy">
-              <span class="promo-slide-eyebrow">Malam Tahun Baru • Diskon Rp3.000</span>
-              <h2 class="promo-slide-title">Lauk Praktis <span>Kumpul Keluarga</span></h2>
-              <p class="promo-slide-desc">Masukkan <strong>Lauk Bandeng Presto</strong> + <strong>Nasi Udang Kriuk</strong> ke keranjang untuk potongan otomatis <strong>Rp3.000</strong>. Wajib pesan H-1.</p>
+              <span class="promo-slide-eyebrow">SPESIAL TAHUN BARU • 31 DESEMBER – 1 JANUARI</span>
+              <h2 class="promo-slide-title">SPESIAL <span>TAHUN BARU</span></h2>
+              <p class="promo-slide-desc">Masukkan <strong>Lauk Bandeng Presto</strong> + <strong>Nasi Udang Kriuk</strong> ke keranjang untuk potongan otomatis <strong>Rp3.000</strong>. Berlaku hanya 31 Desember – 1 Januari.</p>
             </div>
           </div>
           <div class="promo-slide-foot">
-            <span class="promo-slide-tag">Wajib pesan H-1 • Konfirmasi WA</span>
+            <span class="promo-slide-tag">Periode 31 Desember – 1 Januari</span>
             <a class="promo-slide-cta" href="#daftar-menu">Lihat Menu →</a>
           </div>
         </article>
@@ -8526,9 +8526,11 @@ renderLunchView();
       const names = (items || []).map((it) => String(it.menu ? it.menu.name : it.name || '').trim().toLowerCase());
       const has = (name) => names.some((itemName) => itemName.includes(name.toLowerCase()));
       const mixMatch = ['Nasi Udang Kriuk', 'Nasi DAR DER DOR', 'Lauk Bandeng Presto'].every(has);
-      const newYear = has('Lauk Bandeng Presto') && has('Nasi Udang Kriuk');
+      const wib = getWibDateParts();
+      const isNewYearPromoPeriod = (wib.month === '12' && wib.day === '31') || (wib.month === '01' && wib.day === '01');
+      const newYear = isNewYearPromoPeriod && has('Lauk Bandeng Presto') && has('Nasi Udang Kriuk');
       if (mixMatch) return { discount: 3000, label: 'Promo Mix & Match 3 Karakter Rasa', code: 'mix_match' };
-      if (newYear) return { discount: 3000, label: 'Promo Malam Tahun Baru', code: 'new_year' };
+      if (newYear) return { discount: 3000, label: 'SPESIAL TAHUN BARU', code: 'new_year' };
       return { discount: 0, label: '', code: '' };
     }
 
