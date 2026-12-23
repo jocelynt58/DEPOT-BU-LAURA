@@ -7056,7 +7056,7 @@ selectedScheduleAdminWa: '',
           if (pill) {
             if (est.mode === 'free') {
               pill.className = 'shipping-pill ok';
-              pill.textContent = `${formatKm(est.distanceKm)} • GRATIS`;
+              pill.textContent = est.distanceKm ? `${formatKm(est.distanceKm)} • GRATIS` : '20 PCS • GRATIS';
             } else if (est.mode === 'need_min_qty') {
               pill.className = 'shipping-pill warn';
               pill.textContent = `Kurang ${est.missingQty} box`;
@@ -7151,7 +7151,7 @@ selectedScheduleAdminWa: '',
           shipValue = 'Tentukan lokasi';
           totalLabel = 'Total Sementara';
           totalValue = `${formatRupiah(payableSubtotal)} + ongkir`;
-          extraNote = 'Klik Pakai GPS atau tempel link/koordinat Google Maps untuk menghitung jarak otomatis (gratis hingga 5 km).';
+          extraNote = count >= 20 ? 'Pesanan 20 pcs mendapat free ongkir.' : 'Cek jarak via GPS / Google Maps. Minimal 3 pcs untuk diskon ongkir 100% hingga 5 km; atau 20 pcs untuk free ongkir.';
         }
 
         sumBox.innerHTML = `
@@ -7160,7 +7160,6 @@ selectedScheduleAdminWa: '',
             <span>Subtotal</span>
             <span>${escapeHtml(formatRupiah(subtotal))}</span>
           </div>
-          ${promotion.discount > 0 ? `<div class="price-summary-row" style="color:var(--green-dark);font-weight:800;"><span>🎉 ${escapeHtml(promotion.label)}</span><span>-${escapeHtml(formatRupiah(promotion.discount))}</span></div>` : ''}
           ${est.mode !== 'disabled' ? `
             <div class="price-summary-row">
               <span>Ongkir</span>
@@ -8669,8 +8668,8 @@ renderLunchView();
       const est = getShippingEstimate();
       if (est.mode === 'free') {
         lines.push(`Subtotal: ${formatRupiah(total)}`);
-        lines.push(`Jarak: ±${formatKm(est.distanceKm)}`);
-        lines.push('Ongkir: *GRATIS (promo maks. 5 km)*');
+        if (est.distanceKm) lines.push(`Jarak: ±${formatKm(est.distanceKm)}`);
+        lines.push(count >= 20 ? 'Ongkir: *GRATIS (promo min. 20 pcs)*' : 'Ongkir: *GRATIS (min. 3 pcs, maks. 5 km)*');
         lines.push(`Total: *${formatRupiah(payableTotal)}*`);
       } else if (est.mode === 'gojek') {
         lines.push(`Subtotal: ${formatRupiah(total)}`);
