@@ -147,8 +147,9 @@ async function listActiveOwnerTokens(accessToken) {
     const fields = doc.fields || {};
     const active = fields.active && fields.active.booleanValue === true;
     const token = extractFirestoreString(fields.token).trim();
+    const device = extractFirestoreString(fields.device).trim();
     if (active && token) {
-      results.push({ name: doc.name, token });
+      results.push({ name: doc.name, token, device });
     }
   }
   return results;
@@ -171,6 +172,38 @@ export async function onRequestPost(context) {
   const headers = corsHeaders(request);
 
   try {
+    const buildFcmMessage = ({ token, device, title: t, body: b, orderCode: oc, type: tp, ttl }) => {
+      const isNative = String(device || '').startsWith('Android Native APK');
+      const tag = oc ? `dbl-order-${oc}` : 'dbl-order-alert';
+      const baseMsg = {
+        token,
+        data: { title: t, body: b, orderCode: oc, type: tp, url: SITE_URL }
+      };
+      if (isNative) {
+        return {
+          ...baseMsg,
+          android: {
+            priority: 'HIGH',
+            ttl: `${ttl}s`,
+            notification: {
+              channel_id: 'dbl_orders_high',
+              title: t,
+              body: b,
+              sound: 'default',
+              tag
+            }
+          }
+        };
+      }
+      return {
+        ...baseMsg,
+        webpush: {
+          headers: { Urgency: 'high', TTL: String(ttl) },
+          fcm_options: { link: SITE_URL }
+        }
+      };
+    };
+
     const rawSecret = env && env.FIREBASE_SERVICE_ACCOUNT_JSON;
     if (!rawSecret) {
       return new Response(
@@ -220,25 +253,20 @@ export async function onRequestPost(context) {
       let failed = 0;
       let lastErr = '';
       const fcmUrl = `https://fcm.googleapis.com/v1/projects/${PROJECT_ID}/messages:send`;
-      await Promise.all(ownerTokens.map(async ({ name, token }) => {
+      await Promise.all(ownerTokens.map(async ({ name, token, device }) => {
         const resp = await fetch(fcmUrl, {
           method: 'POST',
           headers: { Authorization: `Bearer ${accessToken}`, 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            message: {
+            message: buildFcmMessage({
               token,
-              data: {
-                title: 'Ada pesanan masuk',
-                body: 'Tes berhasil! Nanti notif seperti ini muncul saat customer menekan Saya sudah mengirim.',
-                orderCode: 'TEST',
-                type: 'test',
-                url: SITE_URL
-              },
-              webpush: {
-                headers: { Urgency: 'high', TTL: '300' },
-                fcm_options: { link: SITE_URL }
-              }
-            }
+              device,
+              title: 'Ada pesanan masuk',
+              body: 'Tes berhasil! Nanti notif seperti ini muncul saat customer menekan Saya sudah mengirim.',
+              orderCode: 'TEST',
+              type: 'test',
+              ttl: 300
+            })
           })
         });
         if (resp.ok) sent++;
@@ -308,7 +336,7 @@ export async function onRequestPost(context) {
     const fcmUrl = `https://fcm.googleapis.com/v1/projects/${PROJECT_ID}/messages:send`;
 
     await Promise.all(
-      ownerTokens.map(async ({ name, token }) => {
+      ownerTokens.map(async ({ name, token, device }) => {
         const resp = await fetch(fcmUrl, {
           method: 'POST',
           headers: {
@@ -316,25 +344,15 @@ export async function onRequestPost(context) {
             'Content-Type': 'application/json'
           },
           body: JSON.stringify({
-            message: {
+            message: buildFcmMessage({
               token,
-              data: {
-                title,
-                body: messageBody,
-                orderCode,
-                type: isRevision ? 'revision' : 'new_order',
-                url: SITE_URL
-              },
-              webpush: {
-                headers: {
-                  Urgency: 'high',
-                  TTL: '86400'
-                },
-                fcm_options: {
-                  link: SITE_URL
-                }
-              }
-            }
+              device,
+              title,
+              body: messageBody,
+              orderCode,
+              type: isRevision ? 'revision' : 'new_order',
+              ttl: 86400
+            })
           })
         });
         if (resp.ok) {
