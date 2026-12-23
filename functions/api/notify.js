@@ -228,8 +228,8 @@ export async function onRequestPost(context) {
             message: {
               token,
               data: {
-                title: '🧪 Tes Notif — Depot Bu Laura',
-                body: 'Mantap! Notifikasi HP sudah aktif dan siap menerima pesanan masuk.',
+                title: 'Ada pesanan masuk',
+                body: 'Tes berhasil! Nanti notif seperti ini muncul saat customer menekan Saya sudah mengirim.',
                 orderCode: 'TEST',
                 type: 'test',
                 url: SITE_URL
@@ -265,7 +265,11 @@ export async function onRequestPost(context) {
     const verifyPath = isRevision
       ? `order_revisions/${orderCode}-R${revNum}`
       : `orders/${orderCode}`;
-    const verifiedDoc = await fetchDocFromFirestore(accessToken, verifyPath);
+    let verifiedDoc = await fetchDocFromFirestore(accessToken, verifyPath);
+    if (!verifiedDoc || !verifiedDoc.fields) {
+      await new Promise((r) => setTimeout(r, 400));
+      verifiedDoc = await fetchDocFromFirestore(accessToken, verifyPath);
+    }
     if (!verifiedDoc || !verifiedDoc.fields) {
       return new Response(JSON.stringify({ ok: false, error: 'Pesanan tidak ditemukan di Firestore.' }), { status: 404, headers });
     }
@@ -288,11 +292,11 @@ export async function onRequestPost(context) {
     const itemsText = summarizeItems(items);
 
     const title = isRevision
-      ? `🔄 Revisi Pesanan ${orderCode} (ke-${revNum})`
-      : `🛎️ Pesanan Baru ${orderCode} (${formatRupiah(total)})`;
+      ? 'Ada pesanan masuk (Revisi)'
+      : 'Ada pesanan masuk';
     const messageBody = isRevision
-      ? `Total baru ${formatRupiah(total)} • ${itemsText}`
-      : `${orderType} • ${itemsText}`;
+      ? `Kode ${orderCode} • Ada perubahan pesanan.`
+      : `Kode ${orderCode} • Ketuk untuk membuka Panel Pemilik.`;
 
     const ownerTokens = await listActiveOwnerTokens(accessToken);
     if (!ownerTokens.length) {
