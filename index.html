@@ -5666,6 +5666,21 @@ input, textarea, select { max-width: 100%; }
     #adminOverlay .analytics-table .btn-sm { font-size: .82rem; padding: 7px 12px; min-height: 36px; }
     #adminOverlay #analyticsSearchInput { font-size: .88rem !important; padding: 9px 14px !important; min-height: 40px; }
   </style>
+<style>
+/* Perapian panel menu pada layar sentuh dan desktop */
+.admin-menu-group { margin:14px 0 20px; padding:12px; border:1px solid var(--border); border-radius:16px; background:var(--surface-soft); }
+.admin-menu-group h4 { display:flex; flex-wrap:wrap; align-items:baseline; gap:6px 10px; margin:0 0 12px; color:var(--green-dark); font-size:.98rem; }
+.admin-menu-group h4 small { color:var(--ink-muted); font-size:.72rem; font-weight:500; }
+.admin-menu-row { display:grid; grid-template-columns:76px minmax(0,1fr); gap:10px 12px; align-items:center; padding:12px; margin:0 0 10px; border-radius:14px; background:var(--surface); box-shadow:var(--shadow-sm); }
+.admin-menu-row:last-child { margin-bottom:0; }
+.admin-thumb { width:76px; height:76px; border-radius:12px; }
+.admin-row-info { min-width:0; }
+.admin-row-title { white-space:normal; overflow-wrap:anywhere; line-height:1.3; }
+.admin-row-meta { margin-top:4px; line-height:1.45; }
+.admin-row-actions { grid-column:1 / -1; display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:7px; justify-content:stretch; }
+.admin-row-actions .btn { min-width:0; padding:8px 5px; white-space:nowrap; font-size:.76rem; }
+@media(max-width:420px){.admin-menu-group{padding:9px}.admin-menu-row{grid-template-columns:64px minmax(0,1fr);padding:10px;gap:9px}.admin-thumb{width:64px;height:64px}.admin-row-actions{grid-template-columns:repeat(3,minmax(0,1fr))}.admin-row-actions .btn{font-size:.72rem}}
+</style>
 </head>
 <body>
 
@@ -5793,14 +5808,14 @@ input, textarea, select { max-width: 100%; }
           </div>
         </article>
 
-        <!-- Slide 2: Promo Mix & Match (gimmick 3 karakter rasa, tanpa potongan harga) -->
+        <!-- Slide 2: Promo Mix & Match dengan diskon otomatis Rp3.000 -->
         <article class="promo-slide promo-slide--mixmatch" aria-label="Gimmick Mix and Match 3 Karakter Rasa">
           <div class="promo-slide-top">
             <div class="promo-slide-icon" aria-hidden="true">🎲</div>
             <div class="promo-slide-copy">
-              <span class="promo-slide-eyebrow">Mix &amp; Match • Serba 15 RB</span>
+              <span class="promo-slide-eyebrow">Mix &amp; Match • Diskon Rp3.000</span>
               <h2 class="promo-slide-title">3 Box, <span>3 Karakter Rasa!</span></h2>
-              <p class="promo-slide-desc">Coba serunya beda tekstur dalam 1 pesanan: <strong>Kriuk</strong> (Nasi Udang Kriuk), <strong>Pedas</strong> (Nasi DAR DER DOR 🔥), &amp; <strong>Gurih Lembut</strong> (Lauk Bandeng Presto)!</p>
+              <p class="promo-slide-desc">Masukkan Nasi Udang Kriuk + Nasi DAR DER DOR + Lauk Bandeng Presto ke keranjang untuk otomatis hemat <strong>Rp3.000</strong>.</p>
             </div>
           </div>
           <div class="promo-slide-foot">
@@ -5814,9 +5829,9 @@ input, textarea, select { max-width: 100%; }
           <div class="promo-slide-top">
             <div class="promo-slide-icon" aria-hidden="true">🎉</div>
             <div class="promo-slide-copy">
-              <span class="promo-slide-eyebrow">Spesial Malam Tahun Baru</span>
+              <span class="promo-slide-eyebrow">Malam Tahun Baru • Diskon Rp3.000</span>
               <h2 class="promo-slide-title">Lauk Praktis <span>Kumpul Keluarga</span></h2>
-              <p class="promo-slide-desc">Pasangkan menu harian <strong>Lauk Bandeng Presto</strong> + <strong>Nasi Udang Kriuk</strong> — tinggal santap tanpa repot masak. <strong>Wajib pesan H-1!</strong></p>
+              <p class="promo-slide-desc">Masukkan <strong>Lauk Bandeng Presto</strong> + <strong>Nasi Udang Kriuk</strong> ke keranjang untuk potongan otomatis <strong>Rp3.000</strong>. Wajib pesan H-1.</p>
             </div>
           </div>
           <div class="promo-slide-foot">
@@ -6979,6 +6994,8 @@ selectedScheduleAdminWa: '',
         ? { items: itemsOpt, total: subtotalOpt, count: countOpt }
         : getCartDetails();
       const subtotal = details.total;
+      const promotion = getCartPromotionDetails(details.items);
+      const payableSubtotal = Math.max(0, subtotal - promotion.discount);
       const count = details.count;
       const est = getShippingEstimate();
       const cfg = est.cfg;
@@ -6989,25 +7006,25 @@ selectedScheduleAdminWa: '',
       if (fcCount && fcTotal) {
         if (est.mode === 'free') {
           fcCount.textContent = `${count} item • Ongkir gratis`;
-          fcTotal.textContent = formatRupiah(subtotal);
+          fcTotal.textContent = formatRupiah(payableSubtotal);
         } else if (est.mode === 'need_min_qty') {
           fcCount.textContent = `${count} item • +${est.missingQty} box utk gratis ongkir`;
-          fcTotal.textContent = `${formatRupiah(subtotal)} + ongkir`;
+          fcTotal.textContent = `${formatRupiah(payableSubtotal)} + ongkir`;
         } else if (est.mode === 'gojek') {
           fcCount.textContent = `${count} item • Pengiriman Gojek`;
-          fcTotal.textContent = `${formatRupiah(subtotal)} + ongkir Gojek`;
+          fcTotal.textContent = `${formatRupiah(payableSubtotal)} + ongkir Gojek`;
         } else if (est.mode === 'pickup') {
           fcCount.textContent = `${count} item • Ambil di Depot`;
-          fcTotal.textContent = formatRupiah(subtotal);
+          fcTotal.textContent = formatRupiah(payableSubtotal);
         } else if (est.mode === 'out_of_range') {
           fcCount.textContent = `${count} item • Jarak >${cfg.maxDistanceKm} km`;
-          fcTotal.textContent = `${formatRupiah(subtotal)} + ongkir`;
+          fcTotal.textContent = `${formatRupiah(payableSubtotal)} + ongkir`;
         } else if (est.mode === 'pending') {
           fcCount.textContent = `${count} item • +ongkir`;
-          fcTotal.textContent = `${formatRupiah(subtotal)} + ongkir`;
+          fcTotal.textContent = `${formatRupiah(payableSubtotal)} + ongkir`;
         } else {
           fcCount.textContent = `${count} item dipilih`;
-          fcTotal.textContent = formatRupiah(subtotal);
+          fcTotal.textContent = formatRupiah(payableSubtotal);
         }
       }
 
@@ -7104,37 +7121,37 @@ selectedScheduleAdminWa: '',
         let shipLabel = 'Estimasi Ongkir';
         let shipValue = '—';
         let totalLabel = 'Total Perkiraan';
-        let totalValue = formatRupiah(subtotal);
+        let totalValue = formatRupiah(payableSubtotal);
         let extraNote = '';
 
         if (est.mode === 'free') {
           shipLabel = `Ongkir (±${formatKm(est.distanceKm)})`;
           shipValue = 'GRATIS';
           totalLabel = 'Total';
-          totalValue = formatRupiah(subtotal);
+          totalValue = formatRupiah(payableSubtotal);
           extraNote = 'Gratis untuk jarak rute hingga 5 km.';
         } else if (est.mode === 'gojek') {
           shipLabel = `Pengantaran Gojek (±${formatKm(est.distanceKm)})`;
           shipValue = 'Sesuai tarif aplikasi';
           totalLabel = 'Total sementara';
-          totalValue = `${formatRupiah(subtotal)} + ongkir Gojek`;
+          totalValue = `${formatRupiah(payableSubtotal)} + ongkir Gojek`;
           extraNote = 'Ongkir Gojek mengikuti tarif aplikasi dan dibayar pelanggan.';
         } else if (est.mode === 'pickup') {
           shipLabel = 'Ongkos Kirim';
           shipValue = 'Rp0 (Ambil di Depot)';
           totalLabel = 'Total Perkiraan';
-          totalValue = formatRupiah(subtotal);
+          totalValue = formatRupiah(payableSubtotal);
         } else if (est.mode === 'out_of_range') {
           shipLabel = `Ongkir (±${formatKm(est.distanceKm)})`;
           shipValue = 'Konfirmasi admin';
           totalLabel = 'Total Sementara';
-          totalValue = `${formatRupiah(subtotal)} + ongkir`;
+          totalValue = `${formatRupiah(payableSubtotal)} + ongkir`;
           extraNote = `Di luar jangkauan estimasi otomatis (maks. ${cfg.maxDistanceKm} km).`;
         } else if (est.mode === 'pending') {
           shipLabel = 'Estimasi Ongkir';
           shipValue = 'Tentukan lokasi';
           totalLabel = 'Total Sementara';
-          totalValue = `${formatRupiah(subtotal)} + ongkir`;
+          totalValue = `${formatRupiah(payableSubtotal)} + ongkir`;
           extraNote = 'Klik Pakai GPS atau tempel link/koordinat Google Maps untuk menghitung jarak otomatis (gratis hingga 5 km).';
         }
 
@@ -7144,6 +7161,7 @@ selectedScheduleAdminWa: '',
             <span>Subtotal</span>
             <span>${escapeHtml(formatRupiah(subtotal))}</span>
           </div>
+          ${promotion.discount > 0 ? `<div class="price-summary-row" style="color:var(--green-dark);font-weight:800;"><span>🎉 ${escapeHtml(promotion.label)}</span><span>-${escapeHtml(formatRupiah(promotion.discount))}</span></div>` : ''}
           ${est.mode !== 'disabled' ? `
             <div class="price-summary-row">
               <span>Ongkir</span>
@@ -8490,6 +8508,16 @@ renderLunchView();
       renderCartUI();
     }
 
+    function getCartPromotionDetails(items) {
+      const names = new Set((items || []).map((it) => String(it.menu ? it.menu.name : it.name || '').trim().toLowerCase()));
+      const has = (name) => names.has(name.toLowerCase());
+      const mixMatch = ['Nasi Udang Kriuk', 'Nasi DAR DER DOR', 'Lauk Bandeng Presto'].every(has);
+      const newYear = has('Lauk Bandeng Presto') && has('Nasi Udang Kriuk');
+      if (mixMatch) return { discount: 3000, label: 'Promo Mix & Match 3 Karakter Rasa', code: 'mix_match' };
+      if (newYear) return { discount: 3000, label: 'Promo Malam Tahun Baru', code: 'new_year' };
+      return { discount: 0, label: '', code: '' };
+    }
+
     function getCartDetails() {
       const items = [];
       let total = 0;
@@ -8589,6 +8617,8 @@ renderLunchView();
         if (Object.keys(deliv).length) delivery = deliv;
       }
       const safeSubtotal = snapshotItems.reduce((acc, it) => acc + it.subtotal, 0);
+      const promotion = getCartPromotionDetails(items);
+      const discount = Math.min(safeSubtotal, promotion.discount);
       return {
         orderCode,
         ...(editToken ? { editToken } : {}),
@@ -8597,7 +8627,9 @@ renderLunchView();
         ...(delivery ? { delivery } : {}),
         items: snapshotItems,
         subtotal: Math.min(safeSubtotal, 100000000),
-        total: Math.min(safeSubtotal, 100000000),
+        discount,
+        promotionCode: promotion.code,
+        total: Math.max(0, Math.min(safeSubtotal, 100000000) - discount),
         orderType,
         note,
         status: 'pending'
@@ -8606,6 +8638,8 @@ renderLunchView();
 
     function buildOrderMessage(options = {}) {
       const { items, total } = getCartDetails();
+      const promotion = getCartPromotionDetails(items);
+      const payableTotal = Math.max(0, total - promotion.discount);
       const s = state.data.store;
       const orderCode = items.length ? ensureCurrentOrderCode(items) : '';
       const name = safeText(document.getElementById('custName').value.trim(), 80);
@@ -8645,6 +8679,12 @@ renderLunchView();
         lines.push(`${i + 1}. ${it.qty}x ${it.menu.name}${unitInfo} = ${formatRupiah(it.subtotal)}`);
       });
       lines.push('');
+      if (promotion.discount > 0) {
+        lines.push('');
+        lines.push(`🎉 *${promotion.label}*`);
+        lines.push(`Potongan promo: *-${formatRupiah(promotion.discount)}*`);
+      }
+      lines.push('');
       lines.push('*PENGANTARAN & TOTAL*');
       lines.push(`Metode: ${state.deliveryMethod}`);
       const est = getShippingEstimate();
@@ -8652,24 +8692,30 @@ renderLunchView();
         lines.push(`Subtotal: ${formatRupiah(total)}`);
         lines.push(`Jarak: ±${formatKm(est.distanceKm)}`);
         lines.push('Ongkir: *GRATIS (promo maks. 5 km)*');
-        lines.push(`Total: *${formatRupiah(total)}*`);
+        if (promotion.discount > 0) lines.push(`Diskon: -${formatRupiah(promotion.discount)}`);
+        lines.push(`Total: *${formatRupiah(payableTotal)}*`);
       } else if (est.mode === 'gojek') {
         lines.push(`Subtotal: ${formatRupiah(total)}`);
         lines.push(`Jarak: ±${formatKm(est.distanceKm)}`);
         lines.push('Ongkir: *Gojek (sesuai tarif aplikasi)*');
-        lines.push(`Total sementara: *${formatRupiah(total)} + ongkir Gojek*`);
+        if (promotion.discount > 0) lines.push(`Diskon: -${formatRupiah(promotion.discount)}`);
+        lines.push(`Total sementara: *${formatRupiah(payableTotal)} + ongkir Gojek*`);
       } else if (est.mode === 'pickup') {
         lines.push('Ongkir: *Rp0 (Ambil di Depot)*');
-        lines.push(`Total: *${formatRupiah(total)}*`);
+        if (promotion.discount > 0) lines.push(`Diskon: -${formatRupiah(promotion.discount)}`);
+        lines.push(`Total: *${formatRupiah(payableTotal)}*`);
       } else if (est.mode === 'out_of_range') {
         lines.push(`Subtotal: ${formatRupiah(total)}`);
+        if (promotion.discount > 0) lines.push(`Diskon: -${formatRupiah(promotion.discount)}`);
         lines.push(`Jarak: ±${formatKm(est.distanceKm)} (di luar area otomatis)`);
         lines.push('Ongkir: *Konfirmasi admin*');
       } else if (est.mode === 'pending') {
         lines.push(`Subtotal: ${formatRupiah(total)}`);
+        if (promotion.discount > 0) lines.push(`Diskon: -${formatRupiah(promotion.discount)}`);
         lines.push('Ongkir: *Konfirmasi sesuai jarak*');
       } else {
-        lines.push(`Total: *${formatRupiah(total)}*`);
+        if (promotion.discount > 0) lines.push(`Diskon: -${formatRupiah(promotion.discount)}`);
+        lines.push(`Total: *${formatRupiah(payableTotal)}*`);
       }
       const hasCustDetails = Boolean(name || (state.deliveryMethod === 'Jasa Antar Makanan' && (addr || state.customerCoords)) || time || note);
       if (hasCustDetails) {
@@ -11053,7 +11099,8 @@ renderLunchView();
           updateOrderStatus(o.id, 'batal', false);
         };
       }
-      document.getElementById('accDeleteBtn').onclick = () => deleteOrderDoc(o.id, o.orderCode);
+      const deleteBtn = document.getElementById('accDeleteBtn');
+      if (deleteBtn) deleteBtn.onclick = () => deleteOrderDoc(o.id, o.orderCode);
 
       openModal('orderAccOverlay');
     }
