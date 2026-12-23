@@ -5681,6 +5681,20 @@ input, textarea, select { max-width: 100%; }
 .admin-row-actions .btn { min-width:0; padding:8px 5px; white-space:nowrap; font-size:.76rem; }
 @media(max-width:420px){.admin-menu-group{padding:9px}.admin-menu-row{grid-template-columns:64px minmax(0,1fr);padding:10px;gap:9px}.admin-thumb{width:64px;height:64px}.admin-row-actions{grid-template-columns:repeat(3,minmax(0,1fr))}.admin-row-actions .btn{font-size:.72rem}}
 </style>
+<style>
+.admin-menu-group{margin:14px 0 20px;padding:12px;border:1px solid var(--border);border-radius:16px;background:var(--surface-soft)}
+.admin-menu-group h4{margin:0 0 3px;color:var(--green-dark);font-size:.98rem}
+.admin-menu-group-note{margin:0 0 12px;color:var(--ink-muted);font-size:.76rem;line-height:1.4}
+.admin-menu-row{display:grid;grid-template-columns:76px minmax(0,1fr);gap:10px 12px;align-items:center;padding:12px;margin:0 0 10px;border-radius:14px;background:var(--surface);box-shadow:var(--shadow-sm)}
+.admin-menu-row:last-child{margin-bottom:0}
+.admin-menu-row .admin-thumb{width:76px;height:76px;border-radius:12px}
+.admin-menu-row .admin-row-info{min-width:0}
+.admin-menu-row .admin-row-title{white-space:normal;overflow-wrap:anywhere;line-height:1.3}
+.admin-menu-row .admin-row-meta{margin-top:4px;line-height:1.45}
+.admin-menu-row .admin-row-actions{grid-column:1/-1;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}
+.admin-menu-row .admin-row-actions .btn{min-width:0;padding:8px 5px;white-space:nowrap;font-size:.76rem}
+@media(max-width:420px){.admin-menu-group{padding:9px}.admin-menu-row{grid-template-columns:64px minmax(0,1fr);padding:10px;gap:9px}.admin-menu-row .admin-thumb{width:64px;height:64px}.admin-menu-row .admin-row-actions{grid-template-columns:repeat(3,minmax(0,1fr))}.admin-menu-row .admin-row-actions .btn{font-size:.72rem}}
+</style>
 </head>
 <body>
 
@@ -11909,7 +11923,7 @@ renderLunchView();
           </div>
           <div id="adminMenusList">
             ${state.data.menus.map((m, i) => `
-              <div class="admin-menu-row">
+              <div class="admin-menu-row" data-menu-status="${m.status}">
                 <div class="admin-thumb">${renderMenuMedia(m)}</div>
                 <div class="admin-row-info">
                   <div class="admin-row-title">${escapeHtml(m.name)}</div>
@@ -11926,6 +11940,30 @@ renderLunchView();
             `).join('') || '<div class="empty-state">Belum ada menu. Klik "+ Tambah Menu Baru".</div>'}
           </div>
         `;
+        const menuList = document.getElementById('adminMenusList');
+        if (menuList) {
+          const rows = [...menuList.querySelectorAll('.admin-menu-row')];
+          const groups = [
+            { status: 'available', title: '🟢 Always Ready', note: 'Menu reguler yang tersedia setiap hari.' },
+            { status: 'preorder', title: '🗓️ Menu Terjadwal / Pre-Order', note: 'Menu khusus jadwal tertentu atau perlu dipesan sebelumnya.' },
+            { status: 'soldout', title: '⛔ Stok Habis', note: 'Menu sementara tidak dapat dipesan.' }
+          ];
+          menuList.replaceChildren();
+          groups.forEach((group) => {
+            const section = document.createElement('section');
+            section.className = 'admin-menu-group';
+            const heading = document.createElement('h4');
+            heading.textContent = group.title;
+            const note = document.createElement('p');
+            note.className = 'admin-menu-group-note';
+            note.textContent = group.note;
+            section.append(heading, note);
+            const matches = rows.filter((row) => row.dataset.menuStatus === group.status);
+            matches.forEach((row) => section.appendChild(row));
+            if (matches.length) menuList.appendChild(section);
+          });
+          if (!rows.length) menuList.innerHTML = '<div class="empty-state">Belum ada menu. Klik Tambah Menu Baru.</div>';
+        }
         document.getElementById('addNewMenuBtn').onclick = () => openMenuEditor(null);
         body.querySelectorAll('[data-mtoggle]').forEach((b) => {
           b.onclick = async () => {
@@ -12372,8 +12410,8 @@ service cloud.firestore {
           <div class="field"><label for="meBadge">Badge Label (opsional)</label><input id="meBadge" type="text" value="${escapeHtml(m.badge || '')}" placeholder="Favorit / Serba 15 RB / Pedas" /></div>
           <div class="field"><label for="meStatus">Status</label>
             <select id="meStatus">
-              <option value="available" ${m.status === 'available' ? 'selected' : ''}>Tersedia</option>
-              <option value="preorder" ${m.status === 'preorder' ? 'selected' : ''}>Pre-Order</option>
+              <option value="available" ${m.status === 'available' ? 'selected' : ''}>Always Ready — tersedia setiap hari</option>
+              <option value="preorder" ${m.status === 'preorder' ? 'selected' : ''}>Menu Terjadwal — Pre-Order</option>
               <option value="soldout" ${m.status === 'soldout' ? 'selected' : ''}>Habis</option>
             </select>
           </div>
