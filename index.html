@@ -5822,14 +5822,14 @@ input, textarea, select { max-width: 100%; }
           </div>
         </article>
 
-        <!-- Slide 2: Promo Mix & Match dengan diskon otomatis Rp3.000 -->
+        <!-- Slide 2: Gimmick KOMBO AUTO HAPPY -->
         <article class="promo-slide promo-slide--mixmatch" aria-label="Gimmick Mix and Match 3 Karakter Rasa">
           <div class="promo-slide-top">
             <div class="promo-slide-icon" aria-hidden="true">🎲</div>
             <div class="promo-slide-copy">
-              <span class="promo-slide-eyebrow">Mix &amp; Match • Diskon Rp3.000</span>
+              <span class="promo-slide-eyebrow">KOMBO AUTO HAPPY • HEMAT 5%</span>
               <h2 class="promo-slide-title">3 Box, <span>3 Karakter Rasa!</span></h2>
-              <p class="promo-slide-desc">Masukkan Nasi Udang Kriuk + Nasi DAR DER DOR + Lauk Bandeng Presto ke keranjang untuk otomatis hemat <strong>Rp3.000</strong>.</p>
+              <p class="promo-slide-desc">Satukan Nasi Udang Kriuk + Nasi DAR DER DOR + Lauk Bandeng Presto di keranjang. Nikmati potongan 5% yang dibulatkan ke ribuan terdekat!</p>
             </div>
           </div>
           <div class="promo-slide-foot">
@@ -5838,18 +5838,18 @@ input, textarea, select { max-width: 100%; }
           </div>
         </article>
 
-        <!-- Slide 3: Promo Malam Tahun Baru -->
-        <article class="promo-slide promo-slide--newyear" aria-label="Promo SPESIAL TAHUN BARU">
+        <!-- Slide 3: Gimmick DUO MAKAN NAIK LEVEL -->
+        <article class="promo-slide promo-slide--newyear" aria-label="Promo DUO MAKAN NAIK LEVEL">
           <div class="promo-slide-top">
             <div class="promo-slide-icon" aria-hidden="true">🎉</div>
             <div class="promo-slide-copy">
-              <span class="promo-slide-eyebrow">SPESIAL TAHUN BARU • 31 DESEMBER – 1 JANUARI</span>
-              <h2 class="promo-slide-title">SPESIAL <span>TAHUN BARU</span></h2>
-              <p class="promo-slide-desc">Masukkan <strong>Lauk Bandeng Presto</strong> + <strong>Nasi Udang Kriuk</strong> ke keranjang untuk potongan otomatis <strong>Rp3.000</strong>. Berlaku hanya 31 Desember – 1 Januari.</p>
+              <span class="promo-slide-eyebrow">DUO MAKAN NAIK LEVEL • HEMAT 5%</span>
+              <h2 class="promo-slide-title">DUO MAKAN <span>NAIK LEVEL!</span></h2>
+              <p class="promo-slide-desc">Pasangkan <strong>Lauk Bandeng Presto</strong> + <strong>Nasi Udang Kriuk</strong> di keranjang dan nikmati potongan 5% yang dibulatkan ke ribuan terdekat!</p>
             </div>
           </div>
           <div class="promo-slide-foot">
-            <span class="promo-slide-tag">Periode 31 Desember – 1 Januari</span>
+            <span class="promo-slide-tag">Duo kombo • Langsung masuk keranjang</span>
             <a class="promo-slide-cta" href="#daftar-menu">Lihat Menu →</a>
           </div>
         </article>
@@ -8523,15 +8523,25 @@ renderLunchView();
     }
 
     function getCartPromotionDetails(items) {
-      const names = (items || []).map((it) => String(it.menu ? it.menu.name : it.name || '').trim().toLowerCase());
-      const has = (name) => names.some((itemName) => itemName.includes(name.toLowerCase()));
-      const mixMatch = ['Nasi Udang Kriuk', 'Nasi DAR DER DOR', 'Lauk Bandeng Presto'].every(has);
-      const wib = getWibDateParts();
-      const isNewYearPromoPeriod = (wib.month === '12' && wib.day === '31') || (wib.month === '01' && wib.day === '01');
-      const newYear = isNewYearPromoPeriod && has('Lauk Bandeng Presto') && has('Nasi Udang Kriuk');
-      if (mixMatch) return { discount: 3000, label: 'Promo Mix & Match 3 Karakter Rasa', code: 'mix_match' };
-      if (newYear) return { discount: 3000, label: 'SPESIAL TAHUN BARU', code: 'new_year' };
-      return { discount: 0, label: '', code: '' };
+      const cartItems = Array.isArray(items) ? items : [];
+      const menuName = (item) => String(item.menu ? item.menu.name : item.name || '').trim().toLowerCase();
+      const has = (name) => cartItems.some((item) => menuName(item).includes(name.toLowerCase()));
+      const mixNames = ['Nasi Udang Kriuk', 'Nasi DAR DER DOR', 'Lauk Bandeng Presto'];
+      const duoNames = ['Lauk Bandeng Presto', 'Nasi Udang Kriuk'];
+      const mixMatch = mixNames.every(has);
+      const funDuo = duoNames.every(has);
+      const eligibleNames = mixMatch ? mixNames : (funDuo ? duoNames : []);
+      if (!eligibleNames.length) return { discount: 0, label: '', code: '' };
+      const eligibleSubtotal = cartItems.reduce((sum, item) => {
+        const name = menuName(item);
+        return eligibleNames.some((eligible) => name.includes(eligible.toLowerCase()))
+          ? sum + (Number(item.subtotal) || ((Number(item.menu ? item.menu.price : item.price) || 0) * (Number(item.qty) || 1)))
+          : sum;
+      }, 0);
+      // Bulatkan ke kelipatan Rp1.000 terdekat agar nominal tetap rapi.
+      const discount = Math.min(eligibleSubtotal, Math.round((eligibleSubtotal * 0.05) / 1000) * 1000);
+      if (mixMatch) return { discount, label: 'KOMBO AUTO HAPPY!', code: 'mix_match', rate: 5 };
+      return { discount, label: 'DUO MAKAN NAIK LEVEL!', code: 'fun_duo', rate: 5 };
     }
 
     function getCartDetails() {
