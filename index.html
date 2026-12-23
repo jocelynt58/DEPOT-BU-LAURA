@@ -4643,11 +4643,11 @@ body.native-admin-mode #promoCarouselSection { display: none !important; }
   background: linear-gradient(135deg, #27422a 0%, #375c3a 100%);
   border: 1px solid rgba(245, 230, 179, 0.25);
 }
-.promo-slide--mixmatch {
+.promo-slide--shipping-local {
   background: linear-gradient(135deg, #7e2626 0%, #a53b2e 60%, #403018 100%);
   border: 1px solid rgba(245, 230, 179, 0.3);
 }
-.promo-slide--newyear {
+.promo-slide--coming-soon {
   background: linear-gradient(135deg, #1f2b3a 0%, #2a3e52 60%, #47391e 100%);
   border: 1px solid rgba(245, 230, 179, 0.32);
 }
@@ -5799,7 +5799,7 @@ input, textarea, select { max-width: 100%; }
       </div>
     </section>
 
-    <!-- Promo Carousel (Gratis Ongkir • Mix & Match • Malam Tahun Baru) -->
+    <!-- Promo Carousel (Free Ongkir • Promo Ongkir 5 km • Katering • Coming Soon) -->
     <section id="promoCarouselSection" class="promo-carousel-section" aria-label="Promo Depot Bu Laura">
       <div class="promo-carousel-head">
         <span>🍃 Promo Spesial Depot Bu Laura</span>
@@ -6105,7 +6105,7 @@ input, textarea, select { max-width: 100%; }
               </div>
               <div class="shipping-promo-strip" id="shippingPromoStrip">
                 <span class="shipping-promo-tag">PROMO</span>
-                <span id="shippingPromoText"><strong>Gratis ongkir s.d. 5 km</strong> untuk <strong>min. 3 box!</strong> Cek jarak otomatis lewat GPS atau link Google Maps.</span>
+                <span id="shippingPromoText"><strong>2 pilihan promo ongkir:</strong> minimal 20 pcs untuk free ongkir tanpa batas jarak promo, atau minimal 3 pcs dengan jarak maksimal 5 km.</span>
               </div>
               <div class="shipping-actions">
                 <button type="button" class="btn btn-soft btn-sm" id="btnUseGps">📍 Pakai GPS</button>
@@ -6946,37 +6946,18 @@ selectedScheduleAdminWa: '',
 
     function getShippingEstimate() {
       const cfg = getShippingConfig();
-      if (!cfg.enabled) {
-        return { mode: 'disabled', fee: 0, distanceKm: null, label: '', cfg };
-      }
-      if (state.deliveryMethod !== 'Jasa Antar Makanan') {
-        return { mode: 'pickup', fee: 0, distanceKm: 0, label: 'Ambil di Depot', cfg };
-      }
+      if (!cfg.enabled) return { mode: 'disabled', fee: 0, distanceKm: null, label: '', cfg };
+      if (state.deliveryMethod !== 'Jasa Antar Makanan') return { mode: 'pickup', fee: 0, distanceKm: 0, label: 'Ambil di Depot', cfg };
+      const totalQty = getCartDetails().count;
       const km = Number(state.distanceKm);
       const isVerifiedSource = ['gps', 'link', 'route'].includes(state.distanceSource);
-      if (!Number.isFinite(km) || km <= 0 || !isVerifiedSource) {
-        return { mode: 'pending', fee: 0, distanceKm: null, label: 'Belum dihitung', cfg };
-      }
-      const sourceLabel = state.distanceSource === 'gps'
-        ? 'GPS'
-        : (state.distanceSource === 'link' ? 'Koordinat Maps' : 'Rute jalan');
-      const totalQty = getCartDetails().count;
-      const BIG_ORDER_MIN_QTY = 20;
-      const NEARBY_MIN_QTY = 3;
-      if (totalQty >= BIG_ORDER_MIN_QTY) {
-        return { mode: 'free', fee: 0, distanceKm: Number.isFinite(km) && km > 0 && isVerifiedSource ? km : null, promoCode: 'big_order_20', cfg };
-      }
-      if (!Number.isFinite(km) || km <= 0 || !isVerifiedSource) {
-        return { mode: 'pending', fee: 0, distanceKm: null, minQty: NEARBY_MIN_QTY, missingQty: Math.max(0, NEARBY_MIN_QTY - totalQty), cfg };
-      }
+      const hasVerifiedDistance = Number.isFinite(km) && km > 0 && isVerifiedSource;
       const sourceLabel = state.distanceSource === 'gps' ? 'GPS' : (state.distanceSource === 'link' ? 'Koordinat Maps' : 'Rute jalan');
-      if (km <= 5 && totalQty >= NEARBY_MIN_QTY) {
-        return { mode: 'free', fee: 0, distanceKm: km, minQty: NEARBY_MIN_QTY, promoCode: 'nearby_3_under_5km', sourceLabel, label: `±${formatKm(km)} (${sourceLabel})`, cfg };
-      }
-      if (km <= 5 && totalQty < NEARBY_MIN_QTY) {
-        return { mode: 'need_min_qty', fee: null, distanceKm: km, minQty: NEARBY_MIN_QTY, missingQty: NEARBY_MIN_QTY - totalQty, sourceLabel, label: `Gojek · kurang ${NEARBY_MIN_QTY - totalQty} pcs`, cfg };
-      }
-      return { mode: 'gojek', fee: null, distanceKm: km, minQty: NEARBY_MIN_QTY, sourceLabel, label: `Gojek · ${formatKm(km)}`, cfg };
+      if (totalQty >= 20) return { mode: 'free', fee: 0, distanceKm: hasVerifiedDistance ? km : null, promoCode: 'big_order_20', cfg };
+      if (!hasVerifiedDistance) return { mode: 'pending', fee: 0, distanceKm: null, minQty: 3, missingQty: Math.max(0, 3 - totalQty), cfg };
+      if (km <= 5 && totalQty >= 3) return { mode: 'free', fee: 0, distanceKm: km, minQty: 3, promoCode: 'nearby_3_under_5km', sourceLabel, label: '±' + formatKm(km) + ' (' + sourceLabel + ')', cfg };
+      if (km <= 5 && totalQty < 3) return { mode: 'need_min_qty', fee: null, distanceKm: km, minQty: 3, missingQty: 3 - totalQty, sourceLabel, label: 'Gojek · kurang ' + (3 - totalQty) + ' pcs', cfg };
+      return { mode: 'gojek', fee: null, distanceKm: km, minQty: 3, sourceLabel, label: 'Gojek · ' + formatKm(km), cfg };
     }
 
     function buildMapsRouteUrl(cfg) {
