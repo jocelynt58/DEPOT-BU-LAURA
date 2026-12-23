@@ -4643,11 +4643,11 @@ body.native-admin-mode #promoCarouselSection { display: none !important; }
   background: linear-gradient(135deg, #27422a 0%, #375c3a 100%);
   border: 1px solid rgba(245, 230, 179, 0.25);
 }
-.promo-slide--mixmatch {
+.promo-slide--shipping-local {
   background: linear-gradient(135deg, #7e2626 0%, #a53b2e 60%, #403018 100%);
   border: 1px solid rgba(245, 230, 179, 0.3);
 }
-.promo-slide--newyear {
+.promo-slide--coming-soon {
   background: linear-gradient(135deg, #1f2b3a 0%, #2a3e52 60%, #47391e 100%);
   border: 1px solid rgba(245, 230, 179, 0.32);
 }
@@ -5799,59 +5799,30 @@ input, textarea, select { max-width: 100%; }
       </div>
     </section>
 
-    <!-- Promo Carousel (Gratis Ongkir • Mix & Match • Malam Tahun Baru) -->
+    <!-- Promo Carousel (Free Ongkir • Promo Ongkir 5 km • Katering • Coming Soon) -->
     <section id="promoCarouselSection" class="promo-carousel-section" aria-label="Promo Depot Bu Laura">
       <div class="promo-carousel-head">
         <span>🍃 Promo Spesial Depot Bu Laura</span>
         <span class="promo-carousel-swipe-hint">Geser kiri/kanan →</span>
       </div>
       <div class="promo-carousel-track" id="promoCarouselTrack">
-        <!-- Slide 1: Promo Gratis Ongkir -->
-        <article class="promo-slide promo-slide--ongkir" aria-label="Promo gratis ongkir maksimal 5 km">
-          <div class="promo-slide-top">
-            <div class="promo-slide-icon" aria-hidden="true">🛵</div>
-            <div class="promo-slide-copy">
-              <span class="promo-slide-eyebrow">Promo Ongkir • Min. 3 Box</span>
-              <h2 class="promo-slide-title">Gratis Ongkir <span>Maks. 5 km</span></h2>
-              <p class="promo-slide-desc">Cukup pesan <strong>min. 3 box</strong> (Rp15.000/box). Jarak dihitung otomatis dari GPS / Google Maps dari Dharmahusada Indah Utara 6 U/305.</p>
-            </div>
-          </div>
-          <div class="promo-slide-foot">
-            <span class="promo-slide-tag">&lt; 3 box / &gt; 5 km via Gojek</span>
-            <a class="promo-slide-cta" href="#daftar-menu">Pesan Sekarang →</a>
-          </div>
+        <!-- Slide 1: Free ongkir pesanan besar -->
+        <article class="promo-slide promo-slide--ongkir" aria-label="Free ongkir minimal 20 pcs">
+          <div class="promo-slide-top"><div class="promo-slide-icon" aria-hidden="true">🎁</div><div class="promo-slide-copy">
+            <span class="promo-slide-eyebrow">BIG ORDER • BONUS ONGKIR</span>
+            <h2 class="promo-slide-title">FREE ONGKIR <span>MIN. 20 PCS!</span></h2>
+            <p class="promo-slide-desc">Belanja minimal 20 pcs dan nikmati gratis ongkir tanpa batas jarak promo. Cocok buat acara dan makan rame-rame!</p>
+          </div></div>
+          <div class="promo-slide-foot"><span class="promo-slide-tag">Makin rame, makin hemat 🛵</span><a class="promo-slide-cta" href="#daftar-menu">Pesan Sekarang →</a></div>
         </article>
-
-        <!-- Slide 2: Promo Mix & Match dengan diskon otomatis Rp3.000 -->
-        <article class="promo-slide promo-slide--mixmatch" aria-label="Gimmick Mix and Match 3 Karakter Rasa">
-          <div class="promo-slide-top">
-            <div class="promo-slide-icon" aria-hidden="true">🎲</div>
-            <div class="promo-slide-copy">
-              <span class="promo-slide-eyebrow">Mix &amp; Match • Diskon Rp3.000</span>
-              <h2 class="promo-slide-title">3 Box, <span>3 Karakter Rasa!</span></h2>
-              <p class="promo-slide-desc">Masukkan Nasi Udang Kriuk + Nasi DAR DER DOR + Lauk Bandeng Presto ke keranjang untuk otomatis hemat <strong>Rp3.000</strong>.</p>
-            </div>
-          </div>
-          <div class="promo-slide-foot">
-            <span class="promo-slide-tag">3 box = gratis ongkir ≤ 5 km 🛵</span>
-            <a class="promo-slide-cta" href="#daftar-menu">Coba Mix →</a>
-          </div>
-        </article>
-
-        <!-- Slide 3: Promo Malam Tahun Baru -->
-        <article class="promo-slide promo-slide--newyear" aria-label="Promo SPESIAL TAHUN BARU">
-          <div class="promo-slide-top">
-            <div class="promo-slide-icon" aria-hidden="true">🎉</div>
-            <div class="promo-slide-copy">
-              <span class="promo-slide-eyebrow">SPESIAL TAHUN BARU • 31 DESEMBER – 1 JANUARI</span>
-              <h2 class="promo-slide-title">SPESIAL <span>TAHUN BARU</span></h2>
-              <p class="promo-slide-desc">Masukkan <strong>Lauk Bandeng Presto</strong> + <strong>Nasi Udang Kriuk</strong> ke keranjang untuk potongan otomatis <strong>Rp3.000</strong>. Berlaku hanya 31 Desember – 1 Januari.</p>
-            </div>
-          </div>
-          <div class="promo-slide-foot">
-            <span class="promo-slide-tag">Periode 31 Desember – 1 Januari</span>
-            <a class="promo-slide-cta" href="#daftar-menu">Lihat Menu →</a>
-          </div>
+        <!-- Slide 2: Diskon ongkir 100 persen -->
+        <article class="promo-slide promo-slide--shipping-local" aria-label="Diskon ongkir 100 persen minimal 3 pcs maksimal 5 km">
+          <div class="promo-slide-top"><div class="promo-slide-icon" aria-hidden="true">⚡</div><div class="promo-slide-copy">
+            <span class="promo-slide-eyebrow">ONGKIR AUTO NOL!</span>
+            <h2 class="promo-slide-title">DISKON ONGKIR <span>100%</span></h2>
+            <p class="promo-slide-desc">Pesan minimal <strong>3 pcs</strong> dan dapatkan gratis ongkir untuk jarak rute maksimal <strong>5 km</strong> dari Depot.</p>
+          </div></div>
+          <div class="promo-slide-foot"><span class="promo-slide-tag">Min. 3 pcs • Maks. 5 km 🛵</span><a class="promo-slide-cta" href="#daftar-menu">Pilih Menu →</a></div>
         </article>
         <!-- Slide 4: Promo Katering Rumahan (dinamis sesuai hari WIB) -->
         <article class="promo-slide promo-slide--catering" aria-label="Promo Katering Rumahan sesuai hari">
@@ -5868,12 +5839,22 @@ input, textarea, select { max-width: 100%; }
             <a class="promo-slide-cta" href="#daftar-menu" id="cateringPromoCta">Lihat Katering →</a>
           </div>
         </article>
+
+        <!-- Slide 4: Coming soon -->
+        <article class="promo-slide promo-slide--coming-soon" aria-label="Coming soon promo selanjutnya">
+          <div class="promo-slide-top"><div class="promo-slide-icon" aria-hidden="true">✨</div><div class="promo-slide-copy">
+            <span class="promo-slide-eyebrow">STAY TUNED!</span>
+            <h2 class="promo-slide-title">COMING SOON <span>PROMO SELANJUTNYA</span></h2>
+            <p class="promo-slide-desc">Kejutan seru sedang disiapkan. Pantau terus promo terbaru dari Depot Bu Laura!</p>
+          </div></div>
+          <div class="promo-slide-foot"><span class="promo-slide-tag">Something delicious is coming 👀</span><a class="promo-slide-cta" href="#daftar-menu">Jelajahi Menu →</a></div>
+        </article>
       </div>
       <div class="promo-dots" id="promoCarouselDots" aria-label="Navigasi promo">
-        <button type="button" class="promo-dot active" data-slide="0" aria-label="Promo Gratis Ongkir"></button>
-        <button type="button" class="promo-dot" data-slide="1" aria-label="Promo Mix and Match"></button>
-        <button type="button" class="promo-dot" data-slide="2" aria-label="Promo Malam Tahun Baru"></button>
-        <button type="button" class="promo-dot" data-slide="3" aria-label="Promo Katering Rumahan"></button>
+        <button type="button" class="promo-dot active" data-slide="0" aria-label="Free ongkir minimal 20 pcs"></button>
+        <button type="button" class="promo-dot" data-slide="1" aria-label="Diskon ongkir 100 persen"></button>
+        <button type="button" class="promo-dot" data-slide="2" aria-label="Promo Katering Rumahan"></button>
+        <button type="button" class="promo-dot" data-slide="3" aria-label="Coming soon promo selanjutnya"></button>
       </div>
     </section>
 
@@ -6124,7 +6105,7 @@ input, textarea, select { max-width: 100%; }
               </div>
               <div class="shipping-promo-strip" id="shippingPromoStrip">
                 <span class="shipping-promo-tag">PROMO</span>
-                <span id="shippingPromoText"><strong>Gratis ongkir s.d. 5 km</strong> untuk <strong>min. 3 box!</strong> Cek jarak otomatis lewat GPS atau link Google Maps.</span>
+                <span id="shippingPromoText"><strong>2 pilihan promo ongkir:</strong> minimal 20 pcs untuk free ongkir tanpa batas jarak promo, atau minimal 3 pcs dengan jarak maksimal 5 km.</span>
               </div>
               <div class="shipping-actions">
                 <button type="button" class="btn btn-soft btn-sm" id="btnUseGps">📍 Pakai GPS</button>
@@ -6965,29 +6946,18 @@ selectedScheduleAdminWa: '',
 
     function getShippingEstimate() {
       const cfg = getShippingConfig();
-      if (!cfg.enabled) {
-        return { mode: 'disabled', fee: 0, distanceKm: null, label: '', cfg };
-      }
-      if (state.deliveryMethod !== 'Jasa Antar Makanan') {
-        return { mode: 'pickup', fee: 0, distanceKm: 0, label: 'Ambil di Depot', cfg };
-      }
+      if (!cfg.enabled) return { mode: 'disabled', fee: 0, distanceKm: null, label: '', cfg };
+      if (state.deliveryMethod !== 'Jasa Antar Makanan') return { mode: 'pickup', fee: 0, distanceKm: 0, label: 'Ambil di Depot', cfg };
+      const totalQty = getCartDetails().count;
       const km = Number(state.distanceKm);
       const isVerifiedSource = ['gps', 'link', 'route'].includes(state.distanceSource);
-      if (!Number.isFinite(km) || km <= 0 || !isVerifiedSource) {
-        return { mode: 'pending', fee: 0, distanceKm: null, label: 'Belum dihitung', cfg };
-      }
-      const sourceLabel = state.distanceSource === 'gps'
-        ? 'GPS'
-        : (state.distanceSource === 'link' ? 'Koordinat Maps' : 'Rute jalan');
-      const FREE_SHIPPING_MIN_QTY = 3;
-      const totalQty = getCartDetails().count;
-      if (km <= 5 && totalQty >= FREE_SHIPPING_MIN_QTY) {
-        return { mode: 'free', fee: 0, distanceKm: km, minQty: FREE_SHIPPING_MIN_QTY, sourceLabel, label: `±${formatKm(km)} (${sourceLabel})`, cfg };
-      }
-      if (km <= 5 && totalQty < FREE_SHIPPING_MIN_QTY) {
-        return { mode: 'need_min_qty', fee: null, distanceKm: km, minQty: FREE_SHIPPING_MIN_QTY, missingQty: FREE_SHIPPING_MIN_QTY - totalQty, sourceLabel, label: `Gojek · kurang ${FREE_SHIPPING_MIN_QTY - totalQty} box`, cfg };
-      }
-      return { mode: 'gojek', fee: null, distanceKm: km, minQty: FREE_SHIPPING_MIN_QTY, sourceLabel, label: `Gojek · ${formatKm(km)}`, cfg };
+      const hasVerifiedDistance = Number.isFinite(km) && km > 0 && isVerifiedSource;
+      const sourceLabel = state.distanceSource === 'gps' ? 'GPS' : (state.distanceSource === 'link' ? 'Koordinat Maps' : 'Rute jalan');
+      if (totalQty >= 20) return { mode: 'free', fee: 0, distanceKm: hasVerifiedDistance ? km : null, promoCode: 'big_order_20', cfg };
+      if (!hasVerifiedDistance) return { mode: 'pending', fee: 0, distanceKm: null, minQty: 3, missingQty: Math.max(0, 3 - totalQty), cfg };
+      if (km <= 5 && totalQty >= 3) return { mode: 'free', fee: 0, distanceKm: km, minQty: 3, promoCode: 'nearby_3_under_5km', sourceLabel, label: '±' + formatKm(km) + ' (' + sourceLabel + ')', cfg };
+      if (km <= 5 && totalQty < 3) return { mode: 'need_min_qty', fee: null, distanceKm: km, minQty: 3, missingQty: 3 - totalQty, sourceLabel, label: 'Gojek · kurang ' + (3 - totalQty) + ' pcs', cfg };
+      return { mode: 'gojek', fee: null, distanceKm: km, minQty: 3, sourceLabel, label: 'Gojek · ' + formatKm(km), cfg };
     }
 
     function buildMapsRouteUrl(cfg) {
@@ -7008,8 +6978,7 @@ selectedScheduleAdminWa: '',
         ? { items: itemsOpt, total: subtotalOpt, count: countOpt }
         : getCartDetails();
       const subtotal = details.total;
-      const promotion = getCartPromotionDetails(details.items);
-      const payableSubtotal = Math.max(0, subtotal - promotion.discount);
+      const payableSubtotal = subtotal;
       const count = details.count;
       const est = getShippingEstimate();
       const cfg = est.cfg;
@@ -7051,12 +7020,9 @@ selectedScheduleAdminWa: '',
         if (showShip) {
           const promoTextEl = document.getElementById('shippingPromoText');
           if (promoTextEl) {
-            if (count >= 3) {
-              promoTextEl.innerHTML = '🎉 <strong>Keren! Syarat min. 3 box terpenuhi.</strong> Gratis ongkir aktif untuk jarak s.d. 5 km 🛵🍃';
-            } else {
-              const need = Math.max(1, 3 - count);
-              promoTextEl.innerHTML = `Kurang <strong>${need} box lagi</strong> buat dapetin <strong>GRATIS ONGKIR s.d. 5 km!</strong> 🛵🍃 (Cek jarak via GPS / Maps)`;
-            }
+            if (count >= 20) promoTextEl.innerHTML = '🎉 <strong>Minimal 20 pcs terpenuhi!</strong> Free ongkir aktif tanpa batas jarak promo.';
+            else if (est.mode === 'free') promoTextEl.innerHTML = '🎉 <strong>Diskon ongkir 100% aktif!</strong> Minimal 3 pcs dan jarak rute maksimal 5 km.';
+            else promoTextEl.innerHTML = `Tambah <strong>${Math.max(0, 3-count)} pcs</strong> dan cek lokasi untuk diskon ongkir 100% (maks. 5 km), atau capai 20 pcs untuk free ongkir.`;
           }
           const pill = document.getElementById('shippingModePill');
           const statusBox = document.getElementById('shippingStatusBox');
@@ -7071,7 +7037,7 @@ selectedScheduleAdminWa: '',
           if (pill) {
             if (est.mode === 'free') {
               pill.className = 'shipping-pill ok';
-              pill.textContent = `${formatKm(est.distanceKm)} • GRATIS`;
+              pill.textContent = est.distanceKm ? `${formatKm(est.distanceKm)} • GRATIS` : '20 PCS • GRATIS';
             } else if (est.mode === 'need_min_qty') {
               pill.className = 'shipping-pill warn';
               pill.textContent = `Kurang ${est.missingQty} box`;
@@ -7091,13 +7057,13 @@ selectedScheduleAdminWa: '',
             let msg = '';
             let cls = '';
             if (est.mode === 'free') {
-              msg = `🎉 Yay! Jarak ±${formatKm(est.distanceKm)} & pesanan sudah ≥ 3 box — GRATIS ongkir s.d. 5 km!`;
+              msg = count >= 20 ? '🎉 Pesanan minimal 20 pcs terpenuhi — FREE ONGKIR aktif!' : `🎉 Jarak ±${formatKm(est.distanceKm)} & pesanan minimal 3 pcs terpenuhi — diskon ongkir 100%!`;
               cls = 'ok';
             } else if (est.mode === 'need_min_qty') {
-              msg = `🛵 Jarakmu masuk promo (±${formatKm(est.distanceKm)}). Tambah ${est.missingQty} box lagi biar langsung GRATIS ongkir s.d. 5 km! (Saat ini pakai tarif Gojek.)`;
+              msg = `🛵 Jarak ±${formatKm(est.distanceKm)} masuk area promo. Tambah ${est.missingQty} pcs untuk diskon ongkir 100% (maks. 5 km), atau capai 20 pcs untuk free ongkir.`;
               cls = 'warn';
             } else if (est.mode === 'gojek') {
-              msg = `Jarak ±${formatKm(est.distanceKm)}. Pengantaran menggunakan Gojek; ongkir mengikuti tarif aplikasi.`;
+              msg = `Jarak ±${formatKm(est.distanceKm)}. Promo 3 pcs hanya sampai 5 km; capai 20 pcs untuk free ongkir tanpa batas jarak promo. Ongkir normal dikonfirmasi admin.`;
               cls = 'warn';
             } else if (state.shippingInputMsg) {
               msg = state.shippingInputMsg;
@@ -7139,11 +7105,11 @@ selectedScheduleAdminWa: '',
         let extraNote = '';
 
         if (est.mode === 'free') {
-          shipLabel = `Ongkir (±${formatKm(est.distanceKm)})`;
+          shipLabel = est.distanceKm ? `Ongkir (±${formatKm(est.distanceKm)})` : 'Ongkir (pesanan besar)';
           shipValue = 'GRATIS';
           totalLabel = 'Total';
           totalValue = formatRupiah(payableSubtotal);
-          extraNote = 'Gratis untuk jarak rute hingga 5 km.';
+          extraNote = count >= 20 ? 'Free ongkir pesanan minimal 20 pcs.' : 'Diskon ongkir 100% untuk minimal 3 pcs dan jarak rute maksimal 5 km.';
         } else if (est.mode === 'gojek') {
           shipLabel = `Pengantaran Gojek (±${formatKm(est.distanceKm)})`;
           shipValue = 'Sesuai tarif aplikasi';
@@ -7166,7 +7132,7 @@ selectedScheduleAdminWa: '',
           shipValue = 'Tentukan lokasi';
           totalLabel = 'Total Sementara';
           totalValue = `${formatRupiah(payableSubtotal)} + ongkir`;
-          extraNote = 'Klik Pakai GPS atau tempel link/koordinat Google Maps untuk menghitung jarak otomatis (gratis hingga 5 km).';
+          extraNote = count >= 20 ? 'Pesanan 20 pcs mendapat free ongkir.' : 'Cek jarak via GPS / Google Maps. Minimal 3 pcs untuk diskon ongkir 100% hingga 5 km; atau 20 pcs untuk free ongkir.';
         }
 
         sumBox.innerHTML = `
@@ -7175,7 +7141,6 @@ selectedScheduleAdminWa: '',
             <span>Subtotal</span>
             <span>${escapeHtml(formatRupiah(subtotal))}</span>
           </div>
-          ${promotion.discount > 0 ? `<div class="price-summary-row" style="color:var(--green-dark);font-weight:800;"><span>🎉 ${escapeHtml(promotion.label)}</span><span>-${escapeHtml(formatRupiah(promotion.discount))}</span></div>` : ''}
           ${est.mode !== 'disabled' ? `
             <div class="price-summary-row">
               <span>Ongkir</span>
@@ -8522,18 +8487,6 @@ renderLunchView();
       renderCartUI();
     }
 
-    function getCartPromotionDetails(items) {
-      const names = (items || []).map((it) => String(it.menu ? it.menu.name : it.name || '').trim().toLowerCase());
-      const has = (name) => names.some((itemName) => itemName.includes(name.toLowerCase()));
-      const mixMatch = ['Nasi Udang Kriuk', 'Nasi DAR DER DOR', 'Lauk Bandeng Presto'].every(has);
-      const wib = getWibDateParts();
-      const isNewYearPromoPeriod = (wib.month === '12' && wib.day === '31') || (wib.month === '01' && wib.day === '01');
-      const newYear = isNewYearPromoPeriod && has('Lauk Bandeng Presto') && has('Nasi Udang Kriuk');
-      if (mixMatch) return { discount: 3000, label: 'Promo Mix & Match 3 Karakter Rasa', code: 'mix_match' };
-      if (newYear) return { discount: 3000, label: 'SPESIAL TAHUN BARU', code: 'new_year' };
-      return { discount: 0, label: '', code: '' };
-    }
-
     function getCartDetails() {
       const items = [];
       let total = 0;
@@ -8633,8 +8586,6 @@ renderLunchView();
         if (Object.keys(deliv).length) delivery = deliv;
       }
       const safeSubtotal = snapshotItems.reduce((acc, it) => acc + it.subtotal, 0);
-      const promotion = getCartPromotionDetails(items);
-      const discount = Math.min(safeSubtotal, promotion.discount);
       return {
         orderCode,
         ...(editToken ? { editToken } : {}),
@@ -8643,9 +8594,7 @@ renderLunchView();
         ...(delivery ? { delivery } : {}),
         items: snapshotItems,
         subtotal: Math.min(safeSubtotal, 100000000),
-        discount,
-        promotionCode: promotion.code,
-        total: Math.max(0, Math.min(safeSubtotal, 100000000) - discount),
+        total: Math.min(safeSubtotal, 100000000),
         orderType,
         note,
         status: 'pending'
@@ -8654,8 +8603,7 @@ renderLunchView();
 
     function buildOrderMessage(options = {}) {
       const { items, total } = getCartDetails();
-      const promotion = getCartPromotionDetails(items);
-      const payableTotal = Math.max(0, total - promotion.discount);
+      const payableTotal = total;
       const s = state.data.store;
       const orderCode = items.length ? ensureCurrentOrderCode(items) : '';
       const name = safeText(document.getElementById('custName').value.trim(), 80);
@@ -8695,42 +8643,31 @@ renderLunchView();
         lines.push(`${i + 1}. ${it.qty}x ${it.menu.name}${unitInfo} = ${formatRupiah(it.subtotal)}`);
       });
       lines.push('');
-      if (promotion.discount > 0) {
-        lines.push('');
-        lines.push(`🎉 *${promotion.label}*`);
-        lines.push(`Potongan promo: *-${formatRupiah(promotion.discount)}*`);
-      }
       lines.push('');
       lines.push('*PENGANTARAN & TOTAL*');
       lines.push(`Metode: ${state.deliveryMethod}`);
       const est = getShippingEstimate();
       if (est.mode === 'free') {
         lines.push(`Subtotal: ${formatRupiah(total)}`);
-        lines.push(`Jarak: ±${formatKm(est.distanceKm)}`);
-        lines.push('Ongkir: *GRATIS (promo maks. 5 km)*');
-        if (promotion.discount > 0) lines.push(`Diskon: -${formatRupiah(promotion.discount)}`);
+        if (est.distanceKm) lines.push(`Jarak: ±${formatKm(est.distanceKm)}`);
+        lines.push(count >= 20 ? 'Ongkir: *GRATIS (promo min. 20 pcs)*' : 'Ongkir: *GRATIS (min. 3 pcs, maks. 5 km)*');
         lines.push(`Total: *${formatRupiah(payableTotal)}*`);
       } else if (est.mode === 'gojek') {
         lines.push(`Subtotal: ${formatRupiah(total)}`);
         lines.push(`Jarak: ±${formatKm(est.distanceKm)}`);
         lines.push('Ongkir: *Gojek (sesuai tarif aplikasi)*');
-        if (promotion.discount > 0) lines.push(`Diskon: -${formatRupiah(promotion.discount)}`);
         lines.push(`Total sementara: *${formatRupiah(payableTotal)} + ongkir Gojek*`);
       } else if (est.mode === 'pickup') {
         lines.push('Ongkir: *Rp0 (Ambil di Depot)*');
-        if (promotion.discount > 0) lines.push(`Diskon: -${formatRupiah(promotion.discount)}`);
         lines.push(`Total: *${formatRupiah(payableTotal)}*`);
       } else if (est.mode === 'out_of_range') {
         lines.push(`Subtotal: ${formatRupiah(total)}`);
-        if (promotion.discount > 0) lines.push(`Diskon: -${formatRupiah(promotion.discount)}`);
         lines.push(`Jarak: ±${formatKm(est.distanceKm)} (di luar area otomatis)`);
         lines.push('Ongkir: *Konfirmasi admin*');
       } else if (est.mode === 'pending') {
         lines.push(`Subtotal: ${formatRupiah(total)}`);
-        if (promotion.discount > 0) lines.push(`Diskon: -${formatRupiah(promotion.discount)}`);
         lines.push('Ongkir: *Konfirmasi sesuai jarak*');
       } else {
-        if (promotion.discount > 0) lines.push(`Diskon: -${formatRupiah(promotion.discount)}`);
         lines.push(`Total: *${formatRupiah(payableTotal)}*`);
       }
       const hasCustDetails = Boolean(name || (state.deliveryMethod === 'Jasa Antar Makanan' && (addr || state.customerCoords)) || time || note);
@@ -10355,10 +10292,10 @@ renderLunchView();
       if (delivery && Number(delivery.distanceKm) > 0) {
         const km = Number(delivery.distanceKm);
         const popupQty = items.reduce((sum, it) => sum + (Number(it.qty) || 0), 0);
-        const isFreeQualify = km <= 5 && popupQty >= 3;
-        const distStatus = isFreeQualify
-          ? 'GRATIS ongkir (≥3 box, ≤5 km)'
-          : (km <= 5 ? `Belum min. 3 box (${popupQty}/3) — Gojek / ongkir normal` : 'Gojek — tarif aplikasi');
+        const isBigOrderFree = popupQty >= 20;
+        const isLocalFree = km <= 5 && popupQty >= 3;
+        const isFreeQualify = isBigOrderFree || isLocalFree;
+        const distStatus = isBigOrderFree ? 'FREE ONGKIR (min. 20 pcs)' : (isLocalFree ? 'DISKON ONGKIR 100% (min. 3 pcs, ≤5 km)' : (km <= 5 ? `Butuh 3 pcs untuk promo jarak dekat (${popupQty}/3)` : 'Ongkir normal; promo 20 pcs berlaku tanpa batas jarak'));
         extraHtml += `<div style="margin-top:4px;font-size:0.82rem;color:${isFreeQualify ? 'var(--green)' : 'var(--gold)'};"><strong>Jarak:</strong> ±${escapeHtml(formatKm(km))} (${distStatus})</div>`;
       }
       if (viewData.note) {
