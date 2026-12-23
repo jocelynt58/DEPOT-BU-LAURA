@@ -8523,8 +8523,8 @@ renderLunchView();
     }
 
     function getCartPromotionDetails(items) {
-      const names = new Set((items || []).map((it) => String(it.menu ? it.menu.name : it.name || '').trim().toLowerCase()));
-      const has = (name) => names.has(name.toLowerCase());
+      const names = (items || []).map((it) => String(it.menu ? it.menu.name : it.name || '').trim().toLowerCase());
+      const has = (name) => names.some((itemName) => itemName.includes(name.toLowerCase()));
       const mixMatch = ['Nasi Udang Kriuk', 'Nasi DAR DER DOR', 'Lauk Bandeng Presto'].every(has);
       const newYear = has('Lauk Bandeng Presto') && has('Nasi Udang Kriuk');
       if (mixMatch) return { discount: 3000, label: 'Promo Mix & Match 3 Karakter Rasa', code: 'mix_match' };
