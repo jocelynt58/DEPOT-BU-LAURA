@@ -15,6 +15,7 @@
 const PROJECT_ID = 'depot-bu-laura-1f53e';
 const ALLOWED_ORIGINS = [
   'https://depotbulaura.pages.dev',
+  'https://jocelynt58.github.io',
   'http://localhost:8788',
   'http://127.0.0.1:8788'
 ];
@@ -26,7 +27,7 @@ function corsHeaders(request) {
   return {
     'Access-Control-Allow-Origin': allowOrigin,
     'Access-Control-Allow-Methods': 'POST, OPTIONS',
-    'Access-Control-Allow-Headers': 'Content-Type',
+    'Access-Control-Allow-Headers': 'Content-Type, Authorization',
     'Content-Type': 'application/json; charset=utf-8'
   };
 }
