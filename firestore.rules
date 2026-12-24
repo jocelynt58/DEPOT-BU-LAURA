@@ -165,6 +165,54 @@ service cloud.firestore {
       allow update: if isOwner() && validReviewUpdate();
       allow delete: if isOwner();
     }
+    function isCustomerOwner(uid) {
+      return request.auth != null
+        && request.auth.uid == uid
+        && request.auth.token.email is string
+        && request.auth.token.email.matches('^[a-z0-9._-]+@akun[.]depotbulaura[.]local$');
+    }
+    function validCustomerProfileWrite(uid) {
+      let d = request.resource.data;
+      return isCustomerOwner(uid)
+        && d.keys().hasOnly(['username', 'displayName', 'savedAddress', 'savedNote', 'createdAt', 'updatedAt'])
+        && d.keys().hasAll(['username', 'updatedAt'])
+        && d.username is string && d.username.matches('^[a-z0-9._-]{3,20}$')
+        && (!('displayName' in d) || (d.displayName is string && d.displayName.size() <= 60))
+        && (!('savedAddress' in d) || (d.savedAddress is string && d.savedAddress.size() <= 240))
+        && (!('savedNote' in d) || (d.savedNote is string && d.savedNote.size() <= 200))
+        && d.updatedAt == request.time
+        && (!('createdAt' in d) || d.createdAt is timestamp);
+    }
+    function validCustomerOrderHistoryCreate(uid, orderId) {
+      let d = request.resource.data;
+      return isCustomerOwner(uid)
+        && orderId.matches('^DBL-[0-9]{6}-[A-Z0-9]{4,6}$')
+        && d.keys().hasOnly(['orderCode', 'items', 'subtotal', 'total', 'orderType', 'note', 'address', 'status', 'createdAt', 'updatedAt'])
+        && d.keys().hasAll(['orderCode', 'items', 'total', 'orderType', 'status', 'createdAt'])
+        && d.orderCode == orderId
+        && d.items is list && d.items.size() >= 1 && d.items.size() <= 50
+        && d.total is number && d.total >= 0 && d.total <= 100000000
+        && (!('subtotal' in d) || (d.subtotal is number && d.subtotal >= 0 && d.subtotal <= 100000000))
+        && d.orderType is string && d.orderType in ['Jasa Antar Makanan', 'Ambil di Depot']
+        && (!('note' in d) || (d.note is string && d.note.size() <= 300))
+        && (!('address' in d) || (d.address is string && d.address.size() <= 240))
+        && d.status in ['pending', 'selesai', 'batal']
+        && d.createdAt == request.time;
+    }
+    match /customer_profiles/{uid} {
+      allow read: if isCustomerOwner(uid) || isOwner();
+      allow create, update: if validCustomerProfileWrite(uid);
+      allow delete: if isOwner();
+    }
+    match /customer_orders/{uid}/items/{orderId} {
+      allow read: if isCustomerOwner(uid) || isOwner();
+      allow create: if validCustomerOrderHistoryCreate(uid, orderId);
+      allow update: if isCustomerOwner(uid)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['items', 'subtotal', 'total', 'orderType', 'note', 'address', 'updatedAt'])
+        && request.resource.data.orderCode == resource.data.orderCode
+        && request.resource.data.updatedAt == request.time;
+      allow delete: if isCustomerOwner(uid) || isOwner();
+    }
     match /{document=**} {
       allow read, write: if false;
     }
