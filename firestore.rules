@@ -54,7 +54,7 @@ service cloud.firestore {
         && d.orderCode == resource.data.orderCode
         && validOrderData(d)
         && (!('revisionNumber' in d) || (d.revisionNumber is int && d.revisionNumber >= 1 && d.revisionNumber <= 999))
-        && d.status in ['pending', 'selesai', 'batal']
+        && d.status in ['pending', 'selesai', 'sampai', 'batal']
         && d.updatedAt == request.time && d.updatedBy is string
         && d.updatedBy.lower() == request.auth.token.email.lower();
     }
@@ -74,7 +74,7 @@ service cloud.firestore {
       return orderId.matches('^DBL-[0-9]{6}-[A-Z0-9]{4,6}$')
         && d.keys().hasOnly(['orderCode', 'status', 'createdAt', 'updatedAt'])
         && d.keys().hasAll(['orderCode', 'status', 'updatedAt'])
-        && d.orderCode == orderId && d.status in ['pending', 'selesai', 'batal']
+        && d.orderCode == orderId && d.status in ['pending', 'selesai', 'sampai', 'batal']
         && d.updatedAt == request.time
         && (!('createdAt' in d) || d.createdAt is timestamp);
     }
@@ -144,7 +144,7 @@ service cloud.firestore {
       allow create: if validCustomerStatusCreate(orderId) || (isOwner() && validOwnerStatusWrite(orderId));
       allow update: if isOwner()
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'updatedAt'])
-        && request.resource.data.status in ['pending', 'selesai', 'batal']
+        && request.resource.data.status in ['pending', 'selesai', 'sampai', 'batal']
         && request.resource.data.orderCode == resource.data.orderCode
         && request.resource.data.updatedAt == request.time;
       allow delete: if isOwner();
@@ -196,7 +196,7 @@ service cloud.firestore {
         && d.orderType is string && d.orderType in ['Jasa Antar Makanan', 'Ambil di Depot']
         && (!('note' in d) || (d.note is string && d.note.size() <= 300))
         && (!('address' in d) || (d.address is string && d.address.size() <= 240))
-        && d.status in ['pending', 'selesai', 'batal']
+        && d.status in ['pending', 'selesai', 'sampai', 'batal']
         && d.createdAt == request.time;
     }
     match /customer_profiles/{uid} {
@@ -210,6 +210,12 @@ service cloud.firestore {
       allow update: if isCustomerOwner(uid)
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['items', 'subtotal', 'total', 'orderType', 'note', 'address', 'updatedAt'])
         && request.resource.data.orderCode == resource.data.orderCode
+        && request.resource.data.items is list && request.resource.data.items.size() >= 1 && request.resource.data.items.size() <= 50
+        && request.resource.data.total is number && request.resource.data.total >= 0 && request.resource.data.total <= 100000000
+        && (!('subtotal' in request.resource.data) || (request.resource.data.subtotal is number && request.resource.data.subtotal >= 0 && request.resource.data.subtotal <= 100000000))
+        && request.resource.data.orderType is string && request.resource.data.orderType in ['Jasa Antar Makanan', 'Ambil di Depot']
+        && (!('note' in request.resource.data) || (request.resource.data.note is string && request.resource.data.note.size() <= 300))
+        && (!('address' in request.resource.data) || (request.resource.data.address is string && request.resource.data.address.size() <= 240))
         && request.resource.data.updatedAt == request.time;
       allow delete: if isCustomerOwner(uid) || isOwner();
     }
