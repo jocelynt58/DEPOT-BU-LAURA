@@ -19,6 +19,19 @@ const ALLOWED_ORIGINS = [
   'http://127.0.0.1:8788'
 ];
 const SITE_URL = 'https://depotbulaura.pages.dev/#admin';
+const OWNER_EMAILS = ['pratamaariya445@gmail.com', 'depotbulaura@gmail.com'];
+let _cachedAccessToken = '';
+let _cachedAccessTokenExp = 0;
+
+async function fetchWithTimeout(url, options = {}, timeoutMs = 8000) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    return await fetch(url, { ...options, signal: controller.signal });
+  } finally {
+    clearTimeout(timer);
+  }
+}
 
 function corsHeaders(request) {
   const origin = request.headers.get('Origin') || '';
@@ -50,8 +63,11 @@ function pemToArrayBuffer(pem) {
   return buf.buffer;
 }
 
-async function getGoogleAccessToken(serviceAccount) {
+async function getGoogleAccessToken(serviceAccount, { forceRefresh = false } = {}) {
   const now = Math.floor(Date.now() / 1000);
+  if (!forceRefresh && _cachedAccessToken && now < _cachedAccessTokenExp - 300) {
+    return _cachedAccessToken;
+  }
   const header = base64UrlEncode(JSON.stringify({ alg: 'RS256', typ: 'JWT' }));
   const scope = [
     'https://www.googleapis.com/auth/firebase.messaging',
@@ -95,7 +111,9 @@ async function getGoogleAccessToken(serviceAccount) {
     throw new Error(`OAuth token error: ${resp.status}`);
   }
   const data = await resp.json();
-  return data.access_token;
+  _cachedAccessToken = data.access_token;
+  _cachedAccessTokenExp = now + (Number(data.expires_in) || 3600);
+  return _cachedAccessToken;
 }
 
 function formatRupiah(num) {
@@ -242,7 +260,7 @@ export async function onRequestPost(context) {
       const verifyData = await verifyResp.json().catch(() => ({}));
       const authUser = verifyData && Array.isArray(verifyData.users) ? verifyData.users[0] : null;
       const authEmail = authUser && typeof authUser.email === 'string' ? authUser.email.toLowerCase() : '';
-      if (!authUser || !authUser.emailVerified || authEmail !== 'pratamaariya445@gmail.com') {
+      if (!authUser || !authUser.emailVerified || !OWNER_EMAILS.includes(authEmail)) {
         return new Response(JSON.stringify({ ok: false, error: 'Hanya akun pemilik yang boleh mengirim tes notif.' }), { status: 403, headers });
       }
       const ownerTokens = await listActiveOwnerTokens(accessToken);
@@ -299,6 +317,10 @@ export async function onRequestPost(context) {
       verifiedDoc = await fetchDocFromFirestore(accessToken, verifyPath);
     }
     if (!verifiedDoc || !verifiedDoc.fields) {
+      await new Promise((r) => setTimeout(r, 900));
+      verifiedDoc = await fetchDocFromFirestore(accessToken, verifyPath);
+    }
+    if (!verifiedDoc || !verifiedDoc.fields) {
       return new Response(JSON.stringify({ ok: false, error: 'Pesanan tidak ditemukan di Firestore.' }), { status: 404, headers });
     }
     const status = extractFirestoreString(verifiedDoc.fields.status);
@@ -335,34 +357,42 @@ export async function onRequestPost(context) {
     let failed = 0;
     const fcmUrl = `https://fcm.googleapis.com/v1/projects/${PROJECT_ID}/messages:send`;
 
-    await Promise.all(
+    await Promise.allSettled(
       ownerTokens.map(async ({ name, token, device }) => {
-        const resp = await fetch(fcmUrl, {
-          method: 'POST',
-          headers: {
-            Authorization: `Bearer ${accessToken}`,
-            'Content-Type': 'application/json'
-          },
-          body: JSON.stringify({
-            message: buildFcmMessage({
-              token,
-              device,
-              title,
-              body: messageBody,
-              orderCode,
-              type: isRevision ? 'revision' : 'new_order',
-              ttl: 86400
+        try {
+          const resp = await fetchWithTimeout(fcmUrl, {
+            method: 'POST',
+            headers: {
+              Authorization: `Bearer ${accessToken}`,
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+              message: buildFcmMessage({
+                token,
+                device,
+                title,
+                body: messageBody,
+                orderCode,
+                type: isRevision ? 'revision' : 'new_order',
+                ttl: 86400
+              })
             })
-          })
-        });
-        if (resp.ok) {
-          sent++;
-        } else {
-          failed++;
-          const errText = await resp.text().catch(() => '');
-          if (errText.includes('UNREGISTERED') || errText.includes('NOT_FOUND')) {
-            await deleteFirestoreDocByName(accessToken, name);
+          }, 8000);
+          if (resp.ok) {
+            sent++;
+          } else {
+            failed++;
+            const errText = await resp.text().catch(() => '');
+            if (resp.status === 401) {
+              _cachedAccessToken = '';
+              _cachedAccessTokenExp = 0;
+            }
+            if (errText.includes('UNREGISTERED') || errText.includes('NOT_FOUND')) {
+              await deleteFirestoreDocByName(accessToken, name);
+            }
           }
+        } catch (_) {
+          failed++;
         }
       })
     );
