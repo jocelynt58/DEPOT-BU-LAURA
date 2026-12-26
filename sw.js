@@ -1,6 +1,6 @@
 // Depot Bu Laura — Service Worker
 // Versi dinaikkan agar seluruh HP pelanggan & admin langsung memuat promo & logika terbaru.
-const CACHE_NAME = 'depot-bu-laura-v2026-12-26-wheel18';
+const CACHE_NAME = 'depot-bu-laura-v2026-12-26-fixall22';
 const PRECACHE_URLS = [
   './',
   './index.html',
@@ -38,7 +38,7 @@ self.addEventListener('fetch', (event) => {
   if (url.pathname.endsWith('firebase-messaging-sw.js')) return;
 
   // Network-first untuk HTML/navigasi agar promo & update terbaru langsung tampil
-  const isHtml = req.mode === 'navigate' || url.pathname === '/' || url.pathname.endsWith('.html');
+  const isHtml = req.mode === 'navigate' || url.pathname === '/' || url.pathname.endsWith('.html') || url.pathname.endsWith('/manifest.json');
   if (isHtml) {
     event.respondWith(
       fetch(req)
