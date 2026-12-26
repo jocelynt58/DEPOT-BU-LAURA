@@ -23,6 +23,7 @@ service cloud.firestore {
     }
     function validOrderData(d) {
       return d.items is list && d.items.size() >= 1 && d.items.size() <= 50
+        && d.items[0] is map && ('name' in d.items[0]) && ('qty' in d.items[0]) && d.items[0].qty is number && d.items[0].qty >= 1
         && d.subtotal is number && d.subtotal >= 0 && d.subtotal <= 100000000
         && d.total is number && d.total >= 0 && d.total <= 100000000 && d.total == d.subtotal
         && d.orderType is string && d.orderType in ['Jasa Antar Makanan', 'Ambil di Depot']
