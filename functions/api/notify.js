@@ -22,6 +22,8 @@ const SITE_URL = 'https://depotbulaura.pages.dev/#admin';
 const OWNER_EMAILS = ['pratamaariya445@gmail.com', 'depotbulaura@gmail.com'];
 let _cachedAccessToken = '';
 let _cachedAccessTokenExp = 0;
+const _recentNotifies = new Map();
+const NOTIFY_COOLDOWN_MS = 60 * 1000;
 
 async function fetchWithTimeout(url, options = {}, timeoutMs = 8000) {
   const controller = new AbortController();
@@ -35,13 +37,16 @@ async function fetchWithTimeout(url, options = {}, timeoutMs = 8000) {
 
 function corsHeaders(request) {
   const origin = request.headers.get('Origin') || '';
-  const allowOrigin = ALLOWED_ORIGINS.includes(origin) ? origin : ALLOWED_ORIGINS[0];
-  return {
-    'Access-Control-Allow-Origin': allowOrigin,
+  const headers = {
     'Access-Control-Allow-Methods': 'POST, OPTIONS',
-    'Access-Control-Allow-Headers': 'Content-Type',
+    'Access-Control-Allow-Headers': 'Content-Type, Authorization',
+    'Vary': 'Origin',
     'Content-Type': 'application/json; charset=utf-8'
   };
+  if (ALLOWED_ORIGINS.includes(origin)) {
+    headers['Access-Control-Allow-Origin'] = origin;
+  }
+  return headers;
 }
 
 function base64UrlEncode(input) {
@@ -301,11 +306,25 @@ export async function onRequestPost(context) {
 
     const orderCode = String(body.orderCode || '').trim().toUpperCase();
     const isRevision = body.type === 'revision' || Boolean(body.isRevision);
-    const revNum = Math.max(1, Number(body.revisionNumber) || 1);
+    const revNum = 1;
 
     if (!/^DBL-[0-9]{6}-[A-Z0-9]{4,6}$/.test(orderCode)) {
       return new Response(JSON.stringify({ ok: false, error: 'Kode pesanan tidak valid.' }), { status: 400, headers });
     }
+
+    // Cegah spam notifikasi berulang untuk orderCode yang sama dalam 60 detik
+    const nowMs = Date.now();
+    if (_recentNotifies.size > 200) {
+      for (const [k, exp] of _recentNotifies) {
+        if (exp <= nowMs) _recentNotifies.delete(k);
+      }
+    }
+    const dedupKey = `${orderCode}:${isRevision ? 'rev' : 'new'}:${revNum}`;
+    const prevExp = _recentNotifies.get(dedupKey) || 0;
+    if (prevExp > nowMs) {
+      return new Response(JSON.stringify({ ok: true, skipped: true, reason: 'cooldown' }), { status: 200, headers });
+    }
+    _recentNotifies.set(dedupKey, nowMs + NOTIFY_COOLDOWN_MS);
 
     // Verifikasi langsung ke Firestore agar endpoint ini tidak bisa disalahgunakan untuk spam
     const verifyPath = isRevision
@@ -398,9 +417,9 @@ export async function onRequestPost(context) {
     );
 
     return new Response(JSON.stringify({ ok: true, sent, failed }), { status: 200, headers });
-  } catch (err) {
+  } catch (_) {
     return new Response(
-      JSON.stringify({ ok: false, error: err && err.message ? err.message : 'Internal error' }),
+      JSON.stringify({ ok: false, error: 'Terjadi kesalahan internal saat mengirim notifikasi.' }),
       { status: 500, headers }
     );
   }
