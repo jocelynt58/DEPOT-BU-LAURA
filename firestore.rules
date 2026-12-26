@@ -47,7 +47,7 @@ service cloud.firestore {
         && d.keys().hasAll(['orderCode', 'items', 'subtotal', 'total', 'orderType', 'note', 'status', 'createdAt'])
         && (!('editToken' in d) || (d.editToken is string && d.editToken.size() == 32))
         && d.orderCode is string && d.orderCode == orderId
-        && validOrderData(d) && d.status == 'pending' && d.createdAt == request.time;
+        && validOrderData(d) && d.status in ['pending', 'draft_wa'] && d.createdAt == request.time;
     }
     function validOwnerOrderUpdate() {
       let d = request.resource.data;
@@ -55,7 +55,7 @@ service cloud.firestore {
         && d.orderCode == resource.data.orderCode
         && validOrderData(d)
         && (!('revisionNumber' in d) || (d.revisionNumber is int && d.revisionNumber >= 1 && d.revisionNumber <= 999))
-        && d.status in ['pending', 'selesai', 'sampai', 'batal']
+        && d.status in ['draft_wa', 'pending', 'selesai', 'sampai', 'batal']
         && d.updatedAt == request.time && d.updatedBy is string
         && d.updatedBy.lower() == request.auth.token.email.lower();
     }
@@ -65,17 +65,17 @@ service cloud.firestore {
       return orderId.matches('^DBL-[0-9]{6}-[A-Z0-9]{4,6}$')
         && d.keys().hasOnly(['orderCode', 'status', 'createdAt', 'updatedAt'])
         && d.keys().hasAll(['orderCode', 'status', 'createdAt', 'updatedAt'])
-        && d.orderCode == orderId && d.status == 'pending'
+        && d.orderCode == orderId && d.status in ['pending', 'draft_wa']
         && d.createdAt == request.time && d.updatedAt == request.time
         && existsAfter(orderPath) && getAfter(orderPath).data.orderCode == orderId
-        && getAfter(orderPath).data.status == 'pending';
+        && getAfter(orderPath).data.status == d.status;
     }
     function validOwnerStatusWrite(orderId) {
       let d = request.resource.data;
       return orderId.matches('^DBL-[0-9]{6}-[A-Z0-9]{4,6}$')
         && d.keys().hasOnly(['orderCode', 'status', 'createdAt', 'updatedAt'])
         && d.keys().hasAll(['orderCode', 'status', 'updatedAt'])
-        && d.orderCode == orderId && d.status in ['pending', 'selesai', 'sampai', 'batal']
+        && d.orderCode == orderId && d.status in ['draft_wa', 'pending', 'selesai', 'sampai', 'batal']
         && d.updatedAt == request.time
         && (!('createdAt' in d) || d.createdAt is timestamp);
     }
@@ -134,20 +134,37 @@ service cloud.firestore {
       allow read: if true;
       allow write: if isOwner() && validCatalog();
     }
+    function validCustomerDraftConfirm(orderId) {
+      let d = request.resource.data;
+      return orderId.matches('^DBL-[0-9]{6}-[A-Z0-9]{4,6}$')
+        && resource.data.status == 'draft_wa'
+        && d.status == 'pending'
+        && ('editToken' in resource.data) && resource.data.editToken is string && resource.data.editToken.size() == 32
+        && ('editToken' in d) && d.editToken == resource.data.editToken
+        && d.diff(resource.data).affectedKeys().hasOnly(['status', 'updatedAt'])
+        && d.updatedAt == request.time;
+    }
     match /orders/{orderId} {
       allow read, delete: if isOwner();
       allow create: if validOrderCreate(orderId);
-      allow update: if isOwner() && validOwnerOrderUpdate();
+      allow update: if (isOwner() && validOwnerOrderUpdate()) || validCustomerDraftConfirm(orderId);
     }
     match /order_status/{orderId} {
       allow get: if orderId.matches('^DBL-[0-9]{6}-[A-Z0-9]{4,6}$') && (resource == null || resource.data.orderCode == orderId);
       allow list: if false;
       allow create: if validCustomerStatusCreate(orderId) || (isOwner() && validOwnerStatusWrite(orderId));
-      allow update: if isOwner()
+      allow update: if (isOwner()
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'updatedAt'])
-        && request.resource.data.status in ['pending', 'selesai', 'sampai', 'batal']
+        && request.resource.data.status in ['draft_wa', 'pending', 'selesai', 'sampai', 'batal']
         && request.resource.data.orderCode == resource.data.orderCode
-        && request.resource.data.updatedAt == request.time;
+        && request.resource.data.updatedAt == request.time)
+        || (resource.data.status == 'draft_wa'
+        && request.resource.data.status == 'pending'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'updatedAt'])
+        && request.resource.data.orderCode == resource.data.orderCode
+        && request.resource.data.updatedAt == request.time
+        && existsAfter(/databases/$(database)/documents/orders/$(orderId))
+        && getAfter(/databases/$(database)/documents/orders/$(orderId)).data.status == 'pending');
       allow delete: if isOwner();
     }
     match /order_revisions/{revisionId} {
