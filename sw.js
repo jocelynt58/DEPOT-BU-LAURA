@@ -1,6 +1,6 @@
 // Depot Bu Laura — Service Worker
 // Versi dinaikkan agar seluruh HP pelanggan & admin langsung memuat promo & logika terbaru.
-const CACHE_NAME = 'depot-bu-laura-v2026-12-27-smoothscroll43';
+const CACHE_NAME = 'depot-bu-laura-v2026-12-27-cartfull45';
 const PRECACHE_URLS = [
   './',
   './index.html',
