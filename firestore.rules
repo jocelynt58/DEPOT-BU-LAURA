@@ -51,9 +51,11 @@ service cloud.firestore {
     }
     function validOwnerOrderUpdate() {
       let d = request.resource.data;
-      return d.diff(resource.data).affectedKeys().hasOnly(['customerName', 'customerPhone', 'items', 'delivery', 'subtotal', 'total', 'orderType', 'note', 'revisionNumber', 'status', 'updatedAt', 'updatedBy'])
+      let changed = d.diff(resource.data).affectedKeys();
+      let isStatusOnly = changed.hasOnly(['status', 'updatedAt', 'updatedBy']);
+      return changed.hasOnly(['customerName', 'customerPhone', 'items', 'delivery', 'subtotal', 'total', 'orderType', 'note', 'revisionNumber', 'status', 'updatedAt', 'updatedBy'])
         && d.orderCode == resource.data.orderCode
-        && validOrderData(d)
+        && (isStatusOnly || validOrderData(d))
         && (!('revisionNumber' in d) || (d.revisionNumber is int && d.revisionNumber >= 1 && d.revisionNumber <= 999))
         && d.status in ['draft_wa', 'pending', 'selesai', 'sampai', 'batal']
         && d.updatedAt == request.time && d.updatedBy is string
