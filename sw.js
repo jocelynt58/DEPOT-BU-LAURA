@@ -1,5 +1,5 @@
-// Depot Bu Laura - Service Worker (mascots88 all-in-one)
-const CACHE_NAME = 'depot-bu-laura-v2026-12-30-mascots88';
+// Depot Bu Laura - Service Worker (mascots89 all-in-one)
+const CACHE_NAME = 'depot-bu-laura-v2026-12-30-mascots89';
 const PRECACHE_URLS = [
   './',
   './index.html',
