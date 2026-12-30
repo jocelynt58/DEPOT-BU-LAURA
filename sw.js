@@ -1,11 +1,17 @@
 
 // Depot Bu Laura — Service Worker
 // Versi dinaikkan agar seluruh HP pelanggan & admin langsung memuat promo & logika terbaru.
-const CACHE_NAME = 'depot-bu-laura-v2026-12-28-poster81';
+const CACHE_NAME = 'depot-bu-laura-v2026-12-30-mascots83';
 const PRECACHE_URLS = [
   './',
   './index.html',
-  './manifest.json'
+  './manifest.json',
+  './assets/mascots/dbl-mascots.css',
+  './assets/mascots/dbl-mascots.js',
+  './assets/mascots/si-buntel-256.webp',
+  './assets/mascots/si-buntel-cooking-256.webp',
+  './assets/mascots/oyen-256.webp',
+  './assets/mascots/oyen-happy-256.webp'
 ];
 
 self.addEventListener('install', (event) => {
