@@ -1,17 +1,9 @@
-
-// Depot Bu Laura — Service Worker
-// Versi dinaikkan agar seluruh HP pelanggan & admin langsung memuat promo & logika terbaru.
-const CACHE_NAME = 'depot-bu-laura-v2026-12-30-mascots83';
+// Depot Bu Laura - Service Worker (mascots84 all-in-one)
+const CACHE_NAME = 'depot-bu-laura-v2026-12-30-mascots84';
 const PRECACHE_URLS = [
   './',
   './index.html',
-  './manifest.json',
-  './assets/mascots/dbl-mascots.css',
-  './assets/mascots/dbl-mascots.js',
-  './assets/mascots/si-buntel-256.webp',
-  './assets/mascots/si-buntel-cooking-256.webp',
-  './assets/mascots/oyen-256.webp',
-  './assets/mascots/oyen-happy-256.webp'
+  './manifest.json'
 ];
 
 self.addEventListener('install', (event) => {
@@ -39,12 +31,10 @@ self.addEventListener('fetch', (event) => {
   if (req.method !== 'GET') return;
 
   const url = new URL(req.url);
-  // Jangan cache API, Firebase, Firestore, atau domain eksternal
   if (url.origin !== self.location.origin) return;
   if (url.pathname.startsWith('/api/')) return;
   if (url.pathname.endsWith('firebase-messaging-sw.js')) return;
 
-  // Network-first untuk HTML/navigasi agar promo & update terbaru langsung tampil
   const isHtml = req.mode === 'navigate' || url.pathname === '/' || url.pathname.endsWith('.html') || url.pathname.endsWith('/manifest.json');
   if (isHtml) {
     event.respondWith(
@@ -61,7 +51,6 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Stale-while-revalidate untuk aset statis lokal (ikon, CSS, manifest)
   event.respondWith(
     caches.match(req).then((cached) => {
       const fetchPromise = fetch(req)
